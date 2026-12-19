@@ -29,9 +29,9 @@
    ```
 2. پروژه را بیلد کنید:
    ```bash
-   dotnet build -c Release
+   dotnet build .\DownloadManagerH\DownloadManager\DownloadManager.csproj -c Release
    ```
-3. فایل اجرایی در مسیر `bin/Release/net9.0-windows/` قرار دارد.
+3. فایل اجرایی در مسیر `DownloadManagerH/DownloadManager/bin/Release/net9.0-windows/` قرار دارد.
 
 ---
 
@@ -49,9 +49,9 @@
 
 | مرورگر | وضعیت | مسیر فایل‌ها |
 |--------|-------|-------------|
-| **Google Chrome** | ✅ آماده | `DownloadManagerH/DownloadManager/Extensions/Chrome/` |
-| **Microsoft Edge** | ✅ آماده | `DownloadManagerH/DownloadManager/Extensions/Edge/` |
-| **Mozilla Firefox** | ✅ آماده | `DownloadManagerH/DownloadManager/Extensions/Firefox/` |
+| **Google Chrome** | سورس موجود | `DownloadManagerH/DownloadManager/Extensions/Chrome/` |
+| **Microsoft Edge** | سورس موجود | `DownloadManagerH/DownloadManager/Extensions/Edge/` |
+| **Mozilla Firefox** | سورس موجود | `DownloadManagerH/DownloadManager/Extensions/Firefox/` |
 
 ### نحوه نصب افزونه (بدون نیاز به بسته‌بندی)
 نیازی به زیپ کردن فایل‌ها نیست. مراحل زیر را طی کنید:
@@ -67,7 +67,7 @@
 2. روی **Load Temporary Add-on** کلیک کنید.
 3. فایل `manifest.json` داخل پوشه `DownloadManagerH/DownloadManager/Extensions/Firefox` را انتخاب کنید.
 
-> **نکته:** افزونه‌های مرورگر با API محلی برنامه روی پورت پیش‌فرض `24680` ارتباط برقرار می‌کنند. پورت `9090` فقط برای یکپارچه‌سازی TrafficWatch استفاده می‌شود.
+> **نکته:** روش ارتباط در مرورگرها یکسان نیست. نسخهٔ Edge در manifest از Native Messaging استفاده می‌کند. در Firefox، روش بالا نصب موقت توسعه است. دسترسی‌های هر افزونه را پیش از نصب در manifest همان پوشه بررسی کنید.
 
 ---
 
@@ -92,33 +92,16 @@
 
 ## 🛠 ساختار پروژه
 
-```text
-DownloadManagerH/
-├── DownloadManager/          # کدهای منبع اصلی (C# / XAML)
-│   ├── Models/               # مدل‌های داده
-│   ├── Services/             # سرویس‌های برنامه
-│   ├── Windows/              # پنجره‌های WPF
-│   ├── Controls/             # کنترل‌های سفارشی
-│   ├── Extensions/           # افزونه‌های مرورگر
-│   │   ├── Chrome/
-│   │   ├── Edge/
-│   │   └── Firefox/
-│   ├── ChromeExtension/      # افزونه کروم
-│   ├── NativeMessagingManifests/
-│   └── res/                  # منابع
-├── docs/                     # مستندات فنی و راهنماها
-├── DownloadManager.zip       # فایل فشرده پروژه
-└── DownloadManagerH.sln      # فایل راه‌حل Visual Studio
-```
-
----
+- [پروژهٔ WPF](DownloadManagerH/DownloadManager/DownloadManager.csproj)
+- [افزونه‌های مرورگر](DownloadManagerH/DownloadManager/Extensions/)
+- [مستندات](docs/)
 
 ## 📝 مجوز و مشارکت
-این پروژه تحت مجوز **MIT** منتشر شده است. شما آزاد هستید که کد را مطالعه، تغییر و توزیع کنید.
+مجوز اعلام‌شده در مستندات پروژه **MIT** است. هنگام بازنشر، مجوز وابستگی‌ها را جداگانه بررسی کنید.
 برای گزارش باگ یا پیشنهاد ویژگی جدید، لطفاً از بخش **Issues** در گیت‌هاب استفاده کنید.
 
 **توسعه‌دهنده اصلی:** Hamid Estandi  
-**وب‌سایت:** [hamerstandr.github.io](https://github.com/hamerstandr)
+**پروفایل گیت‌هاب:** [hamerstandr](https://github.com/hamerstandr)
 
 ---
 
