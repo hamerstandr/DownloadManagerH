@@ -7,21 +7,20 @@
         xmlns:models="clr-namespace:DownloadManagerH.Models"
         xmlns:controls="clr-namespace:DownloadManager.Controls"
         mc:Ignorable="d"
-        Title="دانلود منجر حامد" Height="600" Width="900" Background="#f7f7fa" Icon="/icons8_chevron_down_480px.png" FlowDirection="RightToLeft">
+        Title="دانلود منجر حامد" Height="720" Width="1120" MinWidth="780" MinHeight="480" Background="#EFF3FB" FontFamily="Segoe UI" Icon="/icons8_chevron_down_480px.png" FlowDirection="RightToLeft">
     <Window.Resources>
         <!--<models:GroupColorConverter x:Key="GroupColorConverter"/>
         <models:StatusColorConverter x:Key="StatusColorConverter"/>
         <models:CompletedOnlyConverter x:Key="CompletedOnlyConverter" />-->
     </Window.Resources>
-    <Grid Margin="10">
+    <Grid Margin="20,12,20,16">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" MinHeight="24"/>
-            <RowDefinition Height="Auto" MinHeight="48"/>
-            <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
         </Grid.RowDefinitions>
         <!-- File Menu -->
-        <Menu Grid.Row="0" Margin="0,0,0,5">
+        <Menu Grid.Row="0" Background="Transparent" Margin="0,0,0,5">
             <MenuItem Header="فایل" Icon="{StaticResource FileIcon}">
                 <MenuItem Header="مدیریت گروه‌ها/صف‌ها" Click="MenuGroupManager_Click" />
                 <Separator/>
@@ -31,8 +30,69 @@
                 <MenuItem Header="خروج" Click="MenuExit_Click"/>
             </MenuItem>
         </Menu>
+        <Border Grid.Row="1" CornerRadius="21" Padding="22,16" Margin="0,6,0,14">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,1" EndPoint="1,0">
+                    <GradientStop Color="#134F67" Offset="0"/>
+                    <GradientStop Color="#263566" Offset=".52"/>
+                    <GradientStop Color="#503E99" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <Grid TextElement.Foreground="White">
+                <Grid.RowDefinitions><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                <StackPanel>
+                    <TextBlock Text="دانلودهای من" FontSize="25" FontWeight="Bold" Foreground="White"/>
+                    <TextBlock x:Name="QueueSummary" Foreground="#CCF1FF" Margin="0,4"/>
+                </StackPanel>
+                <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
+                    <TextBlock Text="میانگین سرعت" Foreground="#CCF1FF"/>
+                    <TextBlock Text="{Binding AverageSpeed, StringFormat={}{0:N1} KB/s}" FlowDirection="LeftToRight"
+                               FontSize="23" FontWeight="SemiBold" Foreground="White"/>
+                </StackPanel>
+                <DockPanel Grid.Row="1" Margin="0,14,0,0" TextElement.Foreground="#17254A">
+                    <ComboBox x:Name="StateFilter" Width="154" VerticalContentAlignment="Center"
+                              AutomationProperties.Name="وضعیت دانلود" SelectionChanged="StateChangedByUser">
+                        <ComboBoxItem Content="همه دانلودها"/>
+                        <ComboBoxItem Content="در حال دانلود" Tag="Downloading"/>
+                        <ComboBoxItem Content="در انتظار" Tag="Pending"/>
+                        <ComboBoxItem Content="مکث" Tag="Paused"/>
+                        <ComboBoxItem Content="متوقف" Tag="Stopped"/>
+                        <ComboBoxItem Content="تکمیل شده" Tag="Completed"/>
+                        <ComboBoxItem Content="ناموفق" Tag="Failed"/>
+                    </ComboBox>
+                    <Button DockPanel.Dock="Left" Content="پاک کردن فیلتر" Padding="14,6" Click="ResetQueueFilter"/>
+                    <Border Background="White" CornerRadius="10" Margin="10,0" Padding="12,5">
+                        <Grid>
+                            <TextBox x:Name="QueueSearch" Style="{x:Null}" BorderThickness="0" Background="Transparent" Foreground="#17254A"
+                                     VerticalContentAlignment="Center" TextChanged="SearchQueue" AutomationProperties.Name="جست‌وجوی دانلود"/>
+                            <TextBlock Text="جست‌وجوی نام، لینک یا گروه  (Ctrl+F)" IsHitTestVisible="False"
+                                       VerticalAlignment="Center" Foreground="#627391">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Text, ElementName=QueueSearch}" Value="">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                    </Border>
+                </DockPanel>
+            </Grid>
+        </Border>
+        <Border Grid.Row="2" Background="White" CornerRadius="18" Padding="12">
+        <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="0"/>
+            <RowDefinition Height="Auto" MinHeight="48"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
         <!-- Toolbar -->
-        <ToolBar Grid.Row="1" Background="#e3e6f0" Padding="8" BorderThickness="0" Margin="0,0,0,0"  >
+        <ToolBar Grid.Row="1" Background="#F2F6FC" Padding="8" BorderThickness="0" Margin="0,0,0,0"  >
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="5,0" >
                 
                 <Button x:Name="btnAdd" ToolTip="افزودن دانلود جدید" Style="{StaticResource ToolbarButtonStyle}" Margin="0,0,8,0" Click="btnAdd_Click">
@@ -86,7 +146,7 @@
             </StackPanel>
         </ToolBar>
         <!-- Download List -->
-        <DataGrid x:Name="dgDownloads" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" Margin="0,10,0,0" RowHeight="40" HeadersVisibility="Column" CanUserAddRows="False" CanUserDeleteRows="False" AlternationCount="2" AlternatingRowBackground="#f5f5f5" RowBackground="White" 
+        <DataGrid x:Name="dgDownloads" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" Margin="0,10,0,0" RowHeight="54" GridLinesVisibility="None" BorderThickness="0" HeadersVisibility="Column" CanUserAddRows="False" CanUserDeleteRows="False" AlternationCount="2" AlternatingRowBackground="#F6F9FE" RowBackground="White" 
                   MouseDoubleClick="DgDownloads_MouseDoubleClick" KeyDown="DgDownloads_KeyDown"
                   LoadingRow="DgDownloads_LoadingRow" ContextMenuOpening="DgDownloads_ContextMenuOpening" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
             <DataGrid.ContextMenu>
@@ -115,14 +175,14 @@
                 </ContextMenu>
             </DataGrid.ContextMenu>
             <DataGrid.Columns>
-                <DataGridTemplateColumn Header="نام فایل"  Width="180" >
+                <DataGridTemplateColumn Header="نام فایل"  Width="*" MinWidth="155" SortMemberPath="FileName" >
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <TextBlock Text="{Binding FileName}" VerticalAlignment="Center" Width="auto" Height="16"/>
+                            <TextBlock Text="{Binding FileName}" ToolTip="{Binding FileName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="10,0" FontWeight="SemiBold"/>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="پیشرفت" Width="160">
+                <DataGridTemplateColumn Header="پیشرفت" Width="160" SortMemberPath="Progress">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <controls:ProgressBarWithText 
@@ -228,29 +288,10 @@
                 </DataGridTemplateColumn>
             </DataGrid.Columns>
         </DataGrid>
-        <!-- StatusBar در پایین صفحه -->
-        <StatusBar Grid.Row="3" VerticalAlignment="Bottom" Background="#f5f5f5" Foreground="#333" FontWeight="Bold">
-            <StatusBarItem>
-                <StackPanel VerticalAlignment="Top" Orientation="Horizontal">
-                    <TextBlock Text="تعداد کل دانلودها: "/>
-                    <TextBlock Text="{Binding DownloadCount}"/>
-                </StackPanel>
-                
-            </StatusBarItem>
-            <StatusBarItem>
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text=" | میانگین سرعت: "/>
-                    <TextBlock Text="{Binding AverageSpeed}"/>
-                    <TextBlock Text=" KB/s"/>
-                </StackPanel>
-                
-            </StatusBarItem>
-            <StatusBarItem HorizontalAlignment="Right" >
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="© 2024 دانلود منجر حامد | طراحی شده با " Foreground="#888" FontWeight="Bold"/>
-                    <Image Width="20" Height="20" Source="{StaticResource HeartIcon}"/>
-                </StackPanel>
-            </StatusBarItem>
-        </StatusBar>
+        <TextBlock Grid.Row="2" x:Name="EmptyQueue" HorizontalAlignment="Center" VerticalAlignment="Center"
+                   Foreground="#53668B" FontSize="16" IsHitTestVisible="False"/>
+        <TextBlock Grid.Row="3" x:Name="ResultCount" Margin="10,10,10,2" Foreground="#53668B"/>
+        </Grid>
+        </Border>
     </Grid>
 </Window>
