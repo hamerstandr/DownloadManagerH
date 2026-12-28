@@ -40,13 +40,90 @@ namespace DownloadManagerH.Windows
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
         }
 
+        private ListCollectionView? queueView;
+        private bool summaryPending;
+
+        private void InitializeQueue()
+        {
+            queueView = new ListCollectionView(downloadList);
+            foreach (var field in new[] { nameof(DownloadItem.Status), nameof(DownloadItem.FileName),
+                                          nameof(DownloadItem.Url), nameof(DownloadItem.Group) })
+                queueView.LiveFilteringProperties.Add(field);
+
+            queueView.IsLiveFiltering = true;
+            ((System.Collections.Specialized.INotifyCollectionChanged)queueView).CollectionChanged += (_, _) => ScheduleSummary();
+            downloadList.CollectionChanged += (_, _) => ScheduleSummary();
+            dgDownloads.ItemsSource = queueView;
+            StateFilter.SelectedIndex = 0;
+            PreviewKeyDown += (_, e) =>
+            {
+                if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
+                {
+                    QueueSearch.Focus();
+                    QueueSearch.SelectAll();
+                    e.Handled = true;
+                }
+                else if (e.Key == Key.Escape && QueueSearch.IsKeyboardFocused)
+                {
+                    QueueSearch.Clear();
+                    e.Handled = true;
+                }
+            };
+        }
+
+        private void ScheduleSummary()
+        {
+            if (summaryPending) return;
+            summaryPending = true;
+            Dispatcher.InvokeAsync(() =>
+            {
+                summaryPending = false;
+                if (queueView == null) return;
+                int active = 0, completed = 0, failed = 0;
+                foreach (var item in downloadList)
+                {
+                    switch (item.Status)
+                    {
+                        case DownloadStatus.Downloading: active++; break;
+                        case DownloadStatus.Completed: completed++; break;
+                        case DownloadStatus.Failed: failed++; break;
+                    }
+                }
+                QueueSummary.Text = $"{active} فعال     •     {completed} تکمیل شده     •     {failed} ناموفق";
+                ResultCount.Text = $"نمایش {queueView.Count} از {downloadList.Count} دانلود";
+                EmptyQueue.Text = downloadList.Count == 0 ? "برای شروع، «افزودن» را انتخاب کنید" : "دانلودی با این مشخصات پیدا نشد";
+                EmptyQueue.Visibility = queueView.IsEmpty ? Visibility.Visible : Visibility.Collapsed;
+            }, System.Windows.Threading.DispatcherPriority.Background);
+        }
+
+        private void SearchQueue(object sender, TextChangedEventArgs e) => ApplyQueueFilter();
+        private void StateChangedByUser(object sender, SelectionChangedEventArgs e) => ApplyQueueFilter();
+
+        private void ResetQueueFilter(object sender, RoutedEventArgs e)
+        {
+            QueueSearch.Clear();
+            StateFilter.SelectedIndex = 0;
+        }
+
+        private void ApplyQueueFilter()
+        {
+            if (queueView == null) return;
+            var query = QueueSearch.Text.Trim();
+            var state = (StateFilter.SelectedItem as ComboBoxItem)?.Tag as string;
+            bool Matches(string? value) => value?.Contains(query, StringComparison.OrdinalIgnoreCase) == true;
+            queueView.Filter = entry => entry is DownloadItem item
+                && (state == null || item.Status.ToString() == state)
+                && (query.Length == 0 || Matches(item.FileName) || Matches(item.Url) || Matches(item.Group));
+            ScheduleSummary();
+        }
+
         public MainWindow()
         {
             InitializeComponent();
             Me = this;
             manager.LoadDownloads();
             downloadList = new ObservableCollection<DownloadItem>(manager.Downloads);
-            dgDownloads.ItemsSource = downloadList;
+            InitializeQueue();
 
             // اضافه کردن event handlers
             manager.DownloadAdded += Manager_DownloadAdded;
@@ -898,6 +975,7 @@ namespace DownloadManagerH.Windows
                 {
                     downloadList[index] = item;
                 }
+                ScheduleSummary();
                 OnPropertyChanged(nameof(AverageSpeed));
                 RefreshGroupMenuItems();
             });
@@ -921,4 +999,5 @@ namespace DownloadManagerH.Windows
 
     
 }
+
 
