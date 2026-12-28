@@ -6,13 +6,17 @@
         xmlns:local="clr-namespace:DownloadManagerH.Windows"
         mc:Ignorable="d"
         Title="درباره برنامه" 
-        Height="400" 
-        Width="600"
+        Height="530" 
+        Width="660"
         WindowStartupLocation="CenterScreen"
-        ResizeMode="NoResize"
-        Icon="/icons8_chevron_down2.ico">
+        ResizeMode="CanResize"
+        Icon="/icons8_chevron_down2.ico" FlowDirection="RightToLeft" FontFamily="Segoe UI" UseLayoutRounding="True">
+    <Window.Resources>
+        <ResourceDictionary Source="/res/Workspace.xaml"/>
+    </Window.Resources>
 
-    <Grid Background="#FFE5E5E5">
+    <ContentControl Style="{StaticResource WorkspaceFrame}" Tag="مدیریت دانلودهای ویندوز">
+    <Grid Background="#FFF5F8FC">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -98,4 +102,5 @@
             </Button>
         </StackPanel>
     </Grid>
+    </ContentControl>
 </Window>

@@ -13,7 +13,7 @@ namespace DownloadManagerH.Windows.Dialog
         public BulkAddDialog(System.Collections.Generic.IEnumerable<string> urls, System.Collections.Generic.IEnumerable<string> groups, string defaultPath)
         {
             InitializeComponent();
-            Links = new ObservableCollection<BulkLinkItem>(urls.Select(u => new BulkLinkItem { Url = u, FileType = System.IO.Path.GetExtension(u), IsSelected = true }));
+            Links = new ObservableCollection<BulkLinkItem>(urls.Select(u => new BulkLinkItem { Url = u, FileType = System.IO.Path.GetExtension(new System.Uri(u).AbsolutePath), IsSelected = true }));
             dgLinks.ItemsSource = Links;
             cmbGroup.ItemsSource = groups;
             cmbGroup.SelectedIndex = 0;
@@ -45,9 +45,19 @@ namespace DownloadManagerH.Windows.Dialog
         }
         public System.Collections.Generic.List<BulkLinkItem> GetSelectedLinks() => Links.Where(l => l.IsSelected).ToList();
     }
-    public class BulkLinkItem
+    public class BulkLinkItem : System.ComponentModel.INotifyPropertyChanged
     {
-        public bool IsSelected { get; set; }
+        public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+        private bool selected;
+        public bool IsSelected
+        {
+            get => selected;
+            set
+            {
+                selected = value;
+                PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(IsSelected)));
+            }
+        }
         public string Url { get; set; } = "";
         public string FileType { get; set; } = "";
     }

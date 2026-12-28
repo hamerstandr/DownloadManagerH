@@ -1,8 +1,12 @@
 <Window x:Class="DownloadManagerH.Windows.ResourceTestWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="تست‌های عملکرد مدیریت منابع" Height="600" Width="800"
-        WindowStartupLocation="CenterScreen" FlowDirection="RightToLeft">
+        Title="تست‌های عملکرد مدیریت منابع" Height="710" Width="860"
+        WindowStartupLocation="CenterScreen" FlowDirection="RightToLeft" FontFamily="Segoe UI" UseLayoutRounding="True">
+    <Window.Resources>
+        <ResourceDictionary Source="/res/Workspace.xaml"/>
+    </Window.Resources>
+    <ContentControl Style="{StaticResource WorkspaceFrame}" Tag="پایش مصرف منابع و نتیجه آزمایش‌ها">
     <Grid Margin="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -41,4 +45,5 @@
                     Width="120" Height="35" Margin="5" Click="CloseButton_Click"/>
         </StackPanel>
     </Grid>
+    </ContentControl>
 </Window>

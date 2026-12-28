@@ -7,7 +7,7 @@ const DEFAULT_SETTINGS = {
     enableHoverButton: true,
     batchDownloadEnabled: true,
     maxBatchSize: 50,
-    apiBaseUrl: 'http://127.0.0.1:24680'
+    apiBaseUrl: 'http://127.0.0.1:19091'
 };
 
 // Load settings on page load
@@ -35,7 +35,7 @@ async function loadSettings() {
         document.getElementById('enableHoverButton').checked = settings.enableHoverButton;
         document.getElementById('batchDownloadEnabled').checked = settings.batchDownloadEnabled;
         document.getElementById('maxBatchSize').value = settings.maxBatchSize;
-        document.getElementById('apiBaseUrl').value = settings.apiBaseUrl;
+        document.getElementById('apiBaseUrl').value = 'http://127.0.0.1:19091';
         
         console.log('تنظیمات بارگذاری شد:', settings);
     } catch (error) {
@@ -127,7 +127,7 @@ function showHelp() {
 
 🌐 اتصال به برنامه:
 • آدرس API: آدرس سرور محلی دانلود منجر حامد
-• پیش‌فرض: http://127.0.0.1:24680
+• پیش‌فرض: http://127.0.0.1:19091
 • در صورت تغییر پورت در برنامه اصلی، این مقدار را تغییر دهید
 
 ⌨️ میانبرهای صفحه کلید:
@@ -137,7 +137,7 @@ function showHelp() {
 
 🔧 عیب‌یابی:
 1. اطمینان حاصل کنید دانلود منجر حامد در حال اجرا است
-2. پورت 24680 باید آزاد باشد
+2. پورت 19091 باید آزاد باشد
 3. فایروال یا آنتی‌ویروس ممکن است ارتباط را مسدود کند
 4. در صورت بروز مشکل، تنظیمات را به پیش‌فرض بازگردانید
 
@@ -247,3 +247,4 @@ async function importSettings(fileInput) {
 }
 
 console.log('دانلود منجر حامد - Options Script آماده است');
+

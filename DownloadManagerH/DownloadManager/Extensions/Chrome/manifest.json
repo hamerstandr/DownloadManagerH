@@ -1,11 +1,11 @@
 {
   "manifest_version": 3,
   "name": "دانلود منجر حامد - یکپارچگی مرورگر",
-  "version": "2.0.1",
+  "version": "3.1.0",
   "description": "افزونه یکپارچگی پیشرفته برای دانلود منجر حامد با پشتیبانی از دانلود دسته‌ای و ویژگی‌های پیشرفته",
   "permissions": [
     "downloads",
-    "contextMenus", 
+    "contextMenus",
     "storage",
     "notifications",
     "activeTab",
@@ -13,7 +13,8 @@
   ],
   "host_permissions": [
     "http://127.0.0.1:9090/*",
-    "http://localhost:9090/*"
+    "http://localhost:9090/*",
+    "http://127.0.0.1:19091/*"
   ],
   "background": {
     "service_worker": "background.js",
@@ -21,8 +22,12 @@
   },
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
-      "js": ["content.js"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
       "run_at": "document_end"
     }
   ],
@@ -40,13 +45,17 @@
       "128": "icon128.png"
     },
     "default_title": "دانلود منجر حامد",
-    "default_popup": "popup.html"
+    "default_popup": "panel.html"
   },
   "options_page": "options.html",
   "web_accessible_resources": [
     {
-      "resources": ["icon128.png"],
-      "matches": ["<all_urls>"]
+      "resources": [
+        "icon128.png"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
     }
   ]
-} 
+}

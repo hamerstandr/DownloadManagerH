@@ -620,75 +620,29 @@ function detectDownloadableLinks() {
 }
 
 // Send data to download manager via Native Messaging
-async function sendToDownloadManager(linkData, requestType) {
+async function sendToDownloadManager(linkData) {
+    const urls = [...new Set(linkData.map(link => link.url))];
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
     try {
-        // Prepare download links data
-        const links = linkData.map(link => ({
-            url: link.url,
-            filename: link.filename || null,
-            referrer: link.referrer || null,
-            headers: link.headers || null,
-            cookies: link.cookies || null,
-            intercepted: link.intercepted || false,
-            totalBytes: link.totalBytes || null,
-            mimeType: link.mimeType || null
-        }));
-        
-        // Create add download message
-        const message = {
-            type: 'addDownload',
-            id: generateMessageId(),
-            timestamp: Date.now(),
-            browser: 'edge',
-            priority: CONFIG.BROWSER_PRIORITY,
-            version: '1.0',
-            data: {
-                links: links,
-                requestType: requestType || 'single',
-                group: null, // Can be set based on user preference
-                savePath: null // Use default save path
-            }
-        };
-        
-        // Send message and wait for response
-        const response = await sendNativeMessage(message, true);
-        
-        if (response && response.data && response.data.success) {
-            if (extensionSettings.showNotifications) {
-                const addedCount = response.data.addedCount || linkData.length;
-                const message = addedCount === 1 
-                    ? 'لینک با موفقیت ارسال شد!'
-                    : `${addedCount} لینک با موفقیت ارسال شد!`;
-                
-                showNotification('دانلود منجر حامد', message, 'success');
-            }
-            
-            console.log(`${linkData.length} لینک با موفقیت ارسال شد`);
-        } else {
-            throw new Error(response?.data?.message || 'Unknown error');
-        }
-        
+        if (!urls.length || urls.length > 100 || urls.some(url => !/^https?:\/\//i.test(url)))
+            throw Error('یک تا صد لینک HTTP یا HTTPS انتخاب کنید.');
+        const response = await fetch('http://127.0.0.1:19091/dmh/review', {
+            method: 'POST', credentials: 'omit', redirect: 'error', signal: controller.signal,
+            headers: {'Content-Type':'application/json', 'X-DMH':'1'},
+            body: JSON.stringify(urls)
+        });
+        if (response.status === 409) throw Error('پنجره بررسی قبلی را ببندید.');
+        if (!response.ok || await response.text() !== 'DMH/1') throw Error('ارسال لینک تأیید نشد.');
+        if (extensionSettings.showNotifications)
+            showNotification('دانلود منجر حامد', 'لینک‌ها را در برنامه بررسی کنید.', 'success');
+        return true;
     } catch (error) {
-        console.error('خطا در ارسال لینک‌ها:', error);
-        
-        // Show appropriate error message
-        let errorMessage = 'خطا در ارسال لینک‌ها';
-        if (error.message.includes('Native host disconnected') || error.message.includes('timeout')) {
-            errorMessage = 'ارتباط با دانلود منجر حامد برقرار نشد. لطفاً برنامه را اجرا کنید.';
-        } else if (error.message.includes('Invalid URL')) {
-            errorMessage = 'آدرس لینک معتبر نیست';
-        }
-        
-        showNotification('خطا در ارتباط', errorMessage, 'error');
-        
-        // Try to reconnect if connection was lost
-        if (!nativePort) {
-            connectToNativeHost();
-        }
-    }
+        showNotification('اتصال به دانلود منجر حامد', 'برنامه را بررسی کنید. ' + error.message, 'error');
+        return false;
+    } finally { clearTimeout(timer); }
 }
 
-// Show notification with different types
 function showNotification(title, message, type = 'info') {
     if (!extensionSettings.showNotifications) return;
     
@@ -1090,8 +1044,7 @@ chrome.downloads.onCreated.addListener(async (downloadItem) => {
         if (shouldInterceptDownload(downloadItem)) {
             console.log('رهگیری دانلود:', downloadItem.url);
             
-            // Cancel the browser download
-            await chrome.downloads.cancel(downloadItem.id);
+
             
             // Send to download manager
             const interceptMessage = {
@@ -1111,7 +1064,9 @@ chrome.downloads.onCreated.addListener(async (downloadItem) => {
                 }
             };
             
-            await sendNativeMessage(interceptMessage, true);
+            const receipt = await sendNativeMessage(interceptMessage, true);
+            if (receipt?.data?.success !== true) return;
+            await chrome.downloads.cancel(downloadItem.id);
             
             showNotification(
                 'دانلود رهگیری شد',

@@ -19,7 +19,7 @@ namespace DownloadManagerH.Models
         private const string SaveFile = "downloads.json";
         private readonly SemaphoreSlim downloadSemaphore = new(Settings.CountConctionDownloads);
         private readonly System.Timers.Timer scheduleTimer;
-        private readonly List<string> currentDownloadErrors = [];
+        private readonly System.Collections.Concurrent.ConcurrentDictionary<DownloadItem, byte> running = new();
         private readonly ILogger _logger;
         private readonly ConnectionPoolManager _connectionPool;
         private readonly ResourceManager _resourceManager;
@@ -143,13 +143,19 @@ namespace DownloadManagerH.Models
             DownloadUpdated?.Invoke(this, item);
         }
 
+        private readonly object saveGate = new();
         public void SaveDownloads()
         {
             try
             {
                 _logger.LogDebug("شروع ذخیره لیست دانلودها");
-                var json = JsonSerializer.Serialize(Downloads);
-                File.WriteAllText(SaveFilePath, json);
+                lock (saveGate)
+                {
+                    var json = JsonSerializer.Serialize(Downloads);
+                    var staging = SaveFilePath + ".new";
+                    File.WriteAllText(staging, json);
+                    File.Move(staging, SaveFilePath, true);
+                }
                 _logger.LogInfo($"لیست دانلودها با موفقیت ذخیره شد - تعداد: {Downloads.Count}");
             }
             catch (Exception ex)
@@ -168,6 +174,8 @@ namespace DownloadManagerH.Models
                     _logger.LogDebug("شروع بارگذاری لیست دانلودها");
                     var json = File.ReadAllText(SaveFilePath);
                     Downloads = JsonSerializer.Deserialize<List<DownloadItem>>(json) ?? new List<DownloadItem>();
+                    foreach (var item in Downloads.Where(d => d.Status == DownloadStatus.Downloading))
+                        item.Status = DownloadStatus.Paused;
                     _logger.LogInfo($"لیست دانلودها با موفقیت بارگذاری شد - تعداد: {Downloads.Count}");
                 }
                 else
@@ -212,8 +220,16 @@ namespace DownloadManagerH.Models
         // متدهای شروع، توقف، ادامه و مدیریت دانلودها با مدیریت خطا
         public async Task<bool> StartDownloadAsync(DownloadItem item)
         {
+            if (!running.TryAdd(item, 0)) return false;
+            try { return await TransferAsync(item); }
+            finally { running.TryRemove(item, out _); }
+        }
+
+        private async Task<bool> TransferAsync(DownloadItem item)
+        {
+            var currentDownloadErrors = new System.Collections.Concurrent.ConcurrentBag<string>();
             await downloadSemaphore.WaitAsync();
-            currentDownloadErrors.Clear(); // پاک کردن خطاهای قبلی
+
             
             _logger.LogDownloadEvent(item, "شروع دانلود", new { Url = item.Url, FileName = item.FileName });
             
@@ -224,7 +240,8 @@ namespace DownloadManagerH.Models
                 
                 // بررسی وجود فایل نهایی - اگر فایل از قبل وجود دارد، از کاربر بپرس
                 string finalFile = Path.Combine(item.SavePath, item.FileName);
-                if (File.Exists(finalFile) && item.Parts.Count == 0)
+                bool overwrite = false;
+                if (File.Exists(finalFile))
                 {
                     // فایل از قبل وجود دارد - نمایش دیالوگ تعارض
                     string newFileName = "";
@@ -236,7 +253,6 @@ namespace DownloadManagerH.Models
                     if (result == FileConflictResult.Cancel)
                     {
                         item.Status = DownloadStatus.Stopped;
-                        downloadSemaphore.Release();
                         return false;
                     }
                     else if (result == FileConflictResult.Rename && !string.IsNullOrEmpty(newFileName))
@@ -245,46 +261,27 @@ namespace DownloadManagerH.Models
                         item.FileName = newFileName;
                         finalFile = Path.Combine(item.SavePath, item.FileName);
                     }
-                    else if (result == FileConflictResult.Overwrite)
-                    {
-                        // حذف فایل قبلی
-                        try
-                        {
-                            File.Delete(finalFile);
-                            _logger.LogInfo($"فایل قبلی حذف شد: {finalFile}", new { FileName = item.FileName });
-                        }
-                        catch (Exception ex)
-                        {
-                            var errorMsg = $"خطا در حذف فایل قبلی: {ex.Message}";
-                            currentDownloadErrors.Add(errorMsg);
-                            _logger.LogError(errorMsg, ex, new { FinalFile = finalFile });
-                            item.Status = DownloadStatus.Failed;
-                            downloadSemaphore.Release();
-                            ShowDownloadErrorSummary(item);
-                            return false;
-                        }
-                    }
+                    // Keep the original until the replacement passes all integrity checks.
+                    else if (result == FileConflictResult.Overwrite) overwrite = true;
                 }
-                
+
                 // مسیر موقت برای دانلود
-                string tempFile = Path.Combine(Settings.TempDirectory, item.FileName);
-                
-                // محاسبه مقدار دانلود شده از بخش‌های موجود (برای ادامه دانلود)
-                if (item.Parts.Count > 0 && item.DownloadedBytes == 0)
+                if (string.IsNullOrWhiteSpace(item.FileName) || item.FileName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+                    item.FileName is "." or "..") throw new IOException("نام فایل معتبر نیست.");
+                if (item.TransferId == Guid.Empty) item.TransferId = Guid.NewGuid();
+                string tempFile = Path.Combine(Settings.TempDirectory, $"{item.TransferId:N}.part");
+                long existing = File.Exists(tempFile) ? new FileInfo(tempFile).Length : 0;
+                if (!item.CanResume || existing == 0 || existing > item.TotalBytes ||
+                    item.Parts.Any(p => p.Downloaded < 0 || p.Downloaded > p.End - p.Start + 1 ||
+                        (p.Downloaded > 0 && p.Start + p.Downloaded > existing)))
                 {
-                    // جمع‌آوری مقدار دانلود شده از تمام بخش‌ها
-                    long totalDownloaded = item.Parts.Sum(p => p.Downloaded);
-                    item.DownloadedBytes = totalDownloaded;
-                    
-                    if (totalDownloaded > 0)
-                    {
-                        _logger.LogInfo($"ادامه دانلود - مقدار دانلود شده: {totalDownloaded} بایت", new { FileName = item.FileName });
-                    }
+                    item.Parts.Clear();
                 }
-                
-                // اگر بخش‌ها از قبل وجود دارند (ادامه دانلود)، مستقیماً به دانلود بخش‌ها برو
+                item.DownloadedBytes = item.Parts.Sum(p => p.Downloaded);
                 if (item.Parts.Count == 0)
                 {
+                    item.Progress = 0;
+                    if (File.Exists(tempFile)) File.Delete(tempFile);
                     // بررسی و اصلاح URL
                     if (!Uri.TryCreate(item.Url, UriKind.Absolute, out Uri? uri))
                     {
@@ -293,7 +290,7 @@ namespace DownloadManagerH.Models
                         currentDownloadErrors.Add(errorMsg);
                         _logger.LogError(errorMsg, null, item);
                         _logger.LogDownloadEvent(item, "دانلود ناموفق - URL نامعتبر");
-                        ShowDownloadErrorSummary(item);
+                        ShowDownloadErrorSummary(item, currentDownloadErrors);
                         return false;
                     }
                     
@@ -305,8 +302,10 @@ namespace DownloadManagerH.Models
                         pooledClient = await _connectionPool.GetHttpClientAsync(host);
                         var client = pooledClient.Client;
                         
-                        var request = new HttpRequestMessage(HttpMethod.Head, uri);
-                        var response = await client.SendAsync(request);
+                        using var request = new HttpRequestMessage(HttpMethod.Get, uri);
+                        request.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(0, 0);
+                        request.Headers.AcceptEncoding.ParseAdd("identity");
+                        using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
                         
                         if (!response.IsSuccessStatusCode)
                         {
@@ -315,12 +314,18 @@ namespace DownloadManagerH.Models
                             currentDownloadErrors.Add(errorMsg);
                             _logger.LogError(errorMsg, null, new { Url = item.Url, StatusCode = response.StatusCode });
                             _logger.LogDownloadEvent(item, "دانلود ناموفق - خطای HTTP");
-                            ShowDownloadErrorSummary(item);
+                            ShowDownloadErrorSummary(item, currentDownloadErrors);
                             pooledClient.ReportError();
                             return false;
                         }
                         
-                        item.TotalBytes = response.Content.Headers.ContentLength ?? 0;
+                        var range = response.Content.Headers.ContentRange;
+                        item.CanResume = response.StatusCode == System.Net.HttpStatusCode.PartialContent;
+                        if (item.CanResume && (range?.From != 0 || range.To != 0 || range.Unit != "bytes"))
+                            throw new IOException("پاسخ آزمایشی سرور معتبر نیست.");
+                        item.Validator = response.Headers.ETag is { IsWeak: false } tag ? tag.ToString() :
+                            response.Content.Headers.LastModified?.ToString("R");
+                        item.TotalBytes = (item.CanResume ? range?.Length : response.Content.Headers.ContentLength) ?? 0;
                         
                         if (item.TotalBytes == 0)
                         {
@@ -329,12 +334,13 @@ namespace DownloadManagerH.Models
                             currentDownloadErrors.Add(errorMsg);
                             _logger.LogError(errorMsg, null, item);
                             _logger.LogDownloadEvent(item, "دانلود ناموفق - حجم فایل صفر");
-                            ShowDownloadErrorSummary(item);
+                            ShowDownloadErrorSummary(item, currentDownloadErrors);
                             return false;
                         }
                         
                         _logger.LogInfo($"اطلاعات فایل دریافت شد - حجم: {item.TotalBytes} بایت", new { FileName = item.FileName, Size = item.TotalBytes });
                         
+                        item.ParallelParts = item.CanResume ? (int)Math.Min(item.TotalBytes, Math.Clamp(item.ParallelParts, 1, 32)) : 1;
                         long partSize = item.TotalBytes / item.ParallelParts;
                         for (int i = 0; i < item.ParallelParts; i++)
                         {
@@ -356,7 +362,7 @@ namespace DownloadManagerH.Models
                         currentDownloadErrors.Add(errorMsg);
                         _logger.LogError(errorMsg, ex, item);
                         _logger.LogDownloadEvent(item, "دانلود ناموفق - خطای شبکه");
-                        ShowDownloadErrorSummary(item);
+                        ShowDownloadErrorSummary(item, currentDownloadErrors);
                         pooledClient?.ReportError();
                         return false;
                     }
@@ -367,7 +373,7 @@ namespace DownloadManagerH.Models
                         currentDownloadErrors.Add(errorMsg);
                         _logger.LogError(errorMsg, ex, item);
                         _logger.LogDownloadEvent(item, "دانلود ناموفق - تایم‌اوت");
-                        ShowDownloadErrorSummary(item);
+                        ShowDownloadErrorSummary(item, currentDownloadErrors);
                         pooledClient?.ReportError();
                         return false;
                     }
@@ -378,7 +384,7 @@ namespace DownloadManagerH.Models
                         currentDownloadErrors.Add(errorMsg);
                         _logger.LogError(errorMsg, ex, item);
                         _logger.LogDownloadEvent(item, "دانلود ناموفق - خطای غیرمنتظره");
-                        ShowDownloadErrorSummary(item);
+                        ShowDownloadErrorSummary(item, currentDownloadErrors);
                         pooledClient?.ReportError();
                         return false;
                     }
@@ -397,13 +403,30 @@ namespace DownloadManagerH.Models
                 {
                     part.TempFilePath = tempFile;
                     // اگر بخش قبلاً کامل شده، آن را رد کن
-                    if (part.Status == PartStatus.Completed)
+                    if (part.Downloaded == part.End - part.Start + 1)
+                    {
+                        part.Status = PartStatus.Completed;
                         continue;
-                    // برای ادامه دانلود، بخش‌های متوقف شده را به وضعیت Pending برگردان
-                    if (part.Status == PartStatus.Failed || part.Status == PartStatus.Downloading)
-                        part.Status = PartStatus.Pending;
+                    }
+                    part.Status = PartStatus.Pending;
+
                 }
-                var tasks = item.Parts.Where(p => p.Status != PartStatus.Completed).Select(part => DownloadPartAsync(item, part, tempFile));
+                var meter = System.Diagnostics.Stopwatch.StartNew();
+                long sample = item.DownloadedBytes;
+                void Record(int bytes)
+                {
+                    lock (meter)
+                    {
+                        item.DownloadedBytes += bytes;
+                        item.Progress = item.DownloadedBytes * 100.0 / item.TotalBytes;
+                        if (meter.ElapsedMilliseconds < 500) return;
+                        item.Speed = $"{(item.DownloadedBytes - sample) / 1024d / meter.Elapsed.TotalSeconds:F1} KB/s";
+                        sample = item.DownloadedBytes;
+                        meter.Restart();
+                        DownloadUpdated?.Invoke(this, item);
+                    }
+                }
+                var tasks = item.Parts.Where(p => p.Status != PartStatus.Completed).Select(part => DownloadPartAsync(item, part, tempFile, Record, currentDownloadErrors));
                 await Task.WhenAll(tasks);
                 
                 // بررسی وضعیت توقف یا暂停 - اگر دانلود متوقف شده، از تکمیل شدن جلوگیری کن
@@ -415,13 +438,16 @@ namespace DownloadManagerH.Models
                 // بررسی نتیجه دانلود
                 if (item.Parts.All(p => p.Status == PartStatus.Completed))
                 {
-                    item.Status = DownloadStatus.Completed;
                     // انتقال فایل از temp به مقصد
                     try
                     {
                         if (!Directory.Exists(item.SavePath))
                             Directory.CreateDirectory(item.SavePath);
-                        File.Move(tempFile, finalFile, true);
+                        if (item.DownloadedBytes != item.TotalBytes || new FileInfo(tempFile).Length != item.TotalBytes)
+                            throw new IOException("اندازه فایل با پاسخ سرور مطابقت ندارد.");
+                        File.Move(tempFile, finalFile, overwrite);
+                        item.Progress = 100;
+                        item.Status = DownloadStatus.Completed;
                         
                         _logger.LogDownloadEvent(item, "دانلود تکمیل شد", new { 
                             FinalPath = finalFile, 
@@ -435,9 +461,8 @@ namespace DownloadManagerH.Models
                         currentDownloadErrors.Add(errorMsg);
                         _logger.LogError(errorMsg, ex, new { TempFile = tempFile, FinalFile = finalFile });
                         
-                        // در صورت خطا در انتقال فایل، وضعیت دانلود را Failed نکنید تا بتوان دوباره شروع کرد
-                        // فقط پیام خطا را نمایش بده و فایل موقت را حفظ کن
-                        ShowDownloadErrorSummary(item);
+                        item.Status = DownloadStatus.Failed;
+                        ShowDownloadErrorSummary(item, currentDownloadErrors);
                         
                         // فایل موقت را حذف نکن تا امکان ادامه دانلود وجود داشته باشد
                         _logger.LogWarning($"فایل موقت حفظ شد: {tempFile}", new { TempFile = tempFile });
@@ -477,7 +502,7 @@ namespace DownloadManagerH.Models
                         TotalParts = item.Parts.Count 
                     });
                     _logger.LogDownloadEvent(item, "دانلود ناموفق - بخش‌های ناقص");
-                    ShowDownloadErrorSummary(item);
+                    ShowDownloadErrorSummary(item, currentDownloadErrors);
                     return false;
                 }
             }
@@ -500,17 +525,23 @@ namespace DownloadManagerH.Models
                 currentDownloadErrors.Add(errorMsg);
                 _logger.LogError(errorMsg, ex, item);
                 _logger.LogDownloadEvent(item, "دانلود ناموفق - خطای غیرمنتظره");
-                ShowDownloadErrorSummary(item);
+                ShowDownloadErrorSummary(item, currentDownloadErrors);
                 return false;
             }
             finally
             {
+                item.Speed = "-";
+                if (item.ValidatorInvalid)
+                {
+                    item.CanResume = false;
+                    item.ValidatorInvalid = false;
+                }
                 downloadSemaphore.Release();
                 SaveDownloads();
             }
         }
 
-        private async Task DownloadPartAsync(DownloadItem item, DownloadPart part, string tempFile)
+        private async Task DownloadPartAsync(DownloadItem item, DownloadPart part, string tempFile, Action<int> record, System.Collections.Concurrent.ConcurrentBag<string> currentDownloadErrors)
         {
             if (part.Status == PartStatus.Completed) return;
             part.Status = PartStatus.Downloading;
@@ -532,22 +563,28 @@ namespace DownloadManagerH.Models
                 // ثبت فایل موقت برای پاک‌سازی
                 _resourceManager.RegisterTempFile(tempFile);
                 
-                var req = new HttpRequestMessage(HttpMethod.Get, uri);
-                req.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(part.Start + part.Downloaded, part.End);
-                
-                var res = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead);
-                if (!res.IsSuccessStatusCode)
+                using var req = new HttpRequestMessage(HttpMethod.Get, uri);
+                req.Headers.AcceptEncoding.ParseAdd("identity");
+                long offset = part.Start + part.Downloaded;
+                if (item.CanResume)
                 {
-                    part.Status = PartStatus.Failed;
-                    pooledClient.ReportError();
-                    return;
+                    req.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(offset, part.End);
+                    if (item.Validator != null) req.Headers.TryAddWithoutValidation("If-Range", item.Validator);
                 }
-                if (res.StatusCode == System.Net.HttpStatusCode.RequestedRangeNotSatisfiable)
+                using var res = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead);
+                res.EnsureSuccessStatusCode();
+                var range = res.Content.Headers.ContentRange;
+                if (item.CanResume && (res.StatusCode != System.Net.HttpStatusCode.PartialContent ||
+                    range?.Unit != "bytes" || range.From != offset || range.To != part.End || range.Length != item.TotalBytes))
                 {
-                    part.Status = PartStatus.Failed;
-                    return;
+                    if (res.StatusCode == System.Net.HttpStatusCode.OK) item.ValidatorInvalid = true;
+                    throw new IOException("محتوای سرور یا محدوده درخواست تغییر کرد. دوباره تلاش کنید.");
                 }
-                
+                if (!item.CanResume && res.StatusCode != System.Net.HttpStatusCode.OK)
+                    throw new IOException("پاسخ دانلود کامل معتبر نیست.");
+                long remaining = part.End - offset + 1;
+                if (res.Content.Headers.ContentLength is long length && length != remaining)
+                    throw new IOException("طول بخش نادرست است.");
                 var directory = Path.GetDirectoryName(tempFile);
                 if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
                     Directory.CreateDirectory(directory);
@@ -560,36 +597,23 @@ namespace DownloadManagerH.Models
                 // استفاده از performance manager برای tracking
                 using var performanceTracker = _resourceManager.GetResource<PerformanceManager>("PerformanceManager")?.StartTracking($"DownloadPart_{part.Index}");
                 
-                var buffer = new byte[8192];
-                int read;
-                while ((read = await stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
+                var buffer = new byte[65536];
+                while (remaining > 0)
                 {
-                    await fs.WriteAsync(buffer, 0, read);
-                    part.Downloaded += read;
-                    item.DownloadedBytes += read;
-                    item.Speed = $"{read / 1024} KB/s";
-                    //add clander per
-                    item.Progress = ((double)item.DownloadedBytes / item.TotalBytes) * 100;
-
-                    if (part.Downloaded % 102400 == 0)
-                        SaveDownloads();
-                    if (item.Status==DownloadStatus.Paused)
+                    if (item.Status is DownloadStatus.Paused or DownloadStatus.Stopped)
                     {
-                        part.Status = PartStatus.Pending; // حفظ وضعیت برای ادامه بعدی
-                        break;
-                    }
-                    else if (item.Status==DownloadStatus.Stopped)
-                    {
-                        part.Status = PartStatus.Failed; // توقف کامل
+                        part.Status = PartStatus.Pending;
                         return;
                     }
+                    int read = await stream.ReadAsync(buffer, 0, (int)Math.Min(buffer.Length, remaining));
+                    if (read == 0) throw new EndOfStreamException("اتصال قبل از تکمیل بخش قطع شد.");
+                    await fs.WriteAsync(buffer, 0, read);
+                    remaining -= read;
+                    part.Downloaded += read;
+                    record(read);
+                    if (part.Downloaded % 1048576 < read) SaveDownloads();
                 }
-                
-                // فقط در صورتی وضعیت را Completed قرار بده که متوقف نشده باشد
-                if (item.Status != DownloadStatus.Paused && item.Status != DownloadStatus.Stopped)
-                {
-                    part.Status = PartStatus.Completed;
-                }
+                part.Status = PartStatus.Completed;
             }
             catch (IOException ex)
             {
@@ -703,7 +727,7 @@ namespace DownloadManagerH.Models
             }
         }
         
-        private void ShowDownloadErrorSummary(DownloadItem item)
+        private void ShowDownloadErrorSummary(DownloadItem item, System.Collections.Concurrent.ConcurrentBag<string> currentDownloadErrors)
         {
             if (currentDownloadErrors.Count == 0) return;
             

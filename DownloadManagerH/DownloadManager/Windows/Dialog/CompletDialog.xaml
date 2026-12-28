@@ -7,7 +7,11 @@
         mc:Ignorable="d"
         Topmost="True"
         
-        Title="اتمام" Height="390" Width="620" ResizeMode="NoResize" WindowStyle="ToolWindow" Icon="{StaticResource FinishFlagIcon}">
+        Title="اتمام" Height="510" Width="680" ResizeMode="CanResize" WindowStyle="ToolWindow" Icon="{StaticResource FinishFlagIcon}" FlowDirection="RightToLeft" FontFamily="Segoe UI" UseLayoutRounding="True">
+    <Window.Resources>
+        <ResourceDictionary Source="/res/Workspace.xaml"/>
+    </Window.Resources>
+    <ContentControl Style="{StaticResource WorkspaceFrame}" Tag="فایل در مسیر انتخابی ذخیره شد.">
     <Grid>
         <StackPanel Orientation="Vertical" Margin="10">
             <StackPanel Orientation="Horizontal" Margin="10">
@@ -21,7 +25,7 @@
             </StackPanel>
             <StackPanel Orientation="Horizontal"  Margin="10">
                 <TextBlock Text="🔗 آدرس" ToolTip="آدرس" FontSize="20" VerticalAlignment="Center"/>
-                <TextBox x:Name="txtUrl" Margin="29,0" IsReadOnly="True" MaxWidth="390"/>
+                <TextBox x:Name="txtUrl" FlowDirection="LeftToRight" Margin="29,0" IsReadOnly="True" MaxWidth="390"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal"  Margin="10">
                 <TextBlock Text="📦 حجم کل" ToolTip="حجم کل" FontSize="20"/>
@@ -47,4 +51,6 @@
         
 
     </Grid>
+    </ContentControl>
 </Window>
+

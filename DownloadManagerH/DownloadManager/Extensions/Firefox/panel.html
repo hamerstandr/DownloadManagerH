@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<title>دانلود منجر حامد</title>
+<style>
+*{box-sizing:border-box}body{margin:0;width:376px;background:#eff3fb;color:#19294d;font:14px/1.65 "Segoe UI",Tahoma,sans-serif}
+header{background:radial-gradient(ellipse at 85% 130%,#1e8487,transparent 58%),linear-gradient(115deg,#493392,#172c53);padding:19px 18px 34px;color:white}
+.row,footer,header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+strong{font-size:18px}small{display:block;color:#b9daf7;letter-spacing:2px;font:11px monospace}
+button,a{font:inherit;cursor:pointer;border:none;border-radius:11px;color:#374992;background:#edf1ff;padding:8px 12px;text-decoration:none}
+button:hover,a:hover{filter:brightness(.94)}button:disabled{opacity:.55;cursor:default}
+#state{background:#ffffff19;color:white;border:1px solid #ffffff40;font-size:12px}
+#state:before{content:"";display:inline-block;width:8px;height:8px;border-radius:100%;margin-left:6px;background:#ffbc83}
+#state.online:before{background:#59f4ba}
+main{margin:-18px 12px 0;padding:16px;background:white;border-radius:18px;box-shadow:0 6px 26px #16255612}
+label{font-weight:600}textarea{width:100%;border:1px solid #ccd6eb;border-radius:12px;resize:vertical;min-height:110px;padding:10px;font:13px/1.6 monospace;color:#1c335d;background:#f8faff;margin:10px 0}
+textarea:focus{outline:2px solid #6459cf}#send{width:100%;margin-top:14px;color:white;font-weight:600;background:linear-gradient(100deg,#5044b8,#246ac0);padding:11px}
+#count,output,footer>*{font-size:12px;color:#516383}output{display:block;margin-top:8px;text-align:center}
+footer{padding:6px 14px}footer>*{background:transparent}
+</style>
+<header><div><strong>دانلود منجر حامد</strong><small>DOWNLOAD MANAGER H</small></div><button id="state" title="بررسی دوباره اتصال">بررسی اتصال</button></header>
+<main>
+<div class="row"><label for="urls">لینک‌های دانلود</label><span id="count"></span></div>
+<textarea dir="ltr" id="urls" spellcheck="false" placeholder="https://example.com/file.zip"></textarea>
+<div class="row"><button id="tab">+ نشانی صفحه</button><button id="scan">یافتن فایل‌ها</button><button id="clear">پاک کردن</button></div>
+<button id="send">ارسال به برنامه برای تأیید</button>
+<output aria-live="polite" id="note">هر لینک را در یک خط وارد کنید.</output>
+</main>
+<footer><button id="settings">تنظیمات افزونه</button><a href="popup.html">ابزارهای پیشرفته</a></footer>
+<script src="panel.js"></script>
+</html>

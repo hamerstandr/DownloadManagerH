@@ -124,6 +124,20 @@ namespace DownloadManagerH.Windows
             manager.LoadDownloads();
             downloadList = new ObservableCollection<DownloadItem>(manager.Downloads);
             InitializeQueue();
+            var inbox = new BrowserInbox(ReviewBrowserLinks, () => new
+            {
+                active = manager.GetActiveDownloadsCount(),
+                completed = manager.GetCompletedDownloadsCount(),
+                speed = manager.GetActiveDownloadsCount() * manager.AverageSpeed * 1024
+            });
+            Closed += (_, _) => inbox.Dispose();
+            try { inbox.Start(); }
+            catch (System.Net.HttpListenerException ex)
+            {
+                inbox.Dispose();
+                Loaded += (_, _) => System.Windows.MessageBox.Show(
+                    "اتصال افزونه در دسترس نیست. " + ex.Message, "دانلود منجر حامد");
+            }
 
             // اضافه کردن event handlers
             manager.DownloadAdded += Manager_DownloadAdded;
@@ -214,7 +228,22 @@ namespace DownloadManagerH.Windows
 
         private void btnAdd_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new InputDialog();
+            OpenDownloadDialog(null);
+        }
+
+        private void ReviewBrowserLinks(string[] links)
+        {
+            Show();
+            if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+            Activate();
+            if (links.Length == 0) return;
+            if (links.Length == 1) OpenDownloadDialog(links[0]);
+            else OpenBulkDialog(links);
+        }
+
+        private void OpenDownloadDialog(string? url)
+        {
+            var dialog = new InputDialog(url) { Owner = this };
             if (dialog.ShowDialog() == true)
             {
                 var item = new DownloadItem
@@ -812,28 +841,7 @@ namespace DownloadManagerH.Windows
                 }
                 else if (urls.Count > 1)
                 {
-                    var groups = manager.GetGroups().ToList();
-                    if (!groups.Contains("پیش‌فرض")) groups.Insert(0, "پیش‌فرض");
-                    var dialog = new BulkAddDialog(urls, groups, Settings.DefaultDownloadPath);
-                    if (dialog.ShowDialog() == true)
-                    {
-                        var selected = dialog.GetSelectedLinks();
-                        foreach (var link in selected)
-                        {
-                            var item = new DownloadItem
-                            {
-                                Url = link.Url,
-                                FileName = System.IO.Path.GetFileName(new Uri(link.Url).AbsolutePath),
-                                SavePath = dialog.SavePath,
-                                Group = dialog.SelectedGroup,
-                                Status = DownloadStatus.Pending,
-                                Speed = "-",
-                                ParallelParts=Settings.ParallelParts
-                            };
-                            AddDownloadWithGroupSync(item);
-                        }
-                        CustomMessageBox.Show($"{selected.Count} دانلود جدید از کلیپ‌بورد اضافه شد!", "افزودن گروهی", CustomMessageBoxType.Success);
-                    }
+                    OpenBulkDialog(urls);
                 }
                 else
                 {
@@ -847,13 +855,50 @@ namespace DownloadManagerH.Windows
         /// <summary>
         /// افزودن دانلود جدید به لیست اصلی و گروه مربوطه (در groups.json)
         /// </summary>
+        private string UniqueBrowserName(string url, string directory)
+        {
+            var name = Path.GetFileName(new Uri(url).AbsolutePath);
+            if (string.IsNullOrWhiteSpace(name)) name = "download";
+            var candidate = name;
+            for (int i = 1; File.Exists(Path.Combine(directory, candidate)) ||
+                 downloadList.Any(d => string.Equals(d.FileName, candidate, StringComparison.OrdinalIgnoreCase)); i++)
+                candidate = $"{Path.GetFileNameWithoutExtension(name)} ({i}){Path.GetExtension(name)}";
+            return candidate;
+        }
+
+        private void OpenBulkDialog(IEnumerable<string> urls)
+        {
+            var groups = manager.GetGroups().ToList();
+            if (!groups.Contains("پیش‌فرض")) groups.Insert(0, "پیش‌فرض");
+            var dialog = new BulkAddDialog(urls, groups, Settings.DefaultDownloadPath) { Owner = this };
+            if (dialog.ShowDialog() == true)
+            {
+                var selected = dialog.GetSelectedLinks();
+                foreach (var link in selected)
+                {
+                    var item = new DownloadItem
+                    {
+                        Url = link.Url,
+                        FileName = UniqueBrowserName(link.Url, dialog.SavePath),
+                        SavePath = dialog.SavePath,
+                        Group = dialog.SelectedGroup,
+                        Status = DownloadStatus.Pending,
+                        Speed = "-",
+                        ParallelParts=Settings.ParallelParts
+                    };
+                    AddDownloadWithGroupSync(item);
+                }
+                CustomMessageBox.Show($"{selected.Count} دانلود جدید اضافه شد!", "افزودن گروهی", CustomMessageBoxType.Success);
+            }
+        }
+
         private void AddDownloadWithGroupSync(DownloadItem item)
         {
             
             
             // افزودن به لیست اصلی
             manager.AddDownload(item);
-            downloadList.Add(item);
+            if (!downloadList.Contains(item)) downloadList.Add(item);
             manager.SaveDownloads();
             OnPropertyChanged(nameof(DownloadCount));
             OnPropertyChanged(nameof(AverageSpeed));
@@ -999,5 +1044,6 @@ namespace DownloadManagerH.Windows
 
     
 }
+
 
 

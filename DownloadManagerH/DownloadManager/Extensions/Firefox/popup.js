@@ -53,10 +53,7 @@ async function checkConnectionStatus() {
     const statusText = document.getElementById('statusText');
 
     try {
-        const response = await fetch('http://127.0.0.1:24680/status/', {
-            method: 'GET',
-            timeout: 5000
-        });
+        const response = await fetch('http://127.0.0.1:19091/dmh/status', {method:'POST',headers:{'X-DMH':'1'},redirect:'error',credentials:'omit'});
 
         if (response.ok) {
             statusIndicator.classList.add('connected');
@@ -76,10 +73,7 @@ async function checkConnectionStatus() {
 // Load statistics from download manager
 async function loadStatistics() {
     try {
-        const response = await fetch('http://127.0.0.1:24680/stats/', {
-            method: 'GET',
-            timeout: 3000
-        });
+        const response = await fetch('http://127.0.0.1:19091/dmh/stats', {method:'POST',headers:{'X-DMH':'1'},redirect:'error',credentials:'omit'});
 
         if (response.ok) {
             const data = await response.json();
@@ -96,14 +90,12 @@ async function loadStatistics() {
 }
 
 // Open main application
-function openMainApp() {
-    browser.runtime.sendMessage({ action: 'openMainApp' })
-        .then(() => {
-            showNotification('برنامه اصلی باز شد', 'success');
-        })
-        .catch((error) => {
-            showNotification('خطا در باز کردن برنامه', 'error');
-        });
+async function openMainApp() {
+    try {
+        const response = await fetch('http://127.0.0.1:19091/dmh/focus', {method:'POST',headers:{'X-DMH':'1'}});
+        if (!response.ok) throw Error();
+        window.close();
+    } catch { showNotification('برنامه در دسترس نیست', 'error'); }
 }
 
 // Add new link
@@ -251,3 +243,4 @@ async function getCurrentTab() {
     const tabs = await browser.tabs.query({ active: true, currentWindow: true });
     return tabs[0];
 }
+

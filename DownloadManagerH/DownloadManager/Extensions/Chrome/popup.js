@@ -65,10 +65,7 @@ async function checkConnectionStatus() {
     const connectionInfo = document.getElementById('connectionInfo');
     
     try {
-        const response = await fetch('http://127.0.0.1:24680/status/', {
-            method: 'GET',
-            timeout: 5000
-        });
+        const response = await fetch('http://127.0.0.1:19091/dmh/status', {method:'POST',headers:{'X-DMH':'1'},redirect:'error',credentials:'omit'});
         
         if (response.ok) {
             const data = await response.text();
@@ -102,31 +99,10 @@ async function sendUrl() {
     sendBtnLoading.style.display = 'inline-block';
     
     try {
-        // Get current tab info
-        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-        
-        const linkData = {
-            url: url,
-            referrer: tab ? tab.url : '',
-            title: tab ? tab.title : '',
-            userAgent: navigator.userAgent,
-            timestamp: Date.now()
-        };
-        
-        const response = await fetch('http://127.0.0.1:24680/add/', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'User-Agent': 'DownloadManagerHamed-Extension/2.0'
-            },
-            body: JSON.stringify({
-                links: [linkData],
-                type: 'popup',
-                timestamp: Date.now(),
-                extensionVersion: chrome.runtime.getManifest().version
-            })
+        const response = await fetch('http://127.0.0.1:19091/dmh/review', {
+            method:'POST', headers:{'X-DMH':'1','Content-Type':'application/json'},
+            credentials:'omit', redirect:'error', body:JSON.stringify([url])
         });
-        
         if (response.ok) {
             showNotification('لینک با موفقیت ارسال شد!', 'success');
             urlInput.value = '';
@@ -238,9 +214,7 @@ function detectDownloadableLinksInPage() {
 async function openMainApp() {
     try {
         // Try to focus the main application window
-        const response = await fetch('http://127.0.0.1:24680/focus/', {
-            method: 'POST'
-        });
+        const response = await fetch('http://127.0.0.1:19091/dmh/focus', {method:'POST',headers:{'X-DMH':'1'},redirect:'error',credentials:'omit'});
         
         if (response.ok) {
             showNotification('برنامه اصلی فعال شد', 'success');
@@ -304,7 +278,7 @@ function showSupport() {
 🔧 مشکلات رایج:
 - اطمینان حاصل کنید برنامه اصلی در حال اجرا است
 - فایروال یا آنتی‌ویروس ممکن است ارتباط را مسدود کند
-- پورت 24680 باید آزاد باشد
+- پورت 19091 باید آزاد باشد
 
 📧 تماس با پشتیبانی:
 در صورت بروز مشکل، لطفاً با تیم پشتیبانی تماس بگیرید.

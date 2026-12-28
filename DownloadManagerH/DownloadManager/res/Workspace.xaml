@@ -1,0 +1,75 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Style x:Key="WorkspaceFrame" TargetType="ContentControl">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid Background="#EFF3FB">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition/>
+                        </Grid.RowDefinitions>
+                        <Border CornerRadius="16" Padding="18,12" Margin="14,12,14,0">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,1" EndPoint="1,0">
+                                    <GradientStop Color="#134F67" Offset="0"/>
+                                    <GradientStop Color="#263566" Offset=".55"/>
+                                    <GradientStop Color="#503E99" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Left" Text="DMH" FontSize="18" FontWeight="Bold"
+                                           Foreground="#A1F0ED" VerticalAlignment="Center" Margin="14,0"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}"
+                                               Foreground="White" FontSize="19" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Foreground="#DAE8FF" TextWrapping="Wrap" FontSize="12"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <Border Grid.Row="1" Background="White" CornerRadius="16" Margin="14,10,14,14">
+                            <ContentPresenter/>
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="TabControl">
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="4,10"/>
+        <Setter Property="Background" Value="White"/>
+    </Style>
+    <Style TargetType="TabItem">
+        <Setter Property="Padding" Value="14,7"/>
+        <Setter Property="Foreground" Value="#445776"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TabItem">
+                    <Border x:Name="Tile" CornerRadius="10" Background="#F3F6FB" Padding="{TemplateBinding Padding}" Margin="3">
+                        <ContentPresenter ContentSource="Header"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Tile" Property="Background" Value="#E3EEFF"/>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Tile" Property="Background" Value="#DAE4FF"/>
+                            <Setter Property="Foreground" Value="#293CA3"/>
+                            <Setter Property="FontWeight" Value="SemiBold"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="DataGrid">
+        <Setter Property="GridLinesVisibility" Value="None"/>
+        <Setter Property="RowHeight" Value="38"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="AlternatingRowBackground" Value="#F4F7FF"/>
+        <Setter Property="Background" Value="White"/>
+    </Style>
+</ResourceDictionary>

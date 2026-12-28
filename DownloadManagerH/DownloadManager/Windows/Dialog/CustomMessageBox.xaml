@@ -1,9 +1,13 @@
 <Window x:Class="DownloadManagerH.Windows.Dialog.CustomMessageBox"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="پیام" Height="350" Width="500" 
-        ResizeMode="NoResize" WindowStartupLocation="CenterScreen" FlowDirection="RightToLeft"
-        Icon="/icons8_chevron_down2.ico">
+        Title="پیام" Height="480" Width="560" 
+        ResizeMode="CanResize" WindowStartupLocation="CenterScreen" FlowDirection="RightToLeft"
+        Icon="/icons8_chevron_down2.ico" FontFamily="Segoe UI" UseLayoutRounding="True">
+    <Window.Resources>
+        <ResourceDictionary Source="/res/Workspace.xaml"/>
+    </Window.Resources>
+    <ContentControl Style="{StaticResource WorkspaceFrame}" Tag="دانلود منجر حامد">
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -52,4 +56,5 @@
             </Button>
         </StackPanel>
     </Grid>
+    </ContentControl>
 </Window> 

@@ -24,7 +24,9 @@ namespace DownloadManagerH.Windows.Dialog
         public bool ShouldStartDownload { get; private set; } = false;
         private List<string> groups = new List<string>();
         
-        public InputDialog()
+        public InputDialog() : this(null) { }
+
+        public InputDialog(string? initialUrl)
         {
             InitializeComponent();
             this.Loaded+=(s, e) => { this.Focus();this.Activate(); };
@@ -36,8 +38,8 @@ namespace DownloadManagerH.Windows.Dialog
             // مقداردهی مسیر پیش‌فرض
             txtSavePath.Text = Settings.DefaultDownloadPath;
             // بررسی کلیپ‌بورد
-            var clipboard = System.Windows.Clipboard.GetText();
-            if (!string.IsNullOrWhiteSpace(clipboard) && (clipboard.StartsWith("http://") || clipboard.StartsWith("https://")))
+            var clipboard = initialUrl ?? System.Windows.Clipboard.GetText();
+            if (!string.IsNullOrWhiteSpace(clipboard) && (clipboard.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || clipboard.StartsWith("https://", StringComparison.OrdinalIgnoreCase)))
             {
                 txtUrl.Text = clipboard;
                 SetFileNameFromUrl(clipboard);
@@ -125,14 +127,14 @@ namespace DownloadManagerH.Windows.Dialog
                 return false;
             }
             
-            if (!Uri.TryCreate(txtUrl.Text, UriKind.Absolute, out Uri uri))
+            if (!Uri.TryCreate(txtUrl.Text, UriKind.Absolute, out Uri uri) || uri.Scheme is not ("http" or "https"))
             {
                 CustomMessageBox.Show("آدرس وارد شده معتبر نیست. لطفاً یک آدرس کامل وارد کنید.", "خطا", CustomMessageBoxType.OK);
                 txtUrl.Focus();
                 return false;
             }
             
-            if (string.IsNullOrWhiteSpace(txtFileName.Text))
+            if (string.IsNullOrWhiteSpace(txtFileName.Text) || txtFileName.Text.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || txtFileName.Text is "." or "..")
             {
                 CustomMessageBox.Show("لطفاً نام فایل را وارد کنید.", "خطا", CustomMessageBoxType.OK);
                 txtFileName.Focus();

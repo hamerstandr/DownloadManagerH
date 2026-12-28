@@ -15,7 +15,7 @@ const defaultSettings = {
     hoverDelay: 500,
     showFileInfo: true,
     serverAddress: '127.0.0.1',
-    serverPort: 24680,
+    serverPort: 19091,
     retryAttempts: 3,
     retryDelay: 1000
 };
@@ -33,8 +33,8 @@ async function loadSettings() {
         document.getElementById('maxBatchSize').value = settings.maxBatchSize;
         document.getElementById('hoverDelay').value = settings.hoverDelay;
         document.getElementById('showFileInfo').checked = settings.showFileInfo;
-        document.getElementById('serverAddress').value = settings.serverAddress;
-        document.getElementById('serverPort').value = settings.serverPort;
+        document.getElementById('serverAddress').value = '127.0.0.1';
+        document.getElementById('serverPort').value = 19091;
         document.getElementById('retryAttempts').value = settings.retryAttempts;
         document.getElementById('retryDelay').value = settings.retryDelay;
         
@@ -164,10 +164,7 @@ async function testConnection() {
     testButton.disabled = true;
     
     try {
-        const response = await fetch(`http://${serverAddress}:${serverPort}/status/`, {
-            method: 'GET',
-            timeout: 5000
-        });
+        const response = await fetch('http://127.0.0.1:19091/dmh/status', {method:'POST',headers:{'X-DMH':'1'},redirect:'error',credentials:'omit'});
         
         if (response.ok) {
             const data = await response.text();
@@ -207,10 +204,7 @@ async function checkConnection() {
     const serverPort = parseInt(document.getElementById('serverPort').value);
     
     try {
-        const response = await fetch(`http://${serverAddress}:${serverPort}/status/`, {
-            method: 'GET',
-            timeout: 3000
-        });
+        const response = await fetch('http://127.0.0.1:19091/dmh/status', {method:'POST',headers:{'X-DMH':'1'},redirect:'error',credentials:'omit'});
         
         if (response.ok) {
             updateConnectionStatus(true);

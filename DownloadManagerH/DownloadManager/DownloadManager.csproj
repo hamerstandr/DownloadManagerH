@@ -132,4 +132,8 @@
     </None>
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="Extensions\**\panel.*;Extensions\Firefox\*.js;Extensions\Firefox\*.html" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
+

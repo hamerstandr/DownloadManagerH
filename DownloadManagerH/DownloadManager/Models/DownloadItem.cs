@@ -44,6 +44,9 @@ namespace DownloadManagerH.Models
         public string Group { get => _group; set { _group = value; OnPropertyChanged(); } }
         private bool _canResume = true;
         public bool CanResume { get => _canResume; set { _canResume = value; OnPropertyChanged(); } }
+        public Guid TransferId { get; set; }
+        public string? Validator { get; set; }
+        internal bool ValidatorInvalid { get; set; }
         public int ParallelParts = 1;
         private List<DownloadPart> _parts = [];
         public List<DownloadPart> Parts { get => _parts; set { _parts = value; OnPropertyChanged(); } }

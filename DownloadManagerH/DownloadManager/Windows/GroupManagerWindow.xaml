@@ -4,12 +4,16 @@
         xmlns:models="clr-namespace:DownloadManagerH.Models"
         xmlns:windows="clr-namespace:DownloadManagerH.Windows"
         xmlns:local1="clr-namespace:DownloadManagerH.Controls"
-        Title="مدیریت گروه‌ها" Height="500" Width="900" 
-        ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
->
+        Title="مدیریت گروه‌ها" Height="640" Width="980" 
+        ResizeMode="CanResize" WindowStartupLocation="CenterScreen"
+ FlowDirection="RightToLeft" FontFamily="Segoe UI" UseLayoutRounding="True">
+    <Window.Resources>
+        <ResourceDictionary Source="/res/Workspace.xaml"/>
+    </Window.Resources>
     <Window.ToolTip>
         مدیریت گروه‌ها
     </Window.ToolTip>
+    <ContentControl Style="{StaticResource WorkspaceFrame}" Tag="دانلودهای مرتبط را در یک صف قرار دهید.">
     <Grid Margin="10">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="200"/>
@@ -211,4 +215,5 @@
             </Button>
         </StackPanel>
     </Grid>
+    </ContentControl>
 </Window> 

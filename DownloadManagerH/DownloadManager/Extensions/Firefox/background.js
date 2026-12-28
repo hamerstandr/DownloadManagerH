@@ -382,65 +382,29 @@ function detectDownloadableLinks() {
 }
 
 // Send data to download manager with retry logic
-async function sendToDownloadManager(linkData, type) {
-    const payload = {
-        links: linkData,
-        type: type,
-        timestamp: Date.now(),
-        extensionVersion: browser.runtime.getManifest().version,
-        browser: 'firefox'
-    };
-    
-    let lastError = null;
-    
-    for (let attempt = 1; attempt <= CONFIG.RETRY_ATTEMPTS; attempt++) {
-        try {
-            const response = await fetch(`${CONFIG.API_BASE_URL}${CONFIG.API_ENDPOINTS.ADD}`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'User-Agent': 'DownloadManagerHamed-Firefox-Extension/2.0'
-                },
-                body: JSON.stringify(payload)
-            });
-            
-            if (response.ok) {
-                if (extensionSettings.showNotifications) {
-                    const message = linkData.length === 1 
-                        ? 'لینک با موفقیت ارسال شد!'
-                        : `${linkData.length} لینک با موفقیت ارسال شد!`;
-                    
-                    showNotification('دانلود منجر حامد', message, 'success');
-                }
-                
-                // Log successful transmission
-                console.log(`${linkData.length} لینک با موفقیت ارسال شد (تلاش ${attempt})`);
-                return;
-            } else {
-                const errorText = await response.text();
-                lastError = new Error(`HTTP ${response.status}: ${errorText}`);
-            }
-        } catch (error) {
-            lastError = error;
-            console.warn(`تلاش ${attempt} ناموفق:`, error.message);
-            
-            // Wait before retry (except for last attempt)
-            if (attempt < CONFIG.RETRY_ATTEMPTS) {
-                await new Promise(resolve => setTimeout(resolve, CONFIG.RETRY_DELAY * attempt));
-            }
-        }
-    }
-    
-    // All attempts failed
-    console.error('همه تلاش‌ها ناموفق:', lastError);
-    showNotification(
-        'خطا در ارتباط',
-        'ارتباط با دانلود منجر حامد برقرار نشد. لطفاً برنامه را اجرا کنید.',
-        'error'
-    );
+async function sendToDownloadManager(linkData) {
+    const urls = [...new Set(linkData.map(link => link.url))];
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4000);
+    try {
+        if (!urls.length || urls.length > 100 || urls.some(url => !/^https?:\/\//i.test(url)))
+            throw Error('یک تا صد لینک HTTP یا HTTPS انتخاب کنید.');
+        const response = await fetch('http://127.0.0.1:19091/dmh/review', {
+            method: 'POST', credentials: 'omit', redirect: 'error', signal: controller.signal,
+            headers: {'Content-Type':'application/json', 'X-DMH':'1'},
+            body: JSON.stringify(urls)
+        });
+        if (response.status === 409) throw Error('پنجره بررسی قبلی را ببندید.');
+        if (!response.ok || await response.text() !== 'DMH/1') throw Error('ارسال لینک تأیید نشد.');
+        if (extensionSettings.showNotifications)
+            showNotification('دانلود منجر حامد', 'لینک‌ها را در برنامه بررسی کنید.', 'success');
+        return true;
+    } catch (error) {
+        showNotification('اتصال به دانلود منجر حامد', 'برنامه را بررسی کنید. ' + error.message, 'error');
+        return false;
+    } finally { clearTimeout(timer); }
 }
 
-// Show notification with different types
 function showNotification(title, message, type = 'info') {
     if (!extensionSettings.showNotifications) return;
     
@@ -655,9 +619,7 @@ function detectAllMediaOnPage() {
 // Open main application
 async function openMainApplication() {
     try {
-        const response = await fetch(`${CONFIG.API_BASE_URL}/focus/`, {
-            method: 'POST'
-        });
+        const response = await fetch('http://127.0.0.1:19091/dmh/focus', {method:'POST',headers:{'X-DMH':'1'},redirect:'error',credentials:'omit'});
         
         if (response.ok) {
             showNotification('دانلود منجر حامد', 'برنامه اصلی فعال شد', 'success');
@@ -763,20 +725,3 @@ async function handleBatchDownloadWithSelection(links, tab) {
     await sendToDownloadManager(linkData, 'batch-selected');
 }
 
-// Periodic connection check (every 5 minutes)
-setInterval(async () => {
-    try {
-        const response = await fetch(`${CONFIG.API_BASE_URL}${CONFIG.API_ENDPOINTS.STATUS}`, {
-            method: 'GET',
-            timeout: 5000
-        });
-        
-        if (response.ok) {
-            console.log('ارتباط با دانلود منجر حامد برقرار است');
-        }
-    } catch (error) {
-        console.warn('دانلود منجر حامد در دسترس نیست:', error.message);
-    }
-}, 5 * 60 * 1000);
-
-console.log('دانلود منجر حامد - Firefox Background Script آماده است');
