@@ -44,10 +44,32 @@ namespace DownloadManagerH.Windows
         public MainWindow()
         {
             InitializeComponent();
+            H.UI.Glass.Attach(this,false);
+            Title = "H Suite  ·  " + Title;
             Me = this;
             manager.LoadDownloads();
             downloadList = new ObservableCollection<DownloadItem>(manager.Downloads);
             dgDownloads.ItemsSource = downloadList;
+            var lifetime = new System.Threading.CancellationTokenSource();
+            Closed += (_, _) => lifetime.Cancel();
+            _ = H.Core.Bus.Listen(false, command =>
+            {
+                bool accepted = false;
+                foreach (var item in downloadList.ToArray())
+                {
+                    if (command == H.Core.ActionCode.PauseQueue && item.Status == DownloadStatus.Downloading && item.CanResume)
+                    {
+                        manager.PauseDownload(item);
+                        accepted = true;
+                    }
+                    else if (command == H.Core.ActionCode.ResumeQueue && item.Status == DownloadStatus.Paused && item.CanResume)
+                    {
+                        _ = ResumeFromSuiteAsync(item);
+                        accepted = true;
+                    }
+                }
+                return accepted;
+            }, lifetime.Token);
             statusPublisher = new CompanionStatus.Publisher("download-manager", () => downloadList.Count);
 
             // اضافه کردن event handlers
@@ -246,6 +268,12 @@ namespace DownloadManagerH.Windows
                 // حذف SaveDownloads تکراری چون در PauseDownload انجام شده
                 OnPropertyChanged(nameof(AverageSpeed));
             }
+        }
+
+        private async System.Threading.Tasks.Task ResumeFromSuiteAsync(DownloadItem item)
+        {
+            try { await Models.DownloadManager.ResumeDownload(item); }
+            catch (Exception ex) { System.Diagnostics.Debug.WriteLine(ex.GetType().Name); }
         }
 
         private void btnResume_Click(object sender, RoutedEventArgs e)
