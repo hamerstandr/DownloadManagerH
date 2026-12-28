@@ -50,3 +50,31 @@ for (const name of ['Chrome','Edge','Firefox']) {
         assert.equal(nodes.state.classList.online,false);
     });
 }
+
+for (const name of ['Chrome','Edge','Firefox']) {
+    test(name + ' context menu sends only selected URL', async () => {
+        let click;
+        const listener={addListener(){}};
+        const api={
+            contextMenus:{onClicked:{addListener(cb){click=cb;}}},
+            runtime:{onInstalled:listener,onMessage:listener,onStartup:listener},
+            browserAction:{onClicked:listener},action:{onClicked:listener},
+            downloads:{onCreated:listener},notifications:{create:async()=>{}}
+        };
+        const calls=[];
+        const fetch=async (url,options)=>{
+            calls.push([url,options.body]);
+            return {ok:true,status:200,text:async()=>'DMH/1'};
+        };
+        const script=fs.readFileSync(path.join(__dirname,'..','Extensions',name,'background.js'),'utf8');
+        if(name!=='Firefox') {
+            const check=require('node:child_process').spawnSync(process.execPath,['--input-type=module','--check'],{input:script});
+            assert.equal(check.status,0,check.stderr.toString());
+        }
+        vm.runInNewContext(script,{[name==='Firefox'?'browser':'chrome']:api,
+            fetch,URL,AbortController,setTimeout,clearTimeout,setInterval(){},navigator:{userAgent:'test'}});
+        const linkUrl='https://files.example/a.zip';
+        await click({menuItemId:'send-single-link',linkUrl},{url:'https://site.example/private',title:'Private'});
+        assert.deepEqual(calls,[['http://127.0.0.1:19091/dmh/review', JSON.stringify([linkUrl])]]);
+    });
+}

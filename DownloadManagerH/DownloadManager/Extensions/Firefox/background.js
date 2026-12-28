@@ -1,18 +1,6 @@
 // Enhanced Firefox Extension for Download Manager Hamed
 // Manifest V2 Background Script Implementation
 
-// Configuration
-const CONFIG = {
-    API_BASE_URL: 'http://127.0.0.1:9090',
-    API_ENDPOINTS: {
-        ADD: '/add/',
-        STATUS: '/status/',
-        SETTINGS: '/settings/'
-    },
-    RETRY_ATTEMPTS: 3,
-    RETRY_DELAY: 1000
-};
-
 // Extension state management
 let extensionSettings = {
     autoDetectDownloads: true,
@@ -654,7 +642,7 @@ async function showExtensionHelp() {
 
 🔧 عیب‌یابی:
 • اطمینان حاصل کنید دانلود منجر حامد در حال اجرا است
-• پورت 9090 باید آزاد باشد
+• پورت 19091 باید آزاد باشد
 • فایروال یا آنتی‌ویروس ممکن است ارتباط را مسدود کند
 
 📞 پشتیبانی:
