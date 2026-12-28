@@ -159,7 +159,7 @@ namespace DownloadManagerH
                 var logger = LoggerFactory.GetDefaultLogger();
                 // اینجا می‌توان داده‌های استریم شده از افزونه را پردازش کرد
                 // مثلاً بروزرسانی UI داشبورد با اطلاعات موسیقی
-                logger.LogDebug($"Data received from plugin {e.AddonId}: {e.Data}");
+                logger.LogDebug($"Data received from plugin {e.AddonId}");
                 
                 // ارسال رویداد به ViewModel یا سایر بخش‌ها
                 // این بخش بسته به معماری برنامه قابل تغییر است

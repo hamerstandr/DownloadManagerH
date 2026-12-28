@@ -16,7 +16,7 @@ namespace DownloadManagerH.Services.PluginSystem
     /// </summary>
     public class NamedPipePluginServer : IDisposable
     {
-        private const string PipeName = "TrafficWatchPluginPipe";
+        private const string PipeName = "DownloadManagerHPluginPipe";
         private readonly ILogger _logger;
         private CancellationTokenSource? _cancellationTokenSource;
         private Task? _serverTask;
@@ -51,7 +51,8 @@ namespace DownloadManagerH.Services.PluginSystem
             try
             {
                 _cancellationTokenSource = new CancellationTokenSource();
-                _serverTask = Task.Run(() => RunServerAsync(_cancellationTokenSource.Token));
+                var token = _cancellationTokenSource.Token;
+                _serverTask = Task.Run(() => RunServerAsync(token));
                 _isRunning = true;
                 _logger.LogInfo($"Named Pipe server started on pipe: {PipeName}");
             }
@@ -72,7 +73,7 @@ namespace DownloadManagerH.Services.PluginSystem
             try
             {
                 _cancellationTokenSource?.Cancel();
-                _serverTask?.Wait(TimeSpan.FromSeconds(5));
+                // Cancellation releases asynchronous pipe reads and accepts.
                 _isRunning = false;
 
                 // قطع اتصال همه کلاینت‌ها
@@ -96,16 +97,17 @@ namespace DownloadManagerH.Services.PluginSystem
             {
                 try
                 {
-                    using var pipeServer = new NamedPipeServerStream(
+                    var pipeServer = new NamedPipeServerStream(
                         PipeName,
                         PipeDirection.InOut,
-                        NamedPipeServerStream.MaxAllowedServerInstances,
+                        12,
                         PipeTransmissionMode.Message,
-                        PipeOptions.Asynchronous);
+                        PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
 
                     _logger.LogDebug("Waiting for plugin connection...");
 
-                    await pipeServer.WaitForConnectionAsync(cancellationToken);
+                    try { await pipeServer.WaitForConnectionAsync(cancellationToken); }
+                    catch { pipeServer.Dispose(); throw; }
 
                     _ = Task.Run(() => HandleClientAsync(pipeServer, cancellationToken));
                 }
@@ -141,7 +143,7 @@ namespace DownloadManagerH.Services.PluginSystem
                     if (message == null)
                     {
                         _logger.LogDebug($"Empty message from {pluginId}");
-                        continue;
+                        break;
                     }
 
                     await ProcessMessageAsync(pluginId, message.Value, connection);
@@ -363,7 +365,8 @@ namespace DownloadManagerH.Services.PluginSystem
                 }
 
                 var json = Encoding.UTF8.GetString(buffer, 0, bytesRead);
-                return JsonDocument.Parse(json).RootElement;
+                using var document = JsonDocument.Parse(json);
+                return document.RootElement.Clone();
             }
             catch (OperationCanceledException)
             {

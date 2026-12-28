@@ -26,6 +26,7 @@ namespace DownloadManagerH.Windows
     {
         //public DownloadManager Getmanager() { return (DownloadManager)DataContext; }
         internal readonly Models.DownloadManager manager = new();
+        private CompanionStatus.Publisher? statusPublisher;
         private readonly ObservableCollection<DownloadItem> downloadList;
         private NativeMessagingHost? nativeMessagingHost;
         private readonly ClipboardMonitor clipboardMonitor;
@@ -47,6 +48,7 @@ namespace DownloadManagerH.Windows
             manager.LoadDownloads();
             downloadList = new ObservableCollection<DownloadItem>(manager.Downloads);
             dgDownloads.ItemsSource = downloadList;
+            statusPublisher = new CompanionStatus.Publisher("download-manager", () => downloadList.Count);
 
             // اضافه کردن event handlers
             manager.DownloadAdded += Manager_DownloadAdded;
@@ -678,6 +680,7 @@ namespace DownloadManagerH.Windows
             clipboardMonitor?.Stop();
             manager.SaveDownloads();
             manager.Dispose(); // Proper disposal of resources
+            statusPublisher?.Dispose();
             base.OnClosed(e);
         }
 

@@ -28,7 +28,7 @@ namespace DownloadManagerH.Services.PluginSystem
         public event EventHandler? Disconnected;
         public event EventHandler<ServerResponseEventArgs>? ResponseReceived;
 
-        public PluginClient(string pipeName = "TrafficWatchPluginPipe", ILogger? logger = null)
+        public PluginClient(string pipeName = "DownloadManagerHPluginPipe", ILogger? logger = null)
         {
             _pipeName = pipeName;
             _logger = logger ?? LoggerFactory.GetDefaultLogger();
@@ -51,7 +51,7 @@ namespace DownloadManagerH.Services.PluginSystem
                     ".",
                     _pipeName,
                     PipeDirection.InOut,
-                    PipeOptions.Asynchronous);
+                    PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
 
                 _logger.LogInfo($"Connecting to pipe: {_pipeName}...");
 
