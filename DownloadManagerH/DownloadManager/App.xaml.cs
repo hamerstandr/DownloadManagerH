@@ -28,6 +28,7 @@ namespace DownloadManagerH
         //private DownloadManager? _downloadManager;
         protected override void OnStartup(StartupEventArgs e)
         {
+            H.UI.Glass.Install();
             base.OnStartup(e);
             
             // مقداردهی اولیه مدیر تم و اعمال تم پیش‌فرض
