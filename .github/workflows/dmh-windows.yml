@@ -1,0 +1,23 @@
+name: DownloadManagerH Windows validation
+on:
+  push:
+    branches: [feature/prism-download-dashboard]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: DownloadManagerH/DownloadManager
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - run: node --test Tests/panel.test.cjs
+      - run: dotnet build DownloadManager.csproj -c Release
