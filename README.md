@@ -16,6 +16,16 @@
 
 تغییر رنگ در H.Center به پنجره‌های متصل به H.UI منتقل می‌شود. کلید **Local companion status** در تنظیمات TrafficWatch هم ارسال آمار محدود و هم پذیرش فرمان‌های محلی از پردازه‌های همین حساب ویندوز را فعال می‌کند. در حالت پیش‌فرض هر دو خاموش‌اند. این کلید به وب‌سرور عمومی نیاز ندارد.
 
+## تصاویر محیط نسخهٔ یکپارچهٔ H Suite (۲.۱.۰)
+
+تصاویر زیر رندر واقعی پنجره‌های WPF در [نسخهٔ یکپارچهٔ ۲.۱.۰، کامیت 4e8706fc](https://github.com/hamerstandr/H-Suite/commit/4e8706fc4a4173dac96b1ba68827c1c5a626b4d8) هستند که در [آزمون تصویری ویندوز](https://github.com/hamerstandr/H-Suite/actions/runs/52500535142) از داده‌ها و نشانی آزمایشی ساخته شده‌اند. این تصاویر مربوط به نسخهٔ تاریخی مستقل ۲.۰.۰ همین مخزن نیستند و دانلود واقعی یا نصب افزونه روی مرورگر کاربر را تأیید نمی‌کنند.
+
+| تم تیره | تم روشن |
+| --- | --- |
+| ![پنجرهٔ اصلی مدیر دانلود با تم تیره](https://raw.githubusercontent.com/hamerstandr/H-Suite/42b7bc0ce5b3c37e6703ba1ebd8966858289d3f7/docs/screenshots/download-main.png) | ![پنجرهٔ اصلی مدیر دانلود با تم روشن](https://raw.githubusercontent.com/hamerstandr/H-Suite/42b7bc0ce5b3c37e6703ba1ebd8966858289d3f7/docs/screenshots/download-light.png) |
+
+![پنجرهٔ افزودن دانلود جدید](https://raw.githubusercontent.com/hamerstandr/H-Suite/42b7bc0ce5b3c37e6703ba1ebd8966858289d3f7/docs/screenshots/download-add.png)
+
 ## فرمان‌های صف
 
 از زبانهٔ H Suite در TrafficWatch می‌توانید دانلودهای در حال اجرا و قابل ادامه را مکث کنید. Resume downloads همهٔ موارد متوقف‌شده در حالت Paused و قابل ادامه را از سر می‌گیرد. فرمان به کل صف اعمال می‌شود.
