@@ -1,2 +1,17 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# Preserve existing history, but do not redistribute generated archives, binaries,
+# unidentified graphical assets or the legacy third-party IDM extension.
+*.zip export-ignore
+*.exe export-ignore
+*.dll export-ignore
+*.msi export-ignore
+*.pfx export-ignore
+*.p12 export-ignore
+*.jks export-ignore
+*.png export-ignore
+*.gif export-ignore
+*.ico export-ignore
+.DS_Store export-ignore
+DownloadManagerH/DownloadManager/Extensions/IDMEdgeExt export-ignore
+DownloadManagerH/DownloadManager/Extensions/IDMEdgeExt/** export-ignore
