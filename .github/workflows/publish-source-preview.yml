@@ -32,8 +32,157 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           if ($archiveFiles | Where-Object { $_ -match '(?i)\.(zip|exe|dll|msi|pfx|p12|jks)$|\.DS_Store
           $files = git ls-files
+          foreach ($file in ($files | Where-Object { $_ -match '(?i)\.(zip|exe|dll|msi|pfx|p12|jks|png|gif|ico)$|\.DS_Store$|(^|/)IDMEdgeExt/' })) {
+            if ((git check-attr export-ignore -- $file) -notmatch ': set$') { throw "Archive exclusion missing: $file" }
+          }
+      - name: Audit GitHub-generated ZIP and tar of exact source SHA
+        shell: pwsh
+        run: |
+          foreach ($kind in @('zipball','tarball')) {
+            $archive = Join-Path $env:RUNNER_TEMP "$kind.source"
+            curl.exe --fail --silent --show-error --location --retry 2 --output $archive "https://api.github.com/repos/$env:GITHUB_REPOSITORY/$kind/$env:GITHUB_SHA"
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            $entries = tar -tf $archive
+            if ($LASTEXITCODE -or !$entries) { throw "Cannot inventory $kind" }
+            if ($entries | Where-Object { $_ -match '(?i)\.(zip|exe|dll|msi|pfx|p12|jks|png|gif|ico)$|\.DS_Store$|(^|/)IDMEdgeExt(/|$)' }) { throw "Unverified proprietary/binary files in $kind" }
+            if (-not ($entries | Where-Object { $_ -match '/developer/Statistics/Statistics.csproj
+        shell: pwsh
+        run: |
+          dotnet build DownloadManagerH/DownloadManager/DownloadManager.csproj -c Release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./HSuite/Test.ps1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Pack statistics and validate local-only consumer
+        shell: pwsh
+        run: ./developer/Test-Package.ps1 -OutputDirectory (Join-Path $env:RUNNER_TEMP 'dmh-package')
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dmh-statistics-verified
+          path: ${{ runner.temp }}/dmh-package/hamerstandr.DownloadManagerH.Statistics.2.0.0-preview.1.nupkg
+          if-no-files-found: error
+
+  package:
+    needs: verify
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/download-artifact@v4
+        with:
+          name: dmh-statistics-verified
+          path: packages
+      - name: Publish only verified library
+        shell: pwsh
+        env:
+          NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          dotnet nuget push packages/hamerstandr.DownloadManagerH.Statistics.2.0.0-preview.1.nupkg --source https://nuget.pkg.github.com/hamerstandr/index.json --api-key $env:NUGET_AUTH_TOKEN
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+  source-prerelease:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Publish source only; never move existing tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=v2.0.0-source.1
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Existing release remains unchanged."; exit 0
+          fi
+          if git ls-remote --exit-code origin "refs/tags/$tag" >/dev/null; then
+            git fetch --no-tags origin "refs/tags/$tag"
+            test "$(git rev-parse FETCH_HEAD^{commit})" = "$GITHUB_SHA"
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "DownloadManagerH 2.0.0 (standalone source preview)" --notes-file docs/releases/v2.0.0-source.1.md
+          else
+            # Explicitly create only a missing tag. GitHub refuses an existing ref.
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" >/dev/null
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "DownloadManagerH 2.0.0 (standalone source preview)" --notes-file docs/releases/v2.0.0-source.1.md
+          fi
+ }) { throw 'Unexpected binary or desktop metadata in source archive' }
+          $files = git ls-files
           foreach ($file in ($files | Where-Object { $_ -match '(?i)\.(zip|exe|dll|msi|pfx|p12|jks)$|\.DS_Store$' })) {
             if ((git check-attr export-ignore -- $file) -notmatch ': set$') { throw "Archive exclusion missing: $file" }
+          }
+      - name: Build standalone app and run shared checks
+        shell: pwsh
+        run: |
+          dotnet build DownloadManagerH/DownloadManager/DownloadManager.csproj -c Release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./HSuite/Test.ps1
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Pack statistics and validate local-only consumer
+        shell: pwsh
+        run: ./developer/Test-Package.ps1 -OutputDirectory (Join-Path $env:RUNNER_TEMP 'dmh-package')
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dmh-statistics-verified
+          path: ${{ runner.temp }}/dmh-package/hamerstandr.DownloadManagerH.Statistics.2.0.0-preview.1.nupkg
+          if-no-files-found: error
+
+  package:
+    needs: verify
+    runs-on: windows-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/download-artifact@v4
+        with:
+          name: dmh-statistics-verified
+          path: packages
+      - name: Publish only verified library
+        shell: pwsh
+        env:
+          NUGET_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          dotnet nuget push packages/hamerstandr.DownloadManagerH.Statistics.2.0.0-preview.1.nupkg --source https://nuget.pkg.github.com/hamerstandr/index.json --api-key $env:NUGET_AUTH_TOKEN
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+  source-prerelease:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Publish source only; never move existing tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=v2.0.0-source.1
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Existing release remains unchanged."; exit 0
+          fi
+          if git ls-remote --exit-code origin "refs/tags/$tag" >/dev/null; then
+            git fetch --no-tags origin "refs/tags/$tag"
+            test "$(git rev-parse FETCH_HEAD^{commit})" = "$GITHUB_SHA"
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "DownloadManagerH 2.0.0 (standalone source preview)" --notes-file docs/releases/v2.0.0-source.1.md
+          else
+            # Explicitly create only a missing tag. GitHub refuses an existing ref.
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" >/dev/null
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "DownloadManagerH 2.0.0 (standalone source preview)" --notes-file docs/releases/v2.0.0-source.1.md
+          fi
+ })) { throw "Expected source missing from $kind" }
           }
       - name: Build standalone app and run shared checks
         shell: pwsh
