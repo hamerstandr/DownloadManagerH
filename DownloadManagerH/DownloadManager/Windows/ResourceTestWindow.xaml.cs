@@ -110,7 +110,7 @@ namespace DownloadManagerH.Windows
                 Text = message,
                 Foreground = (Brush)(TryFindResource(color == Brushes.Green ? "DmSuccess" : color == Brushes.Red ? "DmDanger" : color == Brushes.Orange ? "DmWarnText" : color == Brushes.Blue ? "DmInfoText" : color == Brushes.Gray || color == Brushes.LightGray ? "DmMuted" : "DmText") ?? color),
                 TextWrapping = TextWrapping.Wrap,
-                FontFamily = new FontFamily("Segoe UI"),
+                FontFamily = H.UI.Typography.Default,
                 FontSize = 12,
                 Margin = new Thickness(0, 1, 0, 1)
             };

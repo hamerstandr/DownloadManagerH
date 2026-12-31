@@ -8,6 +8,7 @@
         <ResourceDictionary>
 
             <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/H.UI;component/SuiteControls.xaml"/>
                 <ResourceDictionary Source="res/ModernTheme.xaml" />
                 <ResourceDictionary Source="res/ColorfulIcons.xaml" />
                 <ResourceDictionary Source="res/DownloadGlass.xaml" />

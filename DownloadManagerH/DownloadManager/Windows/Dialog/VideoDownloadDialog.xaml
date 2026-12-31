@@ -1,4 +1,4 @@
-<Window xmlns:dmcheck="clr-namespace:DownloadManagerH.Controls" FontFamily="Segoe UI, Tahoma" x:Class="DownloadManagerH.Windows.Dialog.VideoDownloadDialog"
+<Window xmlns:dmcheck="clr-namespace:DownloadManagerH.Controls" FontFamily="/H.UI;component/Fonts/#Vazirmatn, Segoe UI, Tahoma" x:Class="DownloadManagerH.Windows.Dialog.VideoDownloadDialog"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     Title="دانلود ویدیو و یوتیوب" Width="680" Height="740" MinWidth="490" MinHeight="460"

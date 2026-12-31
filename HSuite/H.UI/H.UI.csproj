@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <IsPackable>true</IsPackable>
     <PackageId>hamerstandr.HSuite.UI</PackageId>
-    <Version>1.2.13</Version>
+    <Version>1.2.14</Version>
     <Authors>Hamed Momen</Authors>
     <Description>Shared H Suite WPF appearance and status publishing helpers for Windows development.</Description>
     <RepositoryUrl>https://github.com/hamerstandr/H-Suite</RepositoryUrl>
@@ -16,6 +16,9 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../H.Core/H.Core.csproj"/>
+    <Resource Include="Fonts/*.ttf" />
+    <Resource Include="Fonts/OFL.txt" />
+    <None Update="Fonts/OFL.txt" Pack="true" PackagePath="licenses/Vazirmatn-OFL.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="../PACKAGE.md" Pack="true" PackagePath="." />
   </ItemGroup>
 </Project>

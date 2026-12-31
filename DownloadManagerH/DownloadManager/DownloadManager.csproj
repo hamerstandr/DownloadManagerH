@@ -38,7 +38,7 @@
   <ItemGroup><ProjectReference Include="../../HSuite/H.UI/H.UI.csproj" /></ItemGroup>
   <!-- One connector, stable unpacked paths for existing native registrations. -->
   <ItemGroup>
-    <ConnectorFiles Include="Extensions\Chrome\background.js;Extensions\Chrome\bridge.js;Extensions\Chrome\panel.js;Extensions\Chrome\video-discovery.js;Extensions\Chrome\icon16.png;Extensions\Chrome\icon32.png;Extensions\Chrome\icon48.png;Extensions\Chrome\icon128.png;Extensions\Chrome\panel.css;Extensions\Chrome\panel.html" />
+    <ConnectorFiles Include="Extensions\Chrome\background.js;Extensions\Chrome\bridge.js;Extensions\Chrome\panel.js;Extensions\Chrome\video-discovery.js;Extensions\Chrome\icon16.png;Extensions\Chrome\icon32.png;Extensions\Chrome\icon48.png;Extensions\Chrome\icon128.png;Extensions\Chrome\panel.css;Extensions\Chrome\panel.html;Extensions\Chrome\Vazirmatn-Regular.ttf;Extensions\Chrome\Vazirmatn-OFL.txt" />
     <None Update="@(ConnectorFiles);Extensions\Chrome\manifest.json;Extensions\Firefox\manifest.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <Target Name="IncludeBrowserVariants" BeforeTargets="AssignTargetPaths">

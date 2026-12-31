@@ -193,6 +193,7 @@ public class ThemeManager
                 
                 // اضافه کردن منابع تم جدید
                 app.Resources.MergedDictionaries.Add(resources);
+                H.UI.SuiteControls.ApplyPalette(app.Resources,theme.Type==ThemeType.Dark);
                 if (SystemParameters.HighContrast) ApplyContrast(resources, SystemColors.WindowBrush, SystemColors.WindowTextBrush);
                 
                 var oldTheme = _currentTheme;

@@ -2,7 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- Fonts -->
-    <FontFamily x:Key="ModernFont">Segoe UI, Tahoma, Arial</FontFamily>
+    <FontFamily x:Key="ModernFont">/H.UI;component/Fonts/#Vazirmatn, Segoe UI, Tahoma</FontFamily>
     <FontFamily x:Key="EmojiFont">Segoe UI Emoji</FontFamily>
 
     <!-- Colors -->
@@ -209,8 +209,9 @@
         <Setter Property="Foreground" Value="{StaticResource DarkBrush}"/>
         <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
         <Setter Property="BorderThickness" Value="2"/>
-        <Setter Property="Padding" Value="12,8"/>
+        <Setter Property="Padding" Value="12,4"/>
         <Setter Property="Margin" Value="4"/>
+        <Setter Property="MinHeight" Value="34"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -226,6 +227,7 @@
                                       Margin="{TemplateBinding Padding}"/>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="AcceptsReturn" Value="True"><Setter TargetName="PART_ContentHost" Property="VerticalAlignment" Value="Stretch"/></Trigger>
                         <Trigger Property="IsFocused" Value="True">
                             <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
                             <Setter TargetName="border" Property="Effect">

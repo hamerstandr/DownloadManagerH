@@ -54,6 +54,11 @@ public static class Glass
     {
         if(installed) return;
         installed=true;
+        SuiteControls.Install(dark);
+        foreach(var type in new[]{typeof(System.Windows.Controls.ContextMenu),typeof(System.Windows.Controls.ToolTip)})
+            EventManager.RegisterClassHandler(type,FrameworkElement.LoadedEvent,new RoutedEventHandler((obj,e)=>{
+                if(obj is System.Windows.Controls.Control c && ReferenceEquals(e.OriginalSource,c))Typography.Apply(c);
+            }),true);
         // A theme or window may supply its own CheckBox style. Preserve its bindings
         // and commands while presenting one switch template across WPF apps.
         System.Windows.Controls.Control.TemplateProperty.OverrideMetadata(
@@ -85,6 +90,7 @@ public static class Glass
     {
         if(attached.TryGetValue(window,out _))return;
         attached.Add(window,new object());
+        Typography.Apply(window);
         bool native=Native(window,dark);
         (bool Violet,bool HighContrast)? last=null;
         void Paint()

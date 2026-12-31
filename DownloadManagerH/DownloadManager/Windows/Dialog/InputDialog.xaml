@@ -1,4 +1,4 @@
-<Window FontFamily="Segoe UI, Tahoma" x:Class="DownloadManagerH.Windows.Dialog.InputDialog"
+<Window FontFamily="/H.UI;component/Fonts/#Vazirmatn, Segoe UI, Tahoma" x:Class="DownloadManagerH.Windows.Dialog.InputDialog"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  Title="افزودن دانلود جدید" Height="545" Width="600" ResizeMode="CanResize" MinWidth="490" MinHeight="460"
  WindowStartupLocation="CenterOwner" FlowDirection="RightToLeft" Background="{DynamicResource DmGlassCanvas}" Icon="{StaticResource DmBrand}">

@@ -2,7 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- Fonts -->
-    <FontFamily x:Key="BootstrapFont">Segoe UI, Tahoma, Arial</FontFamily>
+    <FontFamily x:Key="BootstrapFont">/H.UI;component/Fonts/#Vazirmatn, Segoe UI, Tahoma</FontFamily>
 
     <!-- Colors -->
     <Color x:Key="PrimaryColor">#115F6D</Color>
@@ -239,8 +239,9 @@
         <Setter Property="Foreground" Value="#163849"/>
         <Setter Property="BorderBrush" Value="#ced4da"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Padding" Value="10,8"/>
+        <Setter Property="Padding" Value="10,4"/>
         <Setter Property="Margin" Value="0,0,0,12"/>
+        <Setter Property="MinHeight" Value="34"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Template">
             <Setter.Value>
@@ -256,6 +257,7 @@
                                       Margin="{TemplateBinding Padding}"/>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="AcceptsReturn" Value="True"><Setter TargetName="PART_ContentHost" Property="VerticalAlignment" Value="Stretch"/></Trigger>
                         <Trigger Property="IsFocused" Value="True">
                             <Setter TargetName="border" Property="BorderBrush" Value="#86b7fe"/>
                             <Setter TargetName="border" Property="BorderThickness" Value="1"/>
