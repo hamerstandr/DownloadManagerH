@@ -29,6 +29,7 @@ namespace DownloadManagerH.Models
         private bool _isRunning = false;
         private readonly Dictionary<string, Queue<DateTime>> _rateLimitTracker;
         private readonly object _rateLimitLock = new object();
+        private readonly System.Threading.SemaphoreSlim reviewGate = new(1,1);
         
         // Configuration
         private const int MAX_REQUESTS_PER_MINUTE = 60;
@@ -254,8 +255,15 @@ namespace DownloadManagerH.Models
                     return;
                 }
                 
-                // Process downloads
-                var result = await ProcessDownloadRequest(downloadRequest, validLinks);
+                bool review=downloadRequest.Type=="review";
+                if(review && !await reviewGate.WaitAsync(0))
+                {
+                    await SendErrorResponse(response,409,"Another native review is active");
+                    return;
+                }
+                PluginResponse result;
+                try { result=await ProcessDownloadRequest(downloadRequest,validLinks); }
+                finally { if(review)reviewGate.Release(); }
                 
                 // Send response
                 await SendJsonResponse(response, 200, result);
@@ -281,7 +289,7 @@ namespace DownloadManagerH.Models
         {
             var status = new
             {
-                status = "running",
+                status = "running", reviewDialog = true, reviewBatch = true,
                 version = API_VERSION,
                 timestamp = DateTime.UtcNow,
                 activeDownloads = _downloadManager.GetActiveDownloadsCount(),
@@ -430,7 +438,7 @@ namespace DownloadManagerH.Models
         {
             var validLinks = new List<PluginLinkData>();
             
-            foreach (var link in links)
+            foreach (var link in links.Take(50))
             {
                 if (string.IsNullOrWhiteSpace(link.Url))
                     continue;
@@ -441,6 +449,9 @@ namespace DownloadManagerH.Models
                     continue;
                 }
 
+                if (link.Headers?.Count > 0 || link.Cookies?.Count > 0) continue;
+                link.Referrer = string.Empty;
+                link.UserAgent = string.Empty;
                 validLinks.Add(link);
             }
             
@@ -451,6 +462,7 @@ namespace DownloadManagerH.Models
         {
             var addedDownloads = new List<string>();
             var errors = new List<string>();
+            bool cancelled=false, handoffApproved=false;
             
             try
             {
@@ -458,13 +470,14 @@ namespace DownloadManagerH.Models
                 {
                     // Single download
                     var link = validLinks[0];
-                    var success = await ProcessSingleDownload(link);
+                    var result = await ProcessSingleDownload(link, request.Type == "review");
+                    cancelled=result.Cancelled; handoffApproved=result.HandoffApproved;
                     
-                    if (success)
+                    if (result.Added)
                     {
                         addedDownloads.Add(link.Url);
                     }
-                    else
+                    else if (!result.Cancelled)
                     {
                         errors.Add($"Failed to add: {link.Url}");
                     }
@@ -473,6 +486,7 @@ namespace DownloadManagerH.Models
                 {
                     // Batch download
                     await ProcessBatchDownload(validLinks, addedDownloads, errors);
+                    cancelled=addedDownloads.Count==0 && errors.Count==0;
                 }
                 
                 return new PluginResponse
@@ -480,6 +494,7 @@ namespace DownloadManagerH.Models
                     Success = addedDownloads.Any(),
                     Message = $"Added {addedDownloads.Count} downloads",
                     AddedCount = addedDownloads.Count,
+                    Cancelled = cancelled, HandoffApproved = handoffApproved && addedDownloads.Count==1 && errors.Count==0,
                     ErrorCount = errors.Count,
                     AddedUrls = addedDownloads,
                     Errors = errors
@@ -498,31 +513,36 @@ namespace DownloadManagerH.Models
             }
         }
         
-        private async Task<bool> ProcessSingleDownload(PluginLinkData linkData)
+        private readonly record struct SingleReviewResult(bool Added,bool Cancelled,bool HandoffApproved);
+        private async Task<SingleReviewResult> ProcessSingleDownload(PluginLinkData linkData, bool requireReview = false)
         {
             try
             {
-                if (Settings.AddDownloadsDirectly)
+                if (Settings.AddDownloadsDirectly && !requireReview)
                 {
                     // Add directly without dialog
-                    var downloadItem = CreateDownloadItem(linkData);
-                    _downloadManager.AddDownload(downloadItem);
-                    _downloadManager.SaveDownloads();
+                    await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
+                    {
+                        var downloadItem = CreateDownloadItem(linkData);
+                        _downloadManager.AddDownload(downloadItem);
+                        _downloadManager.SaveDownloads();
+                        MainWindow.Me?.RefreshList();
+                    });
                     
-                    return true;
+                    return new(true,false,false);
                 }
                 else
                 {
                     // Show dialog on UI thread
-                    var result = false;
+                    SingleReviewResult result = new(false,false,false);
                     
-                    System.Windows.Application.Current?.Dispatcher?.InvokeAsync(() =>
+                    await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
                     {
                         try
                         {
-                            var dialog = new InputDialog();
+                            var dialog = new InputDialog(suggestClipboard: false) { WindowStartupLocation=System.Windows.WindowStartupLocation.CenterScreen, ShowActivated=true, Topmost=true };
                             dialog.txtUrl.Text = linkData.Url;
-                            dialog.txtFileName.Text = ExtractFileName(linkData.Url, linkData.Filename);
+                            dialog.txtFileName.Text = FileLinkInfo.EpisodeName(linkData.Url) ?? ExtractFileName(linkData.Url, linkData.Filename);
                             dialog.txtSavePath.Text = Settings.DefaultDownloadPath;
                             
                             if (dialog.ShowDialog() == true)
@@ -532,7 +552,8 @@ namespace DownloadManagerH.Models
                                     Url = dialog.Url,
                                     FileName = dialog.FileName,
                                     SavePath = dialog.SavePath,
-                                    Group = dialog.Group,
+                                    Group = dialog.Group, ScheduledTime = dialog.ScheduledTime,
+                                    ExpectedSha256 = dialog.ExpectedSha256,
                                     Status = DownloadStatus.Pending,
                                     Speed = "-",
                                     Headers = linkData.Headers,
@@ -545,8 +566,11 @@ namespace DownloadManagerH.Models
                                 _downloadManager.SaveDownloads();
                                 MainWindow.Me?.RefreshList();
                                 
-                                result = true;
+                                // SaveDownloads has succeeded; acknowledge handoff only for the exact accepted original URL.
+                                result = new(true,false,requireReview && QueuePresentation.SameDownloadUrl(linkData.Url,dialog.Url));
+                                if(dialog.ShouldStartDownload) _ = _downloadManager.StartDownloadAsync(downloadItem);
                             }
+                            else result = new(false,true,false);
                         }
                         catch (Exception ex)
                         {
@@ -560,13 +584,13 @@ namespace DownloadManagerH.Models
             catch (Exception ex)
             {
                 _logger.LogError($"Error processing single download: {linkData.Url}", ex);
-                return false;
+                return new(false,false,false);
             }
         }
         
         private async Task ProcessBatchDownload(List<PluginLinkData> links, List<string> addedDownloads, List<string> errors)
         {
-            System.Windows.Application.Current?.Dispatcher?.InvokeAsync(() =>
+            await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
             {
                 try
                 {
@@ -581,11 +605,11 @@ namespace DownloadManagerH.Models
                         IsSelected = true
                     }).ToList();
                     
-                    var dialog = new BulkAddDialog(linkItems.Select(l => l.Url).ToList(), groups, Settings.DefaultDownloadPath);
+                    var dialog = new BulkAddDialog(linkItems.Select(l => l.Url).ToList(), groups, Settings.DefaultDownloadPath) { WindowStartupLocation=System.Windows.WindowStartupLocation.CenterScreen, ShowActivated=true, Topmost=true };
                     
                     if (dialog.ShowDialog() == true)
                     {
-                        var selectedLinks = dialog.GetSelectedLinks();
+                        var selectedLinks = dialog.GetSelectedLinks(); var addedItems=new List<DownloadItem>();
                         
                         foreach (var selectedLink in selectedLinks)
                         {
@@ -608,7 +632,7 @@ namespace DownloadManagerH.Models
                                 };
                                 
                                 _downloadManager.AddDownload(downloadItem);
-                                addedDownloads.Add(selectedLink.Url);
+                                addedDownloads.Add(selectedLink.Url); addedItems.Add(downloadItem);
                             }
                             catch (Exception ex)
                             {
@@ -620,7 +644,7 @@ namespace DownloadManagerH.Models
                         if (addedDownloads.Any())
                         {
                             _downloadManager.SaveDownloads();
-                            MainWindow.Me?.RefreshList();
+                            MainWindow.Me?.RefreshList(); if(dialog.ShouldStartDownloads) foreach(var item in addedItems) _ = _downloadManager.StartDownloadAsync(item);
                         }
                     }
                 }
@@ -661,7 +685,9 @@ namespace DownloadManagerH.Models
             try
             {
                 var uri = new Uri(url);
-                var fileName = Path.GetFileName(uri.AbsolutePath);
+                var fileName = FileLinkInfo.EpisodeName(url) ?? Path.GetFileName(uri.AbsolutePath);
+                var decoded = Uri.UnescapeDataString(fileName);
+                if (H.Core.ManagedDownloadPipe.ValidName(decoded)) fileName = decoded;
                 
                 if (string.IsNullOrWhiteSpace(fileName) || fileName == "/")
                 {
@@ -888,6 +914,8 @@ namespace DownloadManagerH.Models
         public bool Success { get; set; }
         public string Message { get; set; } = "";
         public int AddedCount { get; set; }
+        public bool Cancelled { get; set; }
+        public bool HandoffApproved { get; set; }
         public int ErrorCount { get; set; }
         public List<string> AddedUrls { get; set; } = [];
         public List<string> Errors { get; set; } = [];

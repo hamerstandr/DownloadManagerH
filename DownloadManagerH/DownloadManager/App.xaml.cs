@@ -1,4 +1,4 @@
-﻿using DownloadManager.Models;
+using DownloadManager.Models;
 using DownloadManagerH.Controls;
 using DownloadManagerH.Windows;
 using DownloadManagerH.Windows.Dialog;
@@ -28,14 +28,42 @@ namespace DownloadManagerH
         //private DownloadManager? _downloadManager;
         protected override void OnStartup(StartupEventArgs e)
         {
-            H.UI.Glass.Install();
+            EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((sender,args) =>
+            {
+                if (sender is Window window && ReferenceEquals(args.OriginalSource,window))
+                    window.FlowDirection=Settings.GetFlowDirection();
+            }));
+            if (e.Args is ["--test-layout"])
+            {
+                // Exercise the published WPF entry point without connecting to a user's queue or shell.
+
+                ShutdownMode = ShutdownMode.OnExplicitShutdown;
+                appName = "HSuite-LayoutQA-" + Guid.NewGuid().ToString("N");
+                Settings.MonitorClipboard = Settings.BrowserBridgeEnabled = false;
+                H.UI.Glass.Install();
+                base.OnStartup(e);
+                InitializeThemeManager();
+                var probe = new Windows.MainWindow(isolated: true)
+                {
+                    ShowInTaskbar = false, Opacity = 0, Width = 760, Height = 480
+                };
+                probe.Show();
+                probe.UpdateLayout();
+                bool valid = probe.FlowDirection==FlowDirection.LeftToRight && probe.Icon != null && probe.TaskbarItemInfo?.ThumbButtonInfos.Count == 3
+                    && probe.EmptyQueue.IsVisible && probe.btnAdd.ActualHeight >= 32;
+                probe.Close();
+                Shutdown(valid ? 0 : 1);
+                return;
+            }
+            StartupUri = new Uri("Windows/MainWindow.xaml", UriKind.Relative);
+            Settings.Load(); H.UI.Glass.Install();
             base.OnStartup(e);
             
             // مقداردهی اولیه مدیر تم و اعمال تم پیش‌فرض
             InitializeThemeManager();
             
             // مقداردهی اولیه Native Messaging
-            InitializeNativeMessaging();
+            // Browser integration is started explicitly in Settings, not via a legacy host registration.
             
             // مقداردهی اولیه TrafficWatch Integration
             InitializeTrafficWatchIntegration();

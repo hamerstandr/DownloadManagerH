@@ -1,4 +1,4 @@
-﻿<Window x:Class="DownloadManagerH.Windows.MainWindow"
+<Window FontFamily="Segoe UI, Tahoma" x:Class="DownloadManagerH.Windows.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -7,95 +7,117 @@
         xmlns:models="clr-namespace:DownloadManagerH.Models"
         xmlns:controls="clr-namespace:DownloadManager.Controls"
         mc:Ignorable="d"
-        Title="دانلود منجر حامد" Height="600" Width="900" Icon="/icons8_chevron_down_480px.png" FlowDirection="RightToLeft">
-    <Window.Background>
-        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-            <GradientStop Color="#BEEAE7" Offset="0"/>
-            <GradientStop Color="#E9F3FF" Offset="0.48"/>
-            <GradientStop Color="#D5D5F9" Offset="1"/>
-        </LinearGradientBrush>
-    </Window.Background>
+        Title="مدیر دانلود H" Height="680" Width="1040" MinWidth="760" MinHeight="480" Icon="{StaticResource DmBrand}" ResizeMode="CanResize" ShowInTaskbar="True" FlowDirection="RightToLeft" Background="{DynamicResource DmGlassCanvas}">
+
+    <Window.TaskbarItemInfo>
+        <TaskbarItemInfo Description="مدیر دانلود حامد">
+            <TaskbarItemInfo.ThumbButtonInfos>
+                <ThumbButtonInfo Description="افزودن دانلود جدید" ImageSource="{StaticResource DmAddIcon}" Click="TaskbarAdd_Click"/>
+                <ThumbButtonInfo Description="توقف دانلود انتخاب‌شده" ImageSource="{StaticResource DmPauseIcon}" IsEnabled="False" Click="TaskbarPause_Click"/>
+                <ThumbButtonInfo Description="ادامه دانلود انتخاب‌شده" ImageSource="{StaticResource DmPlayIcon}" IsEnabled="False" Click="TaskbarResume_Click"/>
+            </TaskbarItemInfo.ThumbButtonInfos>
+        </TaskbarItemInfo>
+    </Window.TaskbarItemInfo>
+
     <Window.Resources>
         <!--<models:GroupColorConverter x:Key="GroupColorConverter"/>
         <models:StatusColorConverter x:Key="StatusColorConverter"/>
         <models:CompletedOnlyConverter x:Key="CompletedOnlyConverter" />-->
     </Window.Resources>
-    <Border Background="#99FFFFFF" CornerRadius="18" BorderBrush="#E6FFFFFF" BorderThickness="1" Margin="10" Padding="6">
+    <Border Background="{DynamicResource DmGlassPanel}" CornerRadius="20" BorderBrush="{DynamicResource DmGlassRim}" BorderThickness="1" Margin="10" Padding="6">
     <Grid Margin="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" MinHeight="24"/>
             <RowDefinition Height="Auto" MinHeight="48"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <!-- File Menu -->
-        <Menu Grid.Row="0" Margin="0,0,0,5">
-            <MenuItem Header="فایل" Icon="{StaticResource FileIcon}">
+        <Grid Grid.Row="0" Margin="4,0,4,5"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image RenderOptions.BitmapScalingMode="HighQuality" Source="{StaticResource DmBadge}" Width="38" Height="38"/><StackPanel Margin="8,0"><TextBlock Text="مدیر دانلود" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource DmText}"/><TextBlock Text="H Suite | صف دانلود و فایل‌های دریافتی" FontSize="11" Foreground="{DynamicResource DmMuted}"/></StackPanel></StackPanel><Menu Grid.Column="1" Background="Transparent" VerticalAlignment="Center" Margin="4,0">
+            <MenuItem Header="فایل"><MenuItem.Icon><Rectangle Width="16" Height="16" Fill="{DynamicResource DmText}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmFileIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle></MenuItem.Icon>
                 <MenuItem Header="مدیریت گروه‌ها/صف‌ها" Click="MenuGroupManager_Click" />
                 <Separator/>
                 <MenuItem Header="خروجی لیست دانلودها" Click="btnExport_Click"/>
                 <MenuItem Header="ورودی لیست دانلودها" Click="btnImport_Click"/>
                 <Separator/>
+                <MenuItem Header="تست منابع" Click="btnResourceTest_Click"><MenuItem.Icon><Rectangle Width="16" Height="16" Fill="{DynamicResource DmText}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmTestIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle></MenuItem.Icon></MenuItem>
+                <Separator/>
                 <MenuItem Header="خروج" Click="MenuExit_Click"/>
             </MenuItem>
-        </Menu>
+        </Menu></Grid>
         <!-- Toolbar -->
-        <ToolBar Grid.Row="1" Background="#88FFFFFF" Padding="8" BorderThickness="0" Margin="0,0,0,0"  >
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="5,0" >
-                
-                <Button x:Name="btnAdd" ToolTip="افزودن دانلود جدید" Style="{StaticResource ToolbarButtonStyle}" Margin="0,0,8,0" Click="btnAdd_Click">
+        <Border Grid.Row="1" Background="{DynamicResource DmGlassPanel}" BorderBrush="{DynamicResource DmGlassRim}" BorderThickness="1" CornerRadius="14" Padding="5"><WrapPanel VerticalAlignment="Center" Margin="3,0">
+
+                <Button x:Name="btnAdd" ToolTip="افزودن دانلود جدید" Margin="0,2,6,2" Click="btnAdd_Click" Style="{StaticResource DmActionButton}">
                     <StackPanel Orientation="Horizontal">
-                        <Image Width="20" Height="20" Source="{StaticResource PlusIcon}"/>
-                        <TextBlock Text="افزودن" Margin="5,0,0,0"/>
+                        <Rectangle FlowDirection="LeftToRight" Width="20" Height="20" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmAddIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle>
+                        <TextBlock Text="افزودن" Margin="5,0,0,0" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                     </StackPanel>
                 </Button>
-                <Button x:Name="btnRemove" ToolTip="حذف دانلود" Style="{StaticResource ToolbarButtonStyle}" Margin="0,0,8,0" Click="btnRemove_Click">
+                <Button x:Name="btnVideo" ToolTip="دریافت ویدیوهای مجاز و خروجی رسمی یوتیوب" Margin="0,2,6,2" Click="btnVideo_Click" Style="{StaticResource DmSecondaryButton}" AutomationProperties.Name="دانلود ویدیو و یوتیوب">
                     <StackPanel Orientation="Horizontal">
-                        <Image Width="20" Height="20" Source="{StaticResource CrossIcon}"/>
-                        <TextBlock Text="حذف" Margin="5,0,0,0"/>
+                        <Rectangle FlowDirection="LeftToRight" Width="20" Height="20" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmVideoIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle>
+                        <TextBlock Text="ویدیو و یوتیوب" Margin="5,0,0,0" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                     </StackPanel>
                 </Button>
-                <Button x:Name="btnStart" ToolTip="شروع دانلود" Style="{StaticResource ToolbarButtonStyle}" Margin="0,0,8,0" Click="btnStart_Click">
+                <Button x:Name="btnRemove" ToolTip="حذف دانلود" Margin="0,2,6,2" Click="btnRemove_Click" Style="{StaticResource DmDangerButton}">
                     <StackPanel Orientation="Horizontal">
-                        <Image Width="20" Height="20" Source="{StaticResource PlayIcon}"/>
-                        <TextBlock Text="شروع" Margin="5,0,0,0"/>
+                        <Rectangle FlowDirection="LeftToRight" Width="20" Height="20" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmRemoveIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle>
+                        <TextBlock Text="حذف" Margin="5,0,0,0" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                     </StackPanel>
                 </Button>
-                <Button x:Name="btnPause" ToolTip="توقف موقت" Style="{StaticResource ToolbarButtonStyle}" Margin="0,0,8,0" Click="btnPause_Click">
+                <Button x:Name="btnStart" ToolTip="شروع دانلود" Margin="0,2,6,2" Click="btnStart_Click" Style="{StaticResource DmActionButton}">
                     <StackPanel Orientation="Horizontal">
-                        <Image Width="20" Height="20" Source="{StaticResource PauseIcon}"/>
-                        <TextBlock Text="توقف" Margin="5,0,0,0"/>
+                        <Rectangle FlowDirection="LeftToRight" Width="20" Height="20" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmDownloadIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle>
+                        <TextBlock Text="شروع" Margin="5,0,0,0" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                     </StackPanel>
                 </Button>
-                <Button x:Name="btnResume" ToolTip="ادامه دانلود" Style="{StaticResource ToolbarButtonStyle}" Margin="0,0,8,0" Click="btnResume_Click">
+                <Button x:Name="btnPause" ToolTip="توقف موقت" Margin="0,2,6,2" Click="btnPause_Click" Style="{StaticResource DmSecondaryButton}">
                     <StackPanel Orientation="Horizontal">
-                        <Image Width="20" Height="20" Source="{StaticResource PlayIcon}"/>
-                        <TextBlock Text="ادامه" Margin="5,0,0,0"/>
+                        <Rectangle FlowDirection="LeftToRight" Width="20" Height="20" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmPauseIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle>
+                        <TextBlock Text="توقف" Margin="5,0,0,0" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                     </StackPanel>
                 </Button>
-                <Button x:Name="btnSettings" ToolTip="تنظیمات برنامه" Style="{StaticResource ToolbarButtonStyle}" Margin="0,0,8,0" Click="btnSettings_Click">
+                <Button x:Name="btnResume" ToolTip="ادامه دانلود" Margin="0,2,6,2" Click="btnResume_Click" Style="{StaticResource DmActionButton}">
                     <StackPanel Orientation="Horizontal">
-                        <Image Width="18" Height="18" Source="{StaticResource SettingsIcon}"/>
-                        <TextBlock Text="تنظیمات" Margin="5,0,0,0"/>
+                        <Rectangle FlowDirection="LeftToRight" Width="20" Height="20" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmPlayIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle>
+                        <TextBlock Text="ادامه" Margin="5,0,0,0" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                     </StackPanel>
                 </Button>
-                <Button x:Name="btnHelp" ToolTip="راهنمای برنامه" Style="{StaticResource ToolbarButtonStyle}" Margin="0,0,8,0" Click="btnHelp_Click">
+                <Button x:Name="btnSettings" ToolTip="تنظیمات برنامه" Margin="0,2,6,2" Click="btnSettings_Click" Style="{StaticResource DmSecondaryButton}">
                     <StackPanel Orientation="Horizontal">
-                        <Image Width="18" Height="18" Source="{StaticResource HelpIcon}"/>
-                        <TextBlock Text="راهنما" Margin="5,0,0,0"/>
+                        <Rectangle Width="18" Height="18" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmSettingsIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle>
+                        <TextBlock Text="تنظیمات" Margin="5,0,0,0" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                     </StackPanel>
                 </Button>
-                <Button x:Name="btnResourceTest" ToolTip="تست‌های عملکرد منابع" Style="{StaticResource ToolbarButtonStyle}" Margin="0,0,8,0" Click="btnResourceTest_Click">
+                <Button x:Name="btnHelp" ToolTip="راهنمای برنامه" Margin="0,2,6,2" Click="btnHelp_Click" Style="{StaticResource DmSecondaryButton}">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="🧪" FontSize="16" Margin="2,0"/>
-                        <TextBlock Text="تست منابع" Margin="5,0,0,0"/>
+                        <Rectangle FlowDirection="LeftToRight" Width="18" Height="18" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmHelpIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle>
+                        <TextBlock Text="راهنما" Margin="5,0,0,0" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                     </StackPanel>
                 </Button>
-            </StackPanel>
-        </ToolBar>
+            </WrapPanel></Border>
+        <Border Grid.Row="2" CornerRadius="14" BorderBrush="{DynamicResource DmGlassRim}" BorderThickness="1" Background="{DynamicResource DmGlassPanel}" Margin="0,8,0,0" Padding="8,5">
+            <WrapPanel VerticalAlignment="Center">
+                <TextBlock Text="نمایش:" Foreground="{DynamicResource DmMuted}" VerticalAlignment="Center" Margin="4,0,4,0"/>
+                <ComboBox x:Name="queueFilter" Style="{StaticResource DmComboBox}" MinWidth="142" SelectedIndex="0" Margin="2,0,10,0" SelectionChanged="QueueView_Changed" AutomationProperties.Name="فیلتر وضعیت دانلود">
+                    <ComboBoxItem Content="همه دانلودها" Tag="all"/>
+                    <ComboBoxItem Content="در حال دانلود" Tag="active"/>
+                    <ComboBoxItem Content="در انتظار" Tag="waiting"/>
+                    <ComboBoxItem Content="متوقف‌شده" Tag="paused"/>
+                    <ComboBoxItem Content="تکمیل‌شده" Tag="complete"/>
+                    <ComboBoxItem Content="خطادار" Tag="failed"/>
+                </ComboBox>
+                <Rectangle Width="18" Height="18"  Margin="2,0,4,0" VerticalAlignment="Center" Fill="{DynamicResource DmText}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmFileIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle>
+                <TextBlock Text="جست‌وجو در فایل‌ها:" Foreground="{DynamicResource DmMuted}" VerticalAlignment="Center" Margin="2,0,4,0"/>
+                <TextBox x:Name="queueSearch" Width="206" MinHeight="34" Margin="2,0,4,0" TextChanged="QueueView_Changed" AutomationProperties.Name="جست‌وجوی نام فایل" ToolTip="جست‌وجو با نام فایل یا نام گروه"/>
+                <TextBlock x:Name="queueSummary" Text="" VerticalAlignment="Center" Foreground="{DynamicResource DmMuted}" Margin="8,4,4,4" TextWrapping="Wrap"/>
+            </WrapPanel>
+        </Border>
         <!-- Download List -->
-        <DataGrid x:Name="dgDownloads" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" Margin="0,10,0,0" RowHeight="40" HeadersVisibility="Column" CanUserAddRows="False" CanUserDeleteRows="False" AlternationCount="2" AlternatingRowBackground="#99EAF4FF" RowBackground="#CEFFFFFF" EnableColumnVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling" 
-                  MouseDoubleClick="DgDownloads_MouseDoubleClick" KeyDown="DgDownloads_KeyDown"
+        <DataGrid Background="{DynamicResource DmRow}" BorderBrush="{DynamicResource DmGlassRim}" ColumnHeaderStyle="{StaticResource DmGridHeaderStyle}" Foreground="{DynamicResource DmText}" x:Name="dgDownloads" Grid.Row="3" AutoGenerateColumns="False" CanUserSortColumns="True" IsReadOnly="True" SelectionMode="Single" Margin="0,7,0,0" RowHeight="NaN" MinRowHeight="54" HeadersVisibility="Column" CanUserAddRows="False" CanUserDeleteRows="False" AlternationCount="2" AlternatingRowBackground="{DynamicResource DmAlternateRow}" RowBackground="{DynamicResource DmRow}" EnableColumnVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                  MouseDoubleClick="DgDownloads_MouseDoubleClick" KeyDown="DgDownloads_KeyDown" SelectionChanged="TaskbarSelection_Changed"
                   LoadingRow="DgDownloads_LoadingRow" ContextMenuOpening="DgDownloads_ContextMenuOpening" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
             <DataGrid.ContextMenu>
                 <ContextMenu>
@@ -106,10 +128,11 @@
                     <MenuItem Header="❌ حذف" ToolTip="حذف دانلود" Name="menuRemove" Click="btnRemove_Click"/>
                     <MenuItem Header="📂 باز کردن پوشه" ToolTip="باز کردن پوشه" Name="menuOpenFolder" Click="MenuOpenFolder_Click" IsEnabled="{Binding Status, Converter={StaticResource CompletedOnlyConverter}}"/>
                     <MenuItem Header="📄 باز کردن فایل" ToolTip="باز کردن فایل" Name="menuOpenFile" Click="MenuOpenFile_Click" IsEnabled="{Binding Status, Converter={StaticResource CompletedOnlyConverter}}"/>
-                    <MenuItem Header="🗂️ باز کردن با..." ToolTip="باز کردن با..." Click="MenuOpenWith_Click" IsEnabled="{Binding Status, Converter={StaticResource CompletedOnlyConverter}}"/>
+                    <MenuItem Header="🗂️ باز کردن با..." ToolTip="باز کردن با..." Name="menuOpenWith" Click="MenuOpenWith_Click" IsEnabled="{Binding Status, Converter={StaticResource CompletedOnlyConverter}}"/>
                     <MenuItem Header="📝 جزئیات" ToolTip="مشاهده جزئیات" Name="menuDetails" Click="MenuDetails_Click"/>
+                    <MenuItem Header="باز کردن با پخش‌کنندهٔ H" ToolTip="ارسال فایل رسانه‌ای تکمیل‌شده به پخش‌کننده" Name="menuOpenPlayer" Click="MenuOpenPlayer_Click"><MenuItem.Icon><Rectangle FlowDirection="LeftToRight" Width="16" Height="16" Fill="{DynamicResource DmText}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmPlayIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle></MenuItem.Icon></MenuItem>
                     <Separator/>
-                    <MenuItem Header="🗂️ تغییر گروه" ToolTip="تغییر گروه" ItemsSource="{Binding GroupMenuItems}">
+                    <MenuItem Header="🗂️ تغییر گروه" ToolTip="تغییر گروه" Name="menuChangeGroup" ItemsSource="{Binding GroupMenuItems}">
                         <MenuItem.ItemContainerStyle>
                             <Style TargetType="MenuItem">
                                 <Setter Property="Header" Value="{Binding DisplayName}"/>
@@ -119,37 +142,51 @@
                         </MenuItem.ItemContainerStyle>
                     </MenuItem>
                     <Separator/>
-                    <MenuItem Header="🛠️ مدیریت گروه‌ها" ToolTip="مدیریت گروه‌ها" Click="MenuGroupManager_Click"/>
+                    <MenuItem Header="🛠️ مدیریت گروه‌ها" ToolTip="مدیریت گروه‌ها" Name="menuManageGroups" Click="MenuGroupManager_Click"/>
                 </ContextMenu>
             </DataGrid.ContextMenu>
             <DataGrid.Columns>
-                <DataGridTemplateColumn Header="نام فایل"  Width="180" >
+                <DataGridTemplateColumn Header="نام فایل" SortMemberPath="FileName" Width="2*" MinWidth="150" >
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <TextBlock Text="{Binding FileName}" VerticalAlignment="Center" Width="auto" Height="16"/>
+                            <Grid Margin="8,5"><Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Rectangle Width="23" Height="23"  VerticalAlignment="Center" Fill="{DynamicResource DmText}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmFileIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><TextBlock Grid.Column="1" Text="{Binding FileName}" ToolTip="{Binding FileName}" VerticalAlignment="Center" TextWrapping="Wrap" FlowDirection="LeftToRight" TextAlignment="Left" Margin="7,0"/></Grid>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="پیشرفت" Width="160">
+                <DataGridTemplateColumn Header="پیشرفت" SortMemberPath="Progress" Width="*" MinWidth="125">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <controls:ProgressBarWithText 
-                                Value="{Binding Progress}" 
-                                Maximum="100" 
-                                Height="18" 
-                                UseGradientColor="True"
-                                ShowPercentage="True"
-                                TextFontSize="10"
-                                Margin="2"/>
+                            <Grid>
+                                <controls:ProgressBarWithText Value="{Binding Progress}" Maximum="100" Height="18"
+                                    UseGradientColor="True" ShowPercentage="True" TextFontSize="12" Margin="2">
+                                    <controls:ProgressBarWithText.Style>
+                                        <Style TargetType="{x:Type controls:ProgressBarWithText}">
+                                            <Style.Triggers><DataTrigger Binding="{Binding IsLengthUnknown}" Value="True">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger></Style.Triggers>
+                                        </Style>
+                                    </controls:ProgressBarWithText.Style>
+                                </controls:ProgressBarWithText>
+                                <StackPanel VerticalAlignment="Center">
+                                    <StackPanel.Style><Style TargetType="StackPanel">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers><DataTrigger Binding="{Binding IsLengthUnknown}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger></Style.Triggers>
+                                    </Style></StackPanel.Style>
+                                    <TextBlock Text="{Binding DownloadedSizeText, StringFormat={}{0} / نامشخص}" FontSize="10" HorizontalAlignment="Center"/>
+                                    <ProgressBar IsIndeterminate="{Binding IsDownloadingUnknown}" Height="3" Margin="5,1"/>
+                                </StackPanel>
+                            </Grid>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="کنترل" Width="100">
+                <DataGridTemplateColumn Header="کنترل" CanUserSort="False" Width="80">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                 <!-- دکمه یکپارچه شروع/توقف -->
-                                <Button Width="80" Height="38" Margin="2,0" Click="btnToggleDownload_Click"  Style="{DynamicResource btnstate}">
+                                <Button Width="58" Height="38" Margin="2,0" Click="btnToggleDownload_Click" AutomationProperties.Name="{Binding StatusFa}" Style="{StaticResource DmStateButton}">
                                     <!--<Button.Style>
                                         <Style TargetType="Button">
                                             <Setter Property="Background" Value="Green"/>
@@ -176,87 +213,90 @@
                                         </Style>
                                     </Button.Style>-->
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Foreground="White" Margin="0">
-                                            <TextBlock.Style>
-                                                <Style TargetType="TextBlock">
-                                                    <Setter Property="Text" Value="▶️"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding Status}" Value="Downloading">
-                                                            <Setter Property="Text" Value="⏸️"/>
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Status}" Value="Paused">
-                                                            <Setter Property="Text" Value="▶️"/>
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Status}" Value="Completed">
-                                                            <Setter Property="Text" Value="✅"/>
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Status}" Value="Failed">
-                                                            <Setter Property="Text" Value="🔄"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
+                                        <Rectangle FlowDirection="LeftToRight" Width="26" Height="26" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"><Rectangle.Style><Style TargetType="Rectangle">
+<Setter Property="OpacityMask"><Setter.Value><ImageBrush ImageSource="{StaticResource DmPlayIcon}"/></Setter.Value></Setter>
+<Style.Triggers>
+<DataTrigger Binding="{Binding Status}" Value="Downloading"><Setter Property="OpacityMask"><Setter.Value><ImageBrush ImageSource="{StaticResource DmPauseIcon}"/></Setter.Value></Setter></DataTrigger>
+<DataTrigger Binding="{Binding Status}" Value="Completed"><Setter Property="OpacityMask"><Setter.Value><ImageBrush ImageSource="{StaticResource DmCheckIcon}"/></Setter.Value></Setter></DataTrigger>
+<DataTrigger Binding="{Binding Status}" Value="Failed"><Setter Property="OpacityMask"><Setter.Value><ImageBrush ImageSource="{StaticResource DmRefreshIcon}"/></Setter.Value></Setter></DataTrigger>
+</Style.Triggers></Style></Rectangle.Style></Rectangle>
                                     </StackPanel>
                                 </Button>
                             </StackPanel>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="سرعت" Width="90">
+                <DataGridTemplateColumn Header="سرعت و زمان مانده" CanUserSort="False" Width="124">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <TextBlock Text="{Binding Speed}" VerticalAlignment="Center" Width="auto" Height="16"/>
+                            <StackPanel VerticalAlignment="Center" FlowDirection="LeftToRight">
+                                <TextBlock Text="{Binding Speed}" TextAlignment="Center" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding RemainingTime}" TextAlignment="Center" FontSize="11" Foreground="{DynamicResource DmMuted}" ToolTip="زمان باقی‌مانده"/>
+                            </StackPanel>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
                 <!-- ستون گروه با رنگ پس‌زمینه گروه -->
-                <DataGridTemplateColumn Header="گروه">
+                <DataGridTemplateColumn Header="گروه" SortMemberPath="Group" Width="Auto" MinWidth="100" MaxWidth="180">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <Border CornerRadius="8" Padding="4" Margin="2"
-                                    Background="{Binding Group, Converter={StaticResource GroupColorConverter}}">
-                                <TextBlock Text="{Binding Group}" Foreground="White" FontWeight="Bold"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"/>
+                            <Border CornerRadius="8" Padding="6,4" Margin="3" VerticalAlignment="Center" Background="{DynamicResource DmRow}" BorderThickness="1.5" BorderBrush="{Binding Group, Converter={StaticResource GroupColorConverter}}">
+                                <TextBlock Text="{Binding Group}" Foreground="{DynamicResource DmText}" FontWeight="Bold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
                             </Border>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
                 <!-- ستون وضعیت با رنگ پس‌زمینه بر اساس وضعیت -->
-                <DataGridTemplateColumn Header="وضعیت">
+                <DataGridTemplateColumn Header="وضعیت" SortMemberPath="Status" Width="Auto" MinWidth="105" MaxWidth="160">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <Border CornerRadius="8" Padding="4" Margin="2"
-                                    Background="{Binding StatusFa, Converter={StaticResource StatusColorConverter}}">
-                                <TextBlock Text="{Binding StatusFa}" Foreground="White" FontWeight="Bold"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center"/>
+                            <Border CornerRadius="8" Padding="6,4" Margin="3" VerticalAlignment="Center" Background="{DynamicResource DmGlassPanel}" BorderThickness="1.5" BorderBrush="{Binding StatusFa, Converter={StaticResource StatusColorConverter}}">
+                                <TextBlock Text="{Binding StatusFa}" Foreground="{DynamicResource DmText}" FontWeight="Bold"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
                             </Border>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
+                <DataGridTextColumn Header="حجم" Width="110" Binding="{Binding FileSizeText}" SortMemberPath="TotalBytes"/>
+                <DataGridTextColumn Header="تاریخ افزودن" Width="155" Binding="{Binding AddedAtText}" SortMemberPath="AddedAt"/>
             </DataGrid.Columns>
         </DataGrid>
+        <TextBlock Grid.Row="3" x:Name="EmptyQueue" Margin="8,40,8,0" HorizontalAlignment="Center"
+                   VerticalAlignment="Center" IsHitTestVisible="False" Foreground="{DynamicResource DmMuted}"
+                   Text="موردی برای نمایش نیست. پیوندی اضافه کنید یا فیلترها را بررسی کنید." TextWrapping="Wrap">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding HasItems, ElementName=dgDownloads}" Value="False">
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
         <!-- StatusBar در پایین صفحه -->
-        <StatusBar Grid.Row="3" VerticalAlignment="Bottom" Background="#88FFFFFF" Foreground="#333" FontWeight="Bold">
+        <StatusBar Grid.Row="4" VerticalAlignment="Bottom" Background="Transparent" Foreground="{DynamicResource DmText}" FontWeight="Bold"><StatusBar.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></StatusBar.ItemsPanel>
             <StatusBarItem>
                 <StackPanel VerticalAlignment="Top" Orientation="Horizontal">
                     <TextBlock Text="تعداد کل دانلودها: "/>
                     <TextBlock Text="{Binding DownloadCount}"/>
                 </StackPanel>
-                
+
             </StatusBarItem>
             <StatusBarItem>
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text=" | میانگین سرعت: "/>
                     <TextBlock Text="{Binding AverageSpeed}"/>
-                    <TextBlock Text=" KB/s"/>
+                    <TextBlock Text=" کیلوبایت/ثانیه"/>
                 </StackPanel>
-                
+
             </StatusBarItem>
             <StatusBarItem HorizontalAlignment="Right" >
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="© دانلود منجر حامد | طراحی شده با " Foreground="#888" FontWeight="Bold"/>
-                    <Image Width="20" Height="20" Source="{StaticResource HeartIcon}"/>
+                    <TextBlock Text="مدیر دانلود • H Suite " Foreground="{DynamicResource DmMuted}" FontWeight="Bold"/>
+                    <Rectangle FlowDirection="LeftToRight" Width="20" Height="20" Fill="{DynamicResource DmText}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmHeartIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle>
                 </StackPanel>
             </StatusBarItem>
         </StatusBar>

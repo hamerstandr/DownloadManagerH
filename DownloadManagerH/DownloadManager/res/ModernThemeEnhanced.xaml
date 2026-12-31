@@ -2,23 +2,23 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- Fonts -->
-    <FontFamily x:Key="ModernFont">Segoe UI, Roboto, Helvetica, Arial, sans-serif</FontFamily>
+    <FontFamily x:Key="ModernFont">Segoe UI, Tahoma, Arial</FontFamily>
     <FontFamily x:Key="EmojiFont">Segoe UI Emoji</FontFamily>
 
     <!-- Colors -->
-    <Color x:Key="PrimaryColor">#007ACC</Color>
-    <Color x:Key="PrimaryLightColor">#4A9EE7</Color>
-    <Color x:Key="PrimaryDarkColor">#005A9B</Color>
+    <Color x:Key="PrimaryColor">#115F6D</Color>
+    <Color x:Key="PrimaryLightColor">#267F8F</Color>
+    <Color x:Key="PrimaryDarkColor">#104957</Color>
     <Color x:Key="SecondaryColor">#6C757D</Color>
-    <Color x:Key="SuccessColor">#28A745</Color>
-    <Color x:Key="DangerColor">#DC3545</Color>
-    <Color x:Key="WarningColor">#FFC107</Color>
-    <Color x:Key="InfoColor">#17A2B8</Color>
+    <Color x:Key="SuccessColor">#1C765C</Color>
+    <Color x:Key="DangerColor">#A82F49</Color>
+    <Color x:Key="WarningColor">#B76B20</Color>
+    <Color x:Key="InfoColor">#226F83</Color>
     <Color x:Key="LightColor">#F8F9FA</Color>
-    <Color x:Key="DarkColor">#343A40</Color>
+    <Color x:Key="DarkColor">#163849</Color>
     <Color x:Key="BackgroundColor">#FFFFFF</Color>
-    <Color x:Key="SurfaceColor">#F5F5F5</Color>
-    <Color x:Key="BorderColor">#E0E0E0</Color>
+    <Color x:Key="SurfaceColor">#E7F2F7</Color>
+    <Color x:Key="BorderColor">#AEC9D5</Color>
 
     <!-- Gradient Brushes -->
     <LinearGradientBrush x:Key="PrimaryGradientBrush" StartPoint="0,0" EndPoint="0,1">
@@ -57,16 +57,16 @@
     <!-- Animation Resources -->
     <Storyboard x:Key="ButtonHoverAnimation">
         <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
-                         To="1.05" Duration="0:0:0.2"/>
+                         To="1.025" Duration="0:0:0.12"/>
         <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
-                         To="1.05" Duration="0:0:0.2"/>
+                         To="1.025" Duration="0:0:0.12"/>
     </Storyboard>
 
     <Storyboard x:Key="ButtonLeaveAnimation">
         <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"
-                         To="1.0" Duration="0:0:0.2"/>
+                         To="1.0" Duration="0:0:0.12"/>
         <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
-                         To="1.0" Duration="0:0:0.2"/>
+                         To="1.0" Duration="0:0:0.12"/>
     </Storyboard>
 
     <!-- Modern Button Style -->
@@ -91,18 +91,18 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="border" 
+                    <Border x:Name="border"
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="8"
+                            CornerRadius="12"
                             SnapsToDevicePixels="True">
                         <Border.Effect>
-                            <DropShadowEffect x:Name="shadowEffect" 
-                                              BlurRadius="8" 
-                                              ShadowDepth="2" 
-                                              Opacity="0.3" 
-                                              Color="#007ACC"/>
+                            <DropShadowEffect x:Name="shadowEffect"
+                                              BlurRadius="8"
+                                              ShadowDepth="2"
+                                              Opacity="0.3"
+                                              Color="#115F6D"/>
                         </Border.Effect>
                         <ContentPresenter x:Name="contentPresenter"
                                           HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -152,26 +152,26 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ProgressBar">
-                    <Border x:Name="TemplateRoot" 
+                    <Border x:Name="TemplateRoot"
                             Background="{TemplateBinding Background}"
-                            CornerRadius="4"
+                            CornerRadius="10"
                             SnapsToDevicePixels="True">
                         <Grid>
-                            <Rectangle x:Name="PART_Track" 
+                            <Rectangle x:Name="PART_Track"
                                        Fill="{StaticResource SurfaceBrush}"
-                                       RadiusX="4" 
+                                       RadiusX="4"
                                        RadiusY="4"/>
-                            <Grid x:Name="PART_Indicator" 
-                                  ClipToBounds="True" 
+                            <Grid x:Name="PART_Indicator"
+                                  ClipToBounds="True"
                                   HorizontalAlignment="Left">
-                                <Rectangle x:Name="Indicator" 
+                                <Rectangle x:Name="Indicator"
                                            Fill="{StaticResource PrimaryGradientBrush}"
-                                           RadiusX="4" 
+                                           RadiusX="4"
                                            RadiusY="4">
                                     <Rectangle.Effect>
-                                        <DropShadowEffect BlurRadius="4" 
-                                                          ShadowDepth="1" 
-                                                          Opacity="0.3" 
+                                        <DropShadowEffect BlurRadius="4"
+                                                          ShadowDepth="1"
+                                                          Opacity="0.3"
                                                           Color="{StaticResource PrimaryColor}"/>
                                     </Rectangle.Effect>
                                 </Rectangle>
@@ -193,9 +193,9 @@
         <Setter Property="Margin" Value="8"/>
         <Setter Property="Effect">
             <Setter.Value>
-                <DropShadowEffect BlurRadius="16" 
-                                  ShadowDepth="4" 
-                                  Opacity="0.1" 
+                <DropShadowEffect BlurRadius="16"
+                                  ShadowDepth="4"
+                                  Opacity="0.1"
                                   Color="#000000"/>
             </Setter.Value>
         </Setter>
@@ -219,9 +219,9 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="8"
+                            CornerRadius="12"
                             SnapsToDevicePixels="True">
-                        <ScrollViewer x:Name="PART_ContentHost" 
+                        <ScrollViewer x:Name="PART_ContentHost"
                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                       Margin="{TemplateBinding Padding}"/>
                     </Border>
@@ -230,9 +230,9 @@
                             <Setter TargetName="border" Property="BorderBrush" Value="{StaticResource PrimaryBrush}"/>
                             <Setter TargetName="border" Property="Effect">
                                 <Setter.Value>
-                                    <DropShadowEffect BlurRadius="8" 
-                                                      ShadowDepth="0" 
-                                                      Opacity="0.3" 
+                                    <DropShadowEffect BlurRadius="8"
+                                                      ShadowDepth="0"
+                                                      Opacity="0.3"
                                                       Color="{StaticResource PrimaryColor}"/>
                                 </Setter.Value>
                             </Setter>
@@ -268,7 +268,7 @@
 
     <!-- Modern DataGrid Column Header Style -->
     <Style TargetType="DataGridColumnHeader">
-        
+
         <Setter Property="Background" Value="{StaticResource PrimaryGradientBrush}"/>
         <Setter Property="Foreground" Value="White"/>
         <Setter Property="TextElement.Foreground" Value="White"/>
@@ -281,7 +281,7 @@
                 <SolidColorBrush Color="{StaticResource PrimaryDarkColor}"/>
             </Setter.Value>
         </Setter>
-        <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
     </Style>
 
@@ -291,10 +291,10 @@
         <Setter Property="BorderThickness" Value="0"/>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="#F0F8FF"/>
+                <Setter Property="Background" Value="#E1F7F6"/>
             </Trigger>
             <Trigger Property="IsSelected" Value="True">
-                <Setter Property="Background" Value="#E3F2FD"/>
+                <Setter Property="Background" Value="#C7EEED"/>
             </Trigger>
         </Style.Triggers>
     </Style>
@@ -306,7 +306,7 @@
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Style.Triggers>
             <Trigger Property="IsSelected" Value="True">
-                <Setter Property="Background" Value="#E3F2FD"/>
+                <Setter Property="Background" Value="#C7EEED"/>
                 <Setter Property="Foreground" Value="{StaticResource DarkBrush}"/>
                 <Setter Property="FontWeight" Value="Bold"/>
 
@@ -316,6 +316,7 @@
 
     <!-- Modern Window Style -->
     <Style TargetType="Window">
+        <Setter Property="FlowDirection" Value="RightToLeft"/>
         <Setter Property="Background" Value="{StaticResource BackgroundBrush}"/>
         <Setter Property="FontFamily" Value="{StaticResource ModernFont}"/>
         <Setter Property="FontSize" Value="14"/>

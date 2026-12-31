@@ -1,55 +1,46 @@
 {
-  "manifest_version": 2,
-  "name": "دانلود منجر حامد - یکپارچگی مرورگر",
-  "version": "2.0.0",
-  "description": "افزونه یکپارچگی پیشرفته برای دانلود منجر حامد با پشتیبانی از دانلود دسته‌ای و ویژگی‌های پیشرفته",
+  "manifest_version": 3,
+  "name": "DownloadManagerH | مدیر دانلود حامد",
+  "version": "3.4.0",
+  "description": "ارتباط بومی و امن مدیر دانلود حامد برای بررسی پیوندهای انتخابی",
   "permissions": [
-    "downloads",
-    "contextMenus", 
     "storage",
-    "notifications",
-    "activeTab",
-    "tabs",
-    "http://127.0.0.1:24680/*",
-    "http://localhost:24680/*",
-    "<all_urls>"
+    "contextMenus"
   ],
-  "background": {
-    "scripts": ["background.js"],
-    "persistent": false
+  "host_permissions": [
+    "http://127.0.0.1:24680/*"
+  ],
+  "action": {
+    "default_popup": "panel.html",
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png"
+    },
+    "default_title": "مدیر دانلود حامد"
   },
-  "content_scripts": [
-    {
-      "matches": ["<all_urls>"],
-      "js": ["content.js"],
-      "run_at": "document_end"
+  "background": {
+    "scripts": [
+      "bridge.js",
+      "background.js"
+    ]
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "hsuite-download@hamerstandr.github.io",
+      "strict_min_version": "109.0"
     }
-  ],
+  },
   "icons": {
     "16": "icon16.png",
     "32": "icon32.png",
     "48": "icon48.png",
     "128": "icon128.png"
   },
-  "browser_action": {
-    "default_icon": {
-      "16": "icon16.png",
-      "32": "icon32.png",
-      "48": "icon48.png",
-      "128": "icon128.png"
-    },
-    "default_title": "دانلود منجر حامد",
-    "default_popup": "popup.html"
-  },
-  "options_ui": {
-    "page": "options.html",
-    "open_in_tab": true
-  },
-  "web_accessible_resources": ["icon128.png"],
-  "applications": {
-    "gecko": {
-      "id": "download-manager-hamed@extension.local",
-      "strict_min_version": "57.0"
-    }
-  }
-} 
+  "optional_permissions": [
+    "downloads",
+    "activeTab",
+    "scripting",
+    "nativeMessaging"
+  ],
+  "incognito": "not_allowed"
+}

@@ -164,8 +164,16 @@ public class ThemeManager
     }
 
     /// <summary>
-    /// اعمال تم
+    /// رنگ‌های متن و سطح در حالت کنتراست بالا
     /// </summary>
+    internal static void ApplyContrast(ResourceDictionary resources, System.Windows.Media.Brush background, System.Windows.Media.Brush text)
+    {
+        foreach (var key in new[] { "DmGlassCanvas", "DmGlassPanel", "DmRow", "DmAlternateRow" })
+            resources[key] = background;
+        foreach (var key in new[] { "DmGlassRim", "DmText", "DmMuted", "DmPrimary", "DmSuccess", "DmDanger", "DmInfoText", "DmWarnText" })
+            resources[key] = text;
+    }
+
     public bool ApplyTheme(string themeName)
     {
         if (!_themes.TryGetValue(themeName, out var theme))
@@ -185,6 +193,7 @@ public class ThemeManager
                 
                 // اضافه کردن منابع تم جدید
                 app.Resources.MergedDictionaries.Add(resources);
+                if (SystemParameters.HighContrast) ApplyContrast(resources, SystemColors.WindowBrush, SystemColors.WindowTextBrush);
                 
                 var oldTheme = _currentTheme;
                 _currentTheme = theme;

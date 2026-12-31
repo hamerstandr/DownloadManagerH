@@ -99,15 +99,15 @@ namespace DownloadManagerH.Models
                 switch (e.EventType)
                 {
                     case "DownloadAdded":
-                        ShowNotification("دانلود منجر حامد", e.Message, false);
+
                         break;
                         
                     case "ServerStarted":
-                        ShowNotification("سرور افزونه", "سرور افزونه با موفقیت راه‌اندازی شد", false);
+
                         break;
                         
                     case "ServerStopped":
-                        ShowNotification("سرور افزونه", "سرور افزونه متوقف شد", false);
+
                         break;
                 }
             }

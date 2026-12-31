@@ -5,52 +5,33 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              mc:Ignorable="d" 
              d:DesignHeight="20" d:DesignWidth="200"
-             Background="#E0E0E0">
+             FlowDirection="LeftToRight" SnapsToDevicePixels="True">
     <Grid>
-        <!-- ProgressBar اصلی -->
-        <ProgressBar x:Name="MainProgressBar" 
-                     Background="#E0E0E0"
-                     Foreground="#4CAF50"
-                     BorderBrush="#CCCCCC"
-                     BorderThickness="1"
-                     Height="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                     Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}}">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <ProgressBar x:Name="MainProgressBar" Height="7" VerticalAlignment="Center"
+                     FlowDirection="LeftToRight" AutomationProperties.Name="پیشرفت دانلود">
+            <ProgressBar.Style>
+                <Style TargetType="ProgressBar">
+                    <Setter Property="Foreground" Value="{DynamicResource DmInfoText}"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Status}" Value="Paused"><Setter Property="Foreground" Value="{DynamicResource DmWarnText}"/></DataTrigger>
+                        <DataTrigger Binding="{Binding Status}" Value="Stopped"><Setter Property="Foreground" Value="{DynamicResource DmMuted}"/></DataTrigger>
+                        <DataTrigger Binding="{Binding Status}" Value="Failed"><Setter Property="Foreground" Value="{DynamicResource DmDanger}"/></DataTrigger>
+                        <DataTrigger Binding="{Binding Status}" Value="Completed"><Setter Property="Foreground" Value="{DynamicResource DmSuccess}"/></DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </ProgressBar.Style>
             <ProgressBar.Template>
                 <ControlTemplate TargetType="ProgressBar">
-                    <Border Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="4">
-                        <Grid>
-                            <Rectangle x:Name="PART_Track" 
-                                       Fill="{TemplateBinding Background}"
-                                       RadiusX="4" 
-                                       RadiusY="4"/>
-                            <Grid x:Name="PART_Indicator" 
-                                  ClipToBounds="True" 
-                                  HorizontalAlignment="Left">
-                                <Rectangle x:Name="Indicator" 
-                                           Fill="{TemplateBinding Foreground}"
-                                           RadiusX="4" 
-                                           RadiusY="4"/>
-                            </Grid>
-                        </Grid>
-                    </Border>
+                    <Grid x:Name="PART_Track">
+                        <Border Background="{DynamicResource DmMuted}" Opacity="0.22" CornerRadius="4"/>
+                        <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}" CornerRadius="4"/>
+                    </Grid>
                 </ControlTemplate>
             </ProgressBar.Template>
         </ProgressBar>
-
-        <!-- متن درصد در وسط -->
-        <TextBlock x:Name="PercentageText"
-                   HorizontalAlignment="Center"
-                     VerticalAlignment="Center"
-                   FontWeight="Bold"
-                   FontSize="11"
-                   Foreground="White"
-                   Text="0%" Margin="0,3,0,5">
-            <TextBlock.Effect>
-                <DropShadowEffect Color="Black" BlurRadius="2" ShadowDepth="1" Opacity="0.7"/>
-            </TextBlock.Effect>
-        </TextBlock>
+        <TextBlock x:Name="PercentageText" Grid.Column="1" MinWidth="37" Margin="5,0,0,0"
+                   VerticalAlignment="Center" TextAlignment="Right" FlowDirection="LeftToRight"
+                   FontWeight="SemiBold" Foreground="{DynamicResource DmText}"/>
     </Grid>
 </UserControl>

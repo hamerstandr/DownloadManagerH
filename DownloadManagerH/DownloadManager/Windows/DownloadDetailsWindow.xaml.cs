@@ -17,7 +17,7 @@ namespace DownloadManagerH.Windows
         public DownloadDetailsWindow(DownloadItem item)
         {
             InitializeComponent();
-            this.Title = $"📝 {item.FileName}";
+            this.Title = $"جزئیات دانلود · {item.FileName}";
             _item = item;
             this.DataContext = _item; // برای data binding
             txtFileName.Text = item.FileName;
@@ -26,43 +26,40 @@ namespace DownloadManagerH.Windows
             _timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
             _timer.Tick += (s, e) => UpdateFields();
             _timer.Start();
-            this.Closed += (s, e) => _timer.Stop();
+            Closed += (_, _) => { _timer.Stop(); _autoCloseTimer?.Stop(); };
             dgParts.ItemsSource = new ObservableCollection<DownloadPart>(item.Parts);
-            _item.PropertyChanged += (s, e) =>
+            System.ComponentModel.PropertyChangedEventManager.AddHandler(item, StatusChanged, nameof(item.Status));
+        }
+
+        private void StatusChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            Dispatcher.InvokeAsync(() =>
             {
-                if (e.PropertyName == nameof(_item.Status) && _item.Status == DownloadStatus.Completed)
-                {
-                    // Auto-close after 2 seconds if still open
-                    _autoCloseTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
-                    _autoCloseTimer.Tick += (s2, e2) => { _autoCloseTimer.Stop(); this.Close(); };
-                    _autoCloseTimer.Start();
-                }
-            };
+                if (!IsLoaded) return;
+                UpdateFields();
+                if (closeOnCompletion.IsChecked != true || _item.Status != DownloadStatus.Completed || _autoCloseTimer != null) return;
+                _autoCloseTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+                _autoCloseTimer.Tick += (_, _) => { _autoCloseTimer.Stop(); if (closeOnCompletion.IsChecked == true && _item.Status == DownloadStatus.Completed) Close(); };
+                _autoCloseTimer.Start();
+            });
         }
         private void UpdateFields()
         {
             //_item.Progress = _item.TotalBytes / _item.DownloadedBytes * 100;
-            txtTotalSize.Text = FormatSize(_item.TotalBytes);
+            txtTotalSize.Text = _item.IsLengthUnknown ? "نامشخص" : FormatSize(_item.TotalBytes);
             txtDownloadedSize.Text = FormatSize(_item.DownloadedBytes);
-            txtSpeed.Text = _item.Speed;
-            txtRemaining.Text = CalcRemainingTime();
+            txtSpeed.Text = _item.Status == DownloadStatus.Downloading ? _item.Speed : "—";
+            txtRemaining.Text = _item.RemainingTime;
             mainProgress.Value = _item.Progress;
+            mainProgress.ShowPercentage = !_item.IsLengthUnknown;
 
             //txtMainProgress.Text = $"پیشرفت کلی: {_item.Progress:F2}%";
-            mainProgress.ToolTip = $"پیشرفت کلی: {_item.Progress:F2}%";
+            mainProgress.ToolTip = _item.IsLengthUnknown ? "اندازه نهایی نامشخص است" : $"پیشرفت: {_item.Progress:F2}%";
             dgParts.ItemsSource = new ObservableCollection<DownloadPart>(_item.Parts);
             
-            // بروزرسانی وضعیت قابلیت توقف
-            if (_item.CanResume)
-            {
-                txtCanPause.Text = "بله";
-                txtCanPause.Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Colors.Green);
-            }
-            else
-            {
-                txtCanPause.Text = "خیر";
-                txtCanPause.Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Colors.Red);
-            }
+            txtCanPause.Text = _item.CanResume ? "بله" : "خیر";
+            txtCanPause.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty,
+                _item.CanResume ? "DmSuccess" : "DmWarnText");
         }
         private static string FormatSize(long bytes)
         {
@@ -71,21 +68,7 @@ namespace DownloadManagerH.Windows
             if (bytes >= 1024) return $"{bytes / 1024.0:F2} کیلوبایت";
             return $"{bytes} بایت";
         }
-        private string CalcRemainingTime()
-        {
-            if (_item.DownloadedBytes <= 0 || string.IsNullOrWhiteSpace(_item.Speed) || !_item.Speed.Contains("B")) return "-";
-            double speed = 0;
-            var s = _item.Speed.ToLower();
-            if (s.Contains("kb")) _=double.TryParse(s.Replace("kb/s", "").Trim(), out speed);
-            else if (s.Contains("mb")) { _=double.TryParse(s.Replace("mb/s", "").Trim(), out speed); speed *= 1024; }
-            else if (s.Contains("gb")) { _=double.TryParse(s.Replace("gb/s", "").Trim(), out speed); speed *= 1024 * 1024; }
-            else _=double.TryParse(s.Replace("b/s", "").Trim(), out speed);
-            if (speed <= 0) return "-";
-            var remain = (_item.TotalBytes - _item.DownloadedBytes) / speed;
-            var ts = TimeSpan.FromSeconds(remain);
-            return ts.TotalSeconds > 0 ? ts.ToString("hh\\:mm\\:ss") : "-";
-        }
-        private void BtnOpenFile_Click(object sender, RoutedEventArgs e)
+        private void BtnClose_Click(object sender,RoutedEventArgs e) => Close(); private void BtnOpenFile_Click(object sender, RoutedEventArgs e)
         {
             if (!string.IsNullOrWhiteSpace(_item.SavePath) && !string.IsNullOrWhiteSpace(_item.FileName))
             {

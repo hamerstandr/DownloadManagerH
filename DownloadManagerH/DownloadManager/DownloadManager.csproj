@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -8,14 +8,14 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>DownloadManagerH</AssemblyName>
     <RootNamespace>DownloadManagerH</RootNamespace>
-    <ApplicationIcon>icons8_chevron_down.ico</ApplicationIcon>
+    <ApplicationIcon>../../HSuite/Center/icons/downloads.ico</ApplicationIcon>
 	<Authors>حامد محمدی</Authors>
 	<Company>شرکت فناوری اطلاعات حامد</Company>
 	<Product>دانلود منیجر حامد</Product>
 	<Copyright>کپی‌رایت © 2024</Copyright>
 	<Description>برنامه مدیریت دانلود پیشرفته با رابط کاربری مدرن</Description>
 	<NeutralLanguage>fa-IR</NeutralLanguage>
-    <Version>2.0.0</Version>
+    <Version>2.1.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
@@ -23,114 +23,29 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="icons8_chevron_down.ico" />
+    <!-- Keep the window icon inside the compiled WPF resources; a duplicate Content item shadows the embedded icon and crashes a self-contained install. -->
     <Resource Include="add_48px.png">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Resource>
-    <Resource Include="icons8_chevron_down.ico">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Resource>
-    <Resource Include="icons8_chevron_down2.ico">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Resource>
-    <Resource Include="icons8_chevron_down_480px.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Resource>
+    <Resource Include="../../HSuite/Center/icons/downloads.png" Link="Assets/downloads.png" />
+    <Resource Include="../../HSuite/Center/icons/downloads.ico" Link="Assets/downloads.ico" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Hardcodet.Wpf.TaskbarNotification.Core" Version="2.0.0" />
   </ItemGroup>
 
-  <ItemGroup>
-    <None Update="Extensions\Chrome\background.js">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="Extensions\Chrome\content.js">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="Extensions\Chrome\icon128.png">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="Extensions\Chrome\icon16.png">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="Extensions\Chrome\icon32.png">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="Extensions\Chrome\icon48.png">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="Extensions\Chrome\manifest.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="Extensions\Chrome\options.html">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="Extensions\Chrome\options.js">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="Extensions\Chrome\popup.html">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="Extensions\Chrome\popup.js">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="Extensions\Edge\background.js">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="Extensions\Edge\content.js">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="Extensions\Edge\icon128.png">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="Extensions\Edge\icon16.png">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="Extensions\Edge\icon32.png">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="Extensions\Edge\icon48.png">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="Extensions\Edge\manifest.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="Extensions\Edge\options.html">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="Extensions\Edge\options.js">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="Extensions\Edge\popup.html">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="Extensions\Edge\popup.js">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="Extensions\Edge\test-connection.html">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <None Update="Extensions\Firefox\background.js">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="Extensions\Firefox\icon128.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="Extensions\Firefox\icon16.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="Extensions\Firefox\icon32.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="Extensions\Firefox\icon48.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="Extensions\Firefox\manifest.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
-
   <ItemGroup><ProjectReference Include="../../HSuite/H.UI/H.UI.csproj" /></ItemGroup>
+  <!-- One connector, stable unpacked paths for existing native registrations. -->
+  <ItemGroup>
+    <ConnectorFiles Include="Extensions\Chrome\background.js;Extensions\Chrome\bridge.js;Extensions\Chrome\panel.js;Extensions\Chrome\video-discovery.js;Extensions\Chrome\icon16.png;Extensions\Chrome\icon32.png;Extensions\Chrome\icon48.png;Extensions\Chrome\icon128.png;Extensions\Chrome\panel.css;Extensions\Chrome\panel.html" />
+    <None Update="@(ConnectorFiles);Extensions\Chrome\manifest.json;Extensions\Firefox\manifest.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="IncludeBrowserVariants" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <Content Include="Extensions\Chrome\manifest.json" TargetPath="Extensions\Edge\manifest.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+      <Content Include="@(ConnectorFiles)" TargetPath="Extensions\Edge\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+      <Content Include="@(ConnectorFiles)" TargetPath="Extensions\Firefox\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
 </Project>

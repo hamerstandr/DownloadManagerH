@@ -28,12 +28,13 @@ namespace DownloadManagerH.Models
 
         // ==================== تنظیمات اصلی ====================
         public static int ParallelParts { get; set; } = 4;
-        public static int MaxConcurrentDownloadsLimit { get; set; } = 5;
+        public static int MaxConcurrentDownloadsLimit { get; set; } = 5; public static int GlobalSpeedLimitKiB { get; set; } = 0;
         public static bool EnableStartup { get; set; } = false;
-        public static bool MonitorClipboard { get; set; } = true;
-        public static bool AddDownloadsDirectly { get; set; } = false;
+        public static bool MonitorClipboard { get; set; } = false;
+        public static bool AddDownloadsDirectly { get; set; } = false; public static bool BrowserBridgeEnabled { get; set; } = false;
         public static bool EnableTrafficWatchIntegration { get; set; } = true;
         public static int TrafficWatchPort { get; set; } = 9090;
+        public static bool RightToLeftLayout { get; set; }
         public static string Language { get; set; } = "fa";
         public static string ThemeColor { get; set; } = "#4caf50";
         public static int CountConctionDownloads { get; set; } = 3;
@@ -151,9 +152,7 @@ namespace DownloadManagerH.Models
 
         public static FlowDirection GetFlowDirection()
         {
-            return Language.ToLower() == "en" 
-                ? FlowDirection.LeftToRight 
-                : FlowDirection.RightToLeft;
+            return RightToLeftLayout ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         }
 
         /// <summary>
@@ -236,12 +235,13 @@ namespace DownloadManagerH.Models
                     var settingsData = new SettingsData
                     {
                         ParallelParts = ParallelParts,
-                        MaxConcurrentDownloadsLimit = MaxConcurrentDownloadsLimit,
+                        MaxConcurrentDownloadsLimit = MaxConcurrentDownloadsLimit, GlobalSpeedLimitKiB = GlobalSpeedLimitKiB,
                         EnableStartup = EnableStartup,
                         MonitorClipboard = MonitorClipboard,
-                        AddDownloadsDirectly = AddDownloadsDirectly,
+                        AddDownloadsDirectly = AddDownloadsDirectly, BrowserBridgeEnabled = BrowserBridgeEnabled,
                         EnableTrafficWatchIntegration = EnableTrafficWatchIntegration,
                         TrafficWatchPort = TrafficWatchPort,
+                        RightToLeftLayout = RightToLeftLayout,
                         Language = Language,
                         ThemeColor = ThemeColor,
                         CountConctionDownloads = CountConctionDownloads,
@@ -294,12 +294,13 @@ namespace DownloadManagerH.Models
                     if (settingsData != null)
                     {
                         ParallelParts = settingsData.ParallelParts;
-                        MaxConcurrentDownloadsLimit = settingsData.MaxConcurrentDownloadsLimit;
+                        MaxConcurrentDownloadsLimit = settingsData.MaxConcurrentDownloadsLimit; GlobalSpeedLimitKiB = Math.Clamp(settingsData.GlobalSpeedLimitKiB, 0, 1048576);
                         EnableStartup = settingsData.EnableStartup;
                         MonitorClipboard = settingsData.MonitorClipboard;
-                        AddDownloadsDirectly = settingsData.AddDownloadsDirectly;
+                        AddDownloadsDirectly = settingsData.AddDownloadsDirectly; BrowserBridgeEnabled = settingsData.BrowserBridgeEnabled;
                         EnableTrafficWatchIntegration = settingsData.EnableTrafficWatchIntegration;
                         TrafficWatchPort = settingsData.TrafficWatchPort;
+                        RightToLeftLayout = settingsData.RightToLeftLayout;
                         Language = settingsData.Language;
                         ThemeColor = settingsData.ThemeColor;
                         CountConctionDownloads = settingsData.CountConctionDownloads;
@@ -319,7 +320,9 @@ namespace DownloadManagerH.Models
                         // Sync new properties if they exist in loaded data
                         if (settingsData.MaxConcurrentDownloads != 0)
                             MaxConcurrentDownloadsLimit = settingsData.MaxConcurrentDownloads;
-                        if (settingsData.EnableClipboardMonitoring != default)
+                        // Older settings may only contain the legacy key.
+                        using var saved = JsonDocument.Parse(json);
+                        if (!saved.RootElement.TryGetProperty(nameof(MonitorClipboard), out _))
                             MonitorClipboard = settingsData.EnableClipboardMonitoring;
                     }
                 }
@@ -338,12 +341,13 @@ namespace DownloadManagerH.Models
             lock (_lock)
             {
                 ParallelParts = 4;
-                MaxConcurrentDownloadsLimit = 5;
+                MaxConcurrentDownloadsLimit = 5; GlobalSpeedLimitKiB = 0;
                 EnableStartup = false;
-                MonitorClipboard = true;
-                AddDownloadsDirectly = false;
+                MonitorClipboard = false;
+                AddDownloadsDirectly = false; BrowserBridgeEnabled = false;
                 EnableTrafficWatchIntegration = true;
                 TrafficWatchPort = 9090;
+                RightToLeftLayout = false;
                 Language = "fa";
                 ThemeColor = "#4caf50";
                 CountConctionDownloads = 3;
@@ -384,12 +388,13 @@ namespace DownloadManagerH.Models
     public class SettingsData
     {
         public int ParallelParts { get; set; } = 4;
-        public int MaxConcurrentDownloadsLimit { get; set; } = 5;
+        public int MaxConcurrentDownloadsLimit { get; set; } = 5; public int GlobalSpeedLimitKiB { get; set; }
         public bool EnableStartup { get; set; } = false;
-        public bool MonitorClipboard { get; set; } = true;
-        public bool AddDownloadsDirectly { get; set; } = false;
+        public bool MonitorClipboard { get; set; } = false;
+        public bool AddDownloadsDirectly { get; set; } = false; public bool BrowserBridgeEnabled { get; set; }
         public bool EnableTrafficWatchIntegration { get; set; } = true;
         public int TrafficWatchPort { get; set; } = 9090;
+        public bool RightToLeftLayout { get; set; }
         public string Language { get; set; } = "fa";
         public string ThemeColor { get; set; } = "#4caf50";
         public int CountConctionDownloads { get; set; } = 3;
@@ -406,7 +411,7 @@ namespace DownloadManagerH.Models
         
         // Properties for Native Messaging Host
         public int MaxConcurrentDownloads { get; set; } = 5;
-        public bool EnableClipboardMonitoring { get; set; } = true;
+        public bool EnableClipboardMonitoring { get; set; } = false;
         public bool EnableDownloadInterception { get; set; } = true;
     }
 } 

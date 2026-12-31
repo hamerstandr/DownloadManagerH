@@ -1,4 +1,4 @@
-﻿using DownloadManagerH.Models;
+using DownloadManagerH.Models;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -23,6 +23,7 @@ namespace DownloadManagerH.Windows.Dialog
     public partial class CompletDialog : Window
     {
         public DownloadItem _item;
+        public DownloadItem Item => _item;
         public CompletDialog(DownloadItem item)
         {
             _item=item;
@@ -33,6 +34,7 @@ namespace DownloadManagerH.Windows.Dialog
             txtUrl.Text = item.Url;
             txtTotalSize.Text = FormatSize(_item.TotalBytes);
             txtDownloadedSize.Text = FormatSize(_item.DownloadedBytes);
+            btnOpenPlayer.IsEnabled=MediaPlayerHandoff.IsEligibleName(item);
         }
         public static void Show(DownloadItem item)
         {
@@ -73,6 +75,17 @@ namespace DownloadManagerH.Windows.Dialog
             return $"{bytes} بایت";
         }
 
+
+        private void BtnOpenPlayer_Click(object sender, RoutedEventArgs e)
+        {
+            if(!MediaPlayerHandoff.TryOpen(_item,out var message))
+                CustomMessageBox.Show(message,"پخش‌کنندهٔ H",CustomMessageBoxType.OK);
+        }
+
+        private void BtnIntegrity_Click(object sender, RoutedEventArgs e)
+        {
+            new FileIntegrityDialog(_item) { Owner = this }.ShowDialog();
+        }
 
         private void Close_Click(object sender, RoutedEventArgs e)
         {

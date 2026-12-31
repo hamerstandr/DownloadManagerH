@@ -15,21 +15,20 @@ namespace DownloadManagerH.Windows.Dialog
             this.Title = title;
             txtTitle.Text = title;
             lblMessage.Text = message;
-            this.Icon = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/icons8_chevron_down2.ico"));
             // تنظیم آیکون بر اساس نوع پیام
             switch (type)
             {
                 case CustomMessageBoxType.Error:
-                    imgIcon.Source = System.Windows.Application.Current.Resources["ErrorIcon"] as System.Windows.Media.ImageSource;
+                    imgIcon.ImageSource = System.Windows.Application.Current.Resources["DmCloseIcon"] as System.Windows.Media.ImageSource;
                     break;
                 case CustomMessageBoxType.Warning:
-                    imgIcon.Source = System.Windows.Application.Current.Resources["WarningIcon"] as System.Windows.Media.ImageSource;
+                    imgIcon.ImageSource = System.Windows.Application.Current.Resources["DmWarningIcon"] as System.Windows.Media.ImageSource;
                     break;
                 case CustomMessageBoxType.Success:
-                    imgIcon.Source = System.Windows.Application.Current.Resources["SuccessIcon"] as System.Windows.Media.ImageSource;
+                    imgIcon.ImageSource = System.Windows.Application.Current.Resources["DmCheckIcon"] as System.Windows.Media.ImageSource;
                     break;
                 default:
-                    imgIcon.Source = System.Windows.Application.Current.Resources["InfoIcon"] as System.Windows.Media.ImageSource;
+                    imgIcon.ImageSource = System.Windows.Application.Current.Resources["DmInfoIcon"] as System.Windows.Media.ImageSource;
                     break;
             }
             // نمایش جزئیات خطا اگر وجود داشته باشد

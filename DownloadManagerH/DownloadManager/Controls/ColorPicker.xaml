@@ -7,30 +7,25 @@
             <ColumnDefinition Width="*"/>
             <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
-        
+
         <!-- نمایش رنگ فعلی -->
-        <Border x:Name="borderColorPreview" 
-                Grid.Column="0" 
-                BorderBrush="Gray" 
-                BorderThickness="1" 
-                CornerRadius="3"
+        <Border x:Name="borderColorPreview"
+                Grid.Column="0"
+                BorderBrush="{DynamicResource DmGlassRim}"
+                BorderThickness="1"
+                CornerRadius="7"
                 Margin="0,0,5,0">
             <Border.Background>
                 <SolidColorBrush x:Name="brushPreview" Color="#FF007ACC"/>
             </Border.Background>
         </Border>
-        
+
         <!-- دکمه انتخاب رنگ -->
-        <Button x:Name="btnSelectColor" 
-                Grid.Column="1" 
-                Content="🎨" 
-                Width="30" 
-                Click="BtnSelectColor_Click"
-                ToolTip="انتخاب رنگ"/>
-        
+        <Button x:Name="btnSelectColor" Grid.Column="1" Width="38" Height="30" MinHeight="0" Padding="3" Margin="0" Click="BtnSelectColor_Click" ToolTip="انتخاب رنگ" AutomationProperties.Name="انتخاب رنگ" Style="{StaticResource DmIconButton}"><Image Width="24" Height="24" Source="{StaticResource DmColorIcon}"/></Button>
+
         <!-- TextBox مخفی برای ذخیره مقدار هگز -->
-        <TextBox x:Name="txtHexColor" 
-                 Visibility="Collapsed" 
+        <TextBox x:Name="txtHexColor"
+                 Visibility="Collapsed"
                  Text="#FF007ACC"/>
     </Grid>
 </UserControl>

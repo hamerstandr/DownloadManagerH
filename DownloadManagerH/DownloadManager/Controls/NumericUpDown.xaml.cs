@@ -39,6 +39,15 @@ namespace DownloadManagerH.Controls
             txtValue.Text = Value.ToString();
             txtValue.PreviewTextInput += TxtValue_PreviewTextInput;
             txtValue.LostFocus += TxtValue_LostFocus;
+            txtValue.PreviewKeyDown += (_, e) =>
+            {
+                if (e.Key is not (Key.Up or Key.Down or Key.Enter)) return;
+                TxtValue_LostFocus(txtValue, e);
+                if (e.Key == Key.Up) BtnUp_Click(this, e);
+                if (e.Key == Key.Down) BtnDown_Click(this, e);
+                txtValue.SelectAll();
+                e.Handled = true;
+            };
             DataObject.AddPastingHandler(txtValue, OnPaste);
         }
 
@@ -55,23 +64,35 @@ namespace DownloadManagerH.Controls
 
         private void BtnUp_Click(object sender, RoutedEventArgs e)
         {
-            if (Value < Max) Value++;
+            if (Value < Max) SetCurrentValue(ValueProperty, Value + 1);
         }
         private void BtnDown_Click(object sender, RoutedEventArgs e)
         {
-            if (Value > Min) Value--;
+            if (Value > Min) SetCurrentValue(ValueProperty, Value - 1);
         }
+        private static bool ParseNumber(string text, out int number)
+        {
+            var digits = text.Select(c => c switch
+            {
+                >= '۰' and <= '۹' => (char)('0' + c - '۰'),
+                >= '٠' and <= '٩' => (char)('0' + c - '٠'),
+                _ => c
+            });
+            return int.TryParse(new string(digits.ToArray()), out number);
+        }
+
         private void TxtValue_PreviewTextInput(object sender, TextCompositionEventArgs e)
         {
-            e.Handled = !int.TryParse(e.Text, out _);
+            e.Handled = !ParseNumber(e.Text, out _);
         }
         private void TxtValue_LostFocus(object sender, RoutedEventArgs e)
         {
-            if (int.TryParse(txtValue.Text, out int v))
+            if (ParseNumber(txtValue.Text, out int v))
             {
                 if (v < Min) v = Min;
                 if (v > Max) v = Max;
-                Value = v;
+                SetCurrentValue(ValueProperty, v);
+                txtValue.Text = Value.ToString();
             }
             else
             {
@@ -83,7 +104,7 @@ namespace DownloadManagerH.Controls
             if (e.DataObject.GetDataPresent(typeof(string)))
             {
                 string text = (string)e.DataObject.GetData(typeof(string));
-                if (!int.TryParse(text, out _))
+                if (!ParseNumber(text, out _))
                     e.CancelCommand();
             }
             else

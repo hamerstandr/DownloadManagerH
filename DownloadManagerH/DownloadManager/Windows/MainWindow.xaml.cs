@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.Windows;
 using Microsoft.Win32;
 using System.IO;
@@ -13,8 +13,9 @@ using DownloadManagerH;
 using System.Globalization;
 using System.Windows.Data;
 using System.Windows.Media;
+using System.Windows.Shell;
 using System;
-using System.Text.RegularExpressions;
+
 using System.Collections.Generic;
 
 namespace DownloadManagerH.Windows
@@ -25,10 +26,20 @@ namespace DownloadManagerH.Windows
     public partial class MainWindow : Window, INotifyPropertyChanged
     {
         //public DownloadManager Getmanager() { return (DownloadManager)DataContext; }
-        internal readonly Models.DownloadManager manager = new();
+        internal readonly Models.DownloadManager manager;
         private CompanionStatus.Publisher? statusPublisher;
         private readonly ObservableCollection<DownloadItem> downloadList;
         private NativeMessagingHost? nativeMessagingHost;
+        private DownloadListener? browserBridge; private bool browserBridgeStarting;
+        internal bool BrowserBridgeActive => browserBridge != null;
+        internal async System.Threading.Tasks.Task StartBrowserBridgeAsync()
+        {
+            if (browserBridge != null || browserBridgeStarting) return; browserBridgeStarting=true;
+            var next = new DownloadListener(manager, 24680, "127.0.0.1");
+            try { await next.StartAsync(); browserBridge = next; Settings.BrowserBridgeEnabled=true; Settings.Save(); }
+            catch { next.Dispose(); throw; } finally { browserBridgeStarting=false; }
+        }
+        internal void StopBrowserBridge(bool disablePreference=false) { browserBridge?.Dispose(); browserBridge = null; if(disablePreference){Settings.BrowserBridgeEnabled=false;Settings.Save();} }
         private readonly ClipboardMonitor clipboardMonitor;
         public ObservableCollection<GroupMenuItem> GroupMenuItems { get; set; } = new ObservableCollection<GroupMenuItem>();
         public int DownloadCount => manager.DownloadCount;
@@ -41,8 +52,11 @@ namespace DownloadManagerH.Windows
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
         }
 
-        public MainWindow()
+        public MainWindow() : this(false) { }
+
+        internal MainWindow(bool isolated)
         {
+            manager = isolated ? new(Models.Logging.LoggerFactory.CreateMemoryLogger()) : new();
             InitializeComponent();
             H.UI.Glass.Attach(this,false);
             Title = "H Suite  ·  " + Title;
@@ -50,27 +64,46 @@ namespace DownloadManagerH.Windows
             manager.LoadDownloads();
             downloadList = new ObservableCollection<DownloadItem>(manager.Downloads);
             dgDownloads.ItemsSource = downloadList;
-            var lifetime = new System.Threading.CancellationTokenSource();
-            Closed += (_, _) => lifetime.Cancel();
-            _ = H.Core.Bus.Listen(false, command =>
+            CollectionViewSource.GetDefaultView(downloadList).Filter = MatchesQueueView;
+            if (!isolated)
             {
-                bool accepted = false;
-                foreach (var item in downloadList.ToArray())
+                var lifetime = new System.Threading.CancellationTokenSource();
+                Closed += (_, _) => lifetime.Cancel();
+                _ = H.Core.Bus.Listen(false, command =>
                 {
-                    if (command == H.Core.ActionCode.PauseQueue && item.Status == DownloadStatus.Downloading && item.CanResume)
+                    bool accepted = false;
+                    foreach (var item in downloadList.ToArray())
                     {
-                        manager.PauseDownload(item);
-                        accepted = true;
+                        if (command == H.Core.ActionCode.PauseQueue && item.Status == DownloadStatus.Downloading && item.CanResume)
+                        {
+                            manager.PauseDownload(item);
+                            accepted = true;
+                        }
+                        else if (command == H.Core.ActionCode.ResumeQueue && item.Status == DownloadStatus.Paused && item.CanResume)
+                        {
+                            _ = ResumeFromSuiteAsync(item);
+                            accepted = true;
+                        }
                     }
-                    else if (command == H.Core.ActionCode.ResumeQueue && item.Status == DownloadStatus.Paused && item.CanResume)
-                    {
-                        _ = ResumeFromSuiteAsync(item);
-                        accepted = true;
-                    }
-                }
-                return accepted;
-            }, lifetime.Token);
-            statusPublisher = new CompanionStatus.Publisher("download-manager", () => downloadList.Count);
+                    return accepted;
+                }, lifetime.Token);
+                statusPublisher = new CompanionStatus.Publisher("download-manager", () => downloadList.Count);
+                // A same-user named pipe returns a bounded snapshot of managed completed
+                // rows only. The Center asks for it after explicit desktop opt-in.
+                var completedBridge = new H.Core.ManagedDownloadPipe(async cancel =>
+                    await Dispatcher.InvokeAsync(() => downloadList
+                        .Where(item => item.Status == DownloadStatus.Completed && item.TotalBytes > 0 &&
+                            item.TotalBytes == item.DownloadedBytes &&
+                            H.Core.ManagedDownloadPipe.ValidName(item.FileName) &&
+                            !string.IsNullOrWhiteSpace(item.SavePath) && Path.IsPathFullyQualified(item.SavePath))
+                        .Select(item => new H.Core.ManagedDownloadEntry(item.FileName,item.TotalBytes,Path.Combine(item.SavePath,item.FileName)))
+                        .Take(H.Core.ManagedDownloadPipe.MaxEntries).ToArray(),
+                        System.Windows.Threading.DispatcherPriority.Background,cancel).Task);
+                Closed += (_,_) => completedBridge.Dispose();
+                var downloadCenterBridge=new H.Core.DownloadCenterPipe(async(q,ct)=>
+                    await Dispatcher.InvokeAsync(()=>HandleCenterDownload(q,ct),System.Windows.Threading.DispatcherPriority.Background,ct).Task);
+                Closed += (_,_)=>downloadCenterBridge.Dispose();
+            }
 
             // اضافه کردن event handlers
             manager.DownloadAdded += Manager_DownloadAdded;
@@ -86,10 +119,15 @@ namespace DownloadManagerH.Windows
             RefreshList();
             RefreshGroupMenuItems(); // عملی و داینامیک
             this.DataContext = this;
-            this.Closing += MainWindow_Closing;
+            if (!isolated) this.Closing += MainWindow_Closing;
+            // Taskbar thumbnails never act on an unselected or ineligible transfer.
+            var taskbarTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(750) };
+            taskbarTimer.Tick += (_, _) => { RefreshTaskbar(); RefreshQueueIfNeeded(); };
+            Loaded += (_, _) => { RefreshTaskbar(); RefreshQueueIfNeeded(); taskbarTimer.Start(); };
+            Closed += (_, _) => taskbarTimer.Stop();
             
             // راه‌اندازی Native Messaging Host
-            InitializeNativeMessaging();
+            // Do not start a stdio native host inside the normal desktop UI.
             
             // مانیتور کلیپ‌بورد
             clipboardMonitor = new ClipboardMonitor();
@@ -97,9 +135,65 @@ namespace DownloadManagerH.Windows
             clipboardMonitor.NewUrlFound += ClipboardMonitor_NewUrlFound;
             if (Settings.MonitorClipboard)
                 clipboardMonitor.Start();
+            Loaded += async (_,_) =>
+            {
+                if(Settings.BrowserBridgeEnabled)
+                    try { await StartBrowserBridgeAsync(); }
+                    catch(Exception ex) { System.Diagnostics.Debug.WriteLine("Local download bridge startup failed: "+ex.GetType().Name); }
+            };
             
         }
 
+        private string currentQueueFilter = "all";
+        private string currentQueueSearch = "";
+        private string lastQueueSignature = "";
+        private bool MatchesQueueView(object value) => value is DownloadItem item &&
+            QueuePresentation.Matches(item, currentQueueFilter, currentQueueSearch);
+        private void QueueView_Changed(object sender, RoutedEventArgs e)
+        {
+            if (downloadList == null || queueFilter == null || queueSearch == null) return;
+            currentQueueFilter = (queueFilter.SelectedItem as ComboBoxItem)?.Tag as string ?? "all";
+            currentQueueSearch = queueSearch.Text.Trim();
+            lastQueueSignature = "";
+            RefreshQueueIfNeeded(true);
+        }
+        private void RefreshQueueIfNeeded(bool force = false)
+        {
+            if (downloadList == null || queueSummary == null) return;
+            var shown = downloadList.Where(MatchesQueueView).ToArray();
+            var active = downloadList.Count(d => d.Status == DownloadStatus.Downloading);
+            queueSummary.Text = $"{shown.Length} فایل • {active} فعال";
+            // Refresh only when the set of filtered items changes; avoid selection loss on progress ticks.
+            var signature = string.Join("|", shown.Select(d => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(d)));
+            if (!force && signature == lastQueueSignature) return;
+            lastQueueSignature = signature;
+            var view = CollectionViewSource.GetDefaultView(downloadList);
+            if (view == null) return;
+            var selected = dgDownloads.SelectedItem;
+            view.Refresh();
+            if (selected is DownloadItem item && shown.Contains(item)) dgDownloads.SelectedItem = item;
+        }
+        private void TaskbarSelection_Changed(object sender, SelectionChangedEventArgs e) => RefreshTaskbar();
+        private void TaskbarAdd_Click(object sender, EventArgs e) => btnAdd_Click(sender, new RoutedEventArgs());
+        private void TaskbarPause_Click(object sender, EventArgs e)
+        {
+            if (dgDownloads.SelectedItem is DownloadItem { Status: DownloadStatus.Downloading, CanResume: true })
+                btnPause_Click(sender, new RoutedEventArgs());
+        }
+        private void TaskbarResume_Click(object sender, EventArgs e)
+        {
+            if (dgDownloads.SelectedItem is DownloadItem { Status: DownloadStatus.Paused, CanResume: true })
+                btnResume_Click(sender, new RoutedEventArgs());
+        }
+        private void RefreshTaskbar()
+        {
+            if (TaskbarItemInfo == null || downloadList == null || dgDownloads == null) return;
+            var state = QueuePresentation.Taskbar(downloadList, dgDownloads.SelectedItem as DownloadItem);
+            TaskbarItemInfo.ThumbButtonInfos[1].IsEnabled = state.CanPause;
+            TaskbarItemInfo.ThumbButtonInfos[2].IsEnabled = state.CanResume;
+            TaskbarItemInfo.ProgressValue = state.Progress;
+            TaskbarItemInfo.ProgressState = state.State;
+        }
         private void MainWindow_Closing(object? sender, CancelEventArgs e)
         {
             // Hide to tray instead of closing
@@ -172,6 +266,7 @@ namespace DownloadManagerH.Windows
                     Group = dialog.Group,
                     Status = DownloadStatus.Pending,
                     ScheduledTime = dialog.ScheduledTime,
+                    ExpectedSha256 = dialog.ExpectedSha256,
                     Speed = "-",
                     ParallelParts=Settings.ParallelParts
                 };
@@ -192,20 +287,36 @@ namespace DownloadManagerH.Windows
             }
         }
 
+        private void btnVideo_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new VideoDownloadDialog(manager.GetGroups(), Settings.DefaultDownloadPath,
+                Settings.ParallelParts, BrowserBridgeActive) { Owner = this };
+            if (dialog.ShowDialog() != true || dialog.Item is not DownloadItem item) return;
+            AddDownloadWithGroupSync(item);
+            RefreshList();
+            if (dialog.ShouldStartDownload)
+            {
+                _ = manager.StartDownloadAsync(item);
+                new DownloadDetailsWindow(item).Show();
+            }
+        }
+
         private void DgDownloads_ContextMenuOpening(object sender, ContextMenuEventArgs e)
         {
             if (dgDownloads.SelectedItem is DownloadItem item)
             {
-                var menu = dgDownloads.ContextMenu;
-                //menu.Items.Filter
-                var menuItems=menu.Items;
-                var menuStart = (MenuItem)menuItems[0]; //menu.FindName("menuStart");
-                var menuPause = (MenuItem)menuItems[1]; //menu.FindName("menuPause");
-                var menuResume = (MenuItem)menuItems[2]; //menu.FindName("menuResume");
-                var menuRemove = (MenuItem)menuItems[3]; //menu.FindName("menuRemove");
-                var menuOpenFolder = (MenuItem)menuItems[4]; //menu.FindName("menuOpenFolder");
-                var menuOpenFile = (MenuItem)menuItems[5]; //menu.FindName("menuOpenFile");
-                var menuDetails = (MenuItem)menuItems[6]; //menu.FindName("menuDetails");
+                // Use semantic menu names; inserting actions must not change the enabled state of
+                // Retry, Remove, Open folder/file or other existing commands.
+                var menuItems=dgDownloads.ContextMenu.Items.OfType<MenuItem>().ToArray();
+                var menuStart=menuItems.First(m=>m.Name=="menuStart");
+                var menuPause=menuItems.First(m=>m.Name=="menuPause");
+                var menuResume=menuItems.First(m=>m.Name=="menuResume");
+                var menuOpenFolder=menuItems.First(m=>m.Name=="menuOpenFolder");
+                var menuOpenFile=menuItems.First(m=>m.Name=="menuOpenFile");
+                menuItems.First(m=>m.Name=="menuRemove").IsEnabled=true;
+                menuItems.First(m=>m.Name=="menuDetails").IsEnabled=true;
+                menuItems.First(m=>m.Name=="menuChangeGroup").IsEnabled=true;
+                menuItems.First(m=>m.Name=="menuManageGroups").IsEnabled=true;
 
                 bool canStart = item.Status == DownloadStatus.Pending || item.Status == DownloadStatus.Stopped || item.Status == DownloadStatus.Failed;
                 bool canPause = item.Status == DownloadStatus.Downloading;
@@ -217,6 +328,9 @@ namespace DownloadManagerH.Windows
                 menuResume.IsEnabled = canResume;
                 menuOpenFolder.IsEnabled = isCompleted || !string.IsNullOrWhiteSpace(item.SavePath);
                 menuOpenFile.IsEnabled = isCompleted;
+                menuItems.First(m=>m.Name=="menuOpenWith").IsEnabled=isCompleted;
+                menuItems.First(m=>m.Name=="menuOpenPlayer").IsEnabled=MediaPlayerHandoff.IsEligibleName(item);
+                menuItems.First(m=>m.Name=="menuRetry").IsEnabled=item.Status is DownloadStatus.Failed or DownloadStatus.Completed;
             }
             else
             {
@@ -498,6 +612,12 @@ namespace DownloadManagerH.Windows
             }
         }
 
+        private void MenuOpenPlayer_Click(object sender, RoutedEventArgs e)
+        {
+            if(dgDownloads.SelectedItem is DownloadItem item && !MediaPlayerHandoff.TryOpen(item,out var message))
+                CustomMessageBox.Show(message,"پخش‌کنندهٔ H",CustomMessageBoxType.OK);
+        }
+
         private void MenuOpenFile_Click(object sender, RoutedEventArgs e)
         {
             if (dgDownloads.SelectedItem is DownloadItem item)
@@ -705,6 +825,7 @@ namespace DownloadManagerH.Windows
                 System.Diagnostics.Debug.WriteLine($"خطا در توقف Native Messaging Host: {ex.Message}");
             }
             
+            StopBrowserBridge();
             clipboardMonitor?.Stop();
             manager.SaveDownloads();
             manager.Dispose(); // Proper disposal of resources
@@ -716,7 +837,10 @@ namespace DownloadManagerH.Windows
         {
             Dispatcher.Invoke(() =>
             {
-                var urls = ParseLinksFromBody(text);
+                var known = manager.Downloads.Select(item => item.Url).ToHashSet(StringComparer.Ordinal);
+                var urls = text.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries)
+                    .Where(url => !known.Contains(url)).ToList();
+                if (urls.Count == 0) return;
                 
                 if (urls.Count == 1)
                 {
@@ -743,7 +867,7 @@ namespace DownloadManagerH.Windows
                     }
                     else
                     {
-                        var dialog = new Windows.Dialog.InputDialog();
+                        var dialog = new Windows.Dialog.InputDialog(suggestClipboard: false);
                         dialog.txtUrl.Text = urls[0];
                         dialog.txtFileName.Text = System.IO.Path.GetFileName(new Uri(urls[0]).AbsolutePath);
                         dialog.txtSavePath.Text = Settings.DefaultDownloadPath;
@@ -754,12 +878,13 @@ namespace DownloadManagerH.Windows
                                 Url = dialog.Url,
                                 FileName = dialog.FileName,
                                 SavePath = dialog.SavePath,
-                                Group = dialog.Group,
+                                Group = dialog.Group, ScheduledTime = dialog.ScheduledTime,
+                                ExpectedSha256 = dialog.ExpectedSha256,
                                 Status = DownloadStatus.Pending,
                                 Speed = "-",
                                 ParallelParts=Settings.ParallelParts
                             };
-                            AddDownloadWithGroupSync(item);
+                            AddDownloadWithGroupSync(item); if(dialog.ShouldStartDownload) _ = manager.StartDownloadAsync(item);
                             CustomMessageBox.Show("دانلود جدید از کلیپ‌بورد اضافه شد!", "افزودن دانلود", CustomMessageBoxType.Success);
                         }
                     }
@@ -784,7 +909,7 @@ namespace DownloadManagerH.Windows
                                 Speed = "-",
                                 ParallelParts=Settings.ParallelParts
                             };
-                            AddDownloadWithGroupSync(item);
+                            AddDownloadWithGroupSync(item); if(dialog.ShouldStartDownloads) _ = manager.StartDownloadAsync(item);
                         }
                         CustomMessageBox.Show($"{selected.Count} دانلود جدید از کلیپ‌بورد اضافه شد!", "افزودن گروهی", CustomMessageBoxType.Success);
                     }
@@ -806,8 +931,7 @@ namespace DownloadManagerH.Windows
             
             
             // افزودن به لیست اصلی
-            manager.AddDownload(item);
-            downloadList.Add(item);
+            manager.AddDownload(item); // Manager_DownloadAdded updates downloadList.
             manager.SaveDownloads();
             OnPropertyChanged(nameof(DownloadCount));
             OnPropertyChanged(nameof(AverageSpeed));
@@ -829,62 +953,6 @@ namespace DownloadManagerH.Windows
             if (group.Downloads.All(d => d.Url != item.Url))
                 group.Downloads.Add(item);
             File.WriteAllText(groupsFile, System.Text.Json.JsonSerializer.Serialize(groups));
-        }
-
-        // استخراج لینک‌ها از متن (لینک تکی، آرایه، متن چند خطی، HTML، JSON)
-        private System.Collections.Generic.List<string> ParseLinksFromBody(string body)
-        {
-            var links = new System.Collections.Generic.List<string>();
-            try
-            {
-                // اگر JSON array
-                if (body.TrimStart().StartsWith("["))
-                {
-                    var arr = System.Text.Json.JsonSerializer.Deserialize<string[]>(body);
-                    if (arr != null) links.AddRange(arr);
-                }
-                // اگر JSON object با فیلد links
-                else if (body.TrimStart().StartsWith("{"))
-                {
-                    var doc = System.Text.Json.JsonDocument.Parse(body);
-                    if (doc.RootElement.TryGetProperty("links", out var linksProp) && linksProp.ValueKind == System.Text.Json.JsonValueKind.Array)
-                    {
-                        foreach (var l in linksProp.EnumerateArray())
-                            if (l.ValueKind == System.Text.Json.JsonValueKind.String)
-                                links.Add(l.GetString());
-                    }
-                    else if (doc.RootElement.TryGetProperty("url", out var urlProp) && urlProp.ValueKind == System.Text.Json.JsonValueKind.String)
-                    {
-                        links.Add(urlProp.GetString());
-                    }
-                }
-                // اگر HTML
-                else if (body.Contains("<a ") || body.Contains("<A "))
-                {
-                    var matches = Regex.Matches(body, "href=[\"']([^\"'>]+)", RegexOptions.IgnoreCase);
-                    foreach (Match m in matches)
-                    {
-                        var url = m.Groups[1].Value;
-                        if (url.StartsWith("http://") || url.StartsWith("https://"))
-                            links.Add(url);
-                    }
-                }
-                // اگر متن چند خطی
-                else if (body.Contains("\n") || body.Contains("\r"))
-                {
-                    var lines = body.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
-                    foreach (var line in lines)
-                        if (line.StartsWith("http://") || line.StartsWith("https://"))
-                            links.Add(line.Trim());
-                }
-                // اگر فقط یک لینک تکی
-                else if (body.StartsWith("http://") || body.StartsWith("https://"))
-                {
-                    links.Add(body.Trim());
-                }
-            }
-            catch { }
-            return links.Distinct().ToList();
         }
 
         public void EnableClipboardMonitor(bool enable)

@@ -34,31 +34,31 @@ namespace DownloadManagerH.Windows
         public LogViewerWindow(ILogger logger = null, MemoryLogger memoryLogger = null)
         {
             InitializeComponent();
-            
+
             _logger = logger ?? LoggerFactory.GetDefaultLogger();
             _memoryLogger = memoryLogger;
             _logEntries = new ObservableCollection<LogEntry>();
-            
+
             // تنظیم CollectionViewSource برای فیلتر و مرتب‌سازی
             _logViewSource = new CollectionViewSource { Source = _logEntries };
             _logViewSource.Filter += LogViewSource_Filter;
             _logViewSource.SortDescriptions.Add(new SortDescription("Timestamp", ListSortDirection.Descending));
-            
+
             lvLogs.ItemsSource = _logViewSource.View;
-            
+
             // اتصال به رویدادهای لاگر حافظه‌ای
             if (_memoryLogger != null)
             {
                 _memoryLogger.LogAdded += MemoryLogger_LogAdded;
             }
-            
+
             // بارگذاری اولیه لاگ‌ها
             _ = LoadLogsAsync();
-            
+
             // تنظیم تاریخ‌های پیش‌فرض
             dpFromDate.SelectedDate = DateTime.Today.AddDays(-7); // یک هفته گذشته
             dpToDate.SelectedDate = DateTime.Today.AddDays(1); // فردا
-            
+
             UpdateStatusBar();
         }
 
@@ -72,15 +72,15 @@ namespace DownloadManagerH.Windows
             Dispatcher.Invoke(() =>
             {
                 _logEntries.Insert(0, e); // اضافه کردن به ابتدای لیست
-                
+
                 // حذف لاگ‌های اضافی برای جلوگیری از مصرف زیاد حافظه
                 while (_logEntries.Count > 1000)
                 {
                     _logEntries.RemoveAt(_logEntries.Count - 1);
                 }
-                
+
                 UpdateLogCount();
-                
+
                 // پیمایش خودکار به آخرین لاگ
                 if (_autoScroll && lvLogs.Items.Count > 0)
                 {
@@ -170,18 +170,18 @@ namespace DownloadManagerH.Windows
                     var filteredLogs = _logViewSource.View.Cast<LogEntry>().ToList();
                     await ExportLogsAsync(filteredLogs, saveDialog.FileName);
 
-                    MessageBox.Show($"لاگ‌ها با موفقیت صادر شدند:\n{saveDialog.FileName}", 
+                    MessageBox.Show($"لاگ‌ها با موفقیت صادر شدند:\n{saveDialog.FileName}",
                         "صادرات موفق", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"خطا در صادرات لاگ‌ها:\n{ex.Message}", 
+                    MessageBox.Show($"خطا در صادرات لاگ‌ها:\n{ex.Message}",
                         "خطا", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
                 finally
                 {
                     btnExport.IsEnabled = true;
-                    btnExport.Content = "📤 صادرات";
+                    btnExport.Content = "خروجی گزارش";
                 }
             }
         }
@@ -253,12 +253,12 @@ namespace DownloadManagerH.Windows
                     {
                         var fromDate = dpFromDate.SelectedDate;
                         var toDate = dpToDate.SelectedDate;
-                        
+
                         var fileLogs = await _logger.GetLogsAsync(LogLevel.Debug, fromDate, toDate);
-                        
+
                         // ترکیب لاگ‌ها و حذف تکراری‌ها
                         var existingTimestamps = new HashSet<DateTime>(_logEntries.Select(l => l.Timestamp));
-                        
+
                         foreach (var log in fileLogs.Where(l => !existingTimestamps.Contains(l.Timestamp)))
                         {
                             _logEntries.Add(log);
@@ -285,7 +285,7 @@ namespace DownloadManagerH.Windows
             {
                 _isLoading = false;
                 btnRefresh.IsEnabled = true;
-                btnRefresh.Content = "🔄 بروزرسانی";
+                btnRefresh.Content = "بروزرسانی";
             }
         }
 
@@ -328,7 +328,7 @@ namespace DownloadManagerH.Windows
                 var searchMatch = logEntry.Message?.Contains(searchText, StringComparison.OrdinalIgnoreCase) == true ||
                                 logEntry.Category?.Contains(searchText, StringComparison.OrdinalIgnoreCase) == true ||
                                 logEntry.Context?.Contains(searchText, StringComparison.OrdinalIgnoreCase) == true;
-                
+
                 if (!searchMatch) return false;
             }
 
@@ -371,7 +371,7 @@ namespace DownloadManagerH.Windows
         private async Task ExportToTextAsync(List<LogEntry> logs, string filePath)
         {
             using var writer = new StreamWriter(filePath, false, System.Text.Encoding.UTF8);
-            
+
             await writer.WriteLineAsync($"# گزارش لاگ‌ها - {DateTime.Now}");
             await writer.WriteLineAsync($"# تعداد کل: {logs.Count}");
             await writer.WriteLineAsync();
@@ -379,12 +379,12 @@ namespace DownloadManagerH.Windows
             foreach (var log in logs)
             {
                 await writer.WriteLineAsync(log.ToString());
-                
+
                 if (log.Exception != null)
                 {
                     await writer.WriteLineAsync($"  Stack Trace: {log.Exception.StackTrace}");
                 }
-                
+
                 await writer.WriteLineAsync();
             }
         }
@@ -395,7 +395,7 @@ namespace DownloadManagerH.Windows
         private async Task ExportToCsvAsync(List<LogEntry> logs, string filePath)
         {
             using var writer = new StreamWriter(filePath, false, System.Text.Encoding.UTF8);
-            
+
             // هدر
             await writer.WriteLineAsync("Timestamp,Level,Category,Message,Context,Exception");
 
@@ -407,7 +407,7 @@ namespace DownloadManagerH.Windows
                           $"\"{log.Message?.Replace("\"", "\"\"")}\"," +
                           $"\"{log.Context?.Replace("\"", "\"\"")}\"," +
                           $"\"{log.Exception?.Message?.Replace("\"", "\"\"")}\"";
-                
+
                 await writer.WriteLineAsync(line);
             }
         }
@@ -466,9 +466,9 @@ namespace DownloadManagerH.Windows
         {
             var totalCount = _logEntries.Count;
             var filteredCount = _logViewSource.View.Cast<LogEntry>().Count();
-            
-            lblLogCount.Text = filteredCount == totalCount ? 
-                totalCount.ToString() : 
+
+            lblLogCount.Text = filteredCount == totalCount ?
+                totalCount.ToString() :
                 $"{filteredCount} از {totalCount}";
         }
 
@@ -487,7 +487,7 @@ namespace DownloadManagerH.Windows
         /// </summary>
         private void UpdateAutoScrollButton()
         {
-            btnAutoScroll.Content = _autoScroll ? "📜 پیمایش خودکار: فعال" : "📜 پیمایش خودکار: غیرفعال";
+            btnAutoScroll.Content = _autoScroll ? "پیمایش خودکار: فعال" : "پیمایش خودکار: غیرفعال";
             lblAutoScrollStatus.Text = _autoScroll ? "پیمایش خودکار: فعال" : "پیمایش خودکار: غیرفعال";
         }
 
@@ -498,7 +498,7 @@ namespace DownloadManagerH.Windows
         {
             var activeFilters = new List<string>();
 
-            if (!(btnDebug.IsChecked == true && btnInfo.IsChecked == true && 
+            if (!(btnDebug.IsChecked == true && btnInfo.IsChecked == true &&
                   btnWarning.IsChecked == true && btnError.IsChecked == true))
             {
                 var levels = new List<string>();
@@ -506,7 +506,7 @@ namespace DownloadManagerH.Windows
                 if (btnInfo.IsChecked == true) levels.Add("Info");
                 if (btnWarning.IsChecked == true) levels.Add("Warning");
                 if (btnError.IsChecked == true) levels.Add("Error");
-                
+
                 if (levels.Any())
                     activeFilters.Add($"سطح: {string.Join(", ", levels)}");
             }
@@ -521,8 +521,8 @@ namespace DownloadManagerH.Windows
                 activeFilters.Add("تاریخ");
             }
 
-            lblFilterStatus.Text = activeFilters.Any() ? 
-                $"فیلتر: {string.Join(", ", activeFilters)}" : 
+            lblFilterStatus.Text = activeFilters.Any() ?
+                $"فیلتر: {string.Join(", ", activeFilters)}" :
                 "فیلتر: همه";
         }
 

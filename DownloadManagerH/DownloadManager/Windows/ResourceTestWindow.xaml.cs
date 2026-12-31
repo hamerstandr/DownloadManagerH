@@ -52,15 +52,15 @@ namespace DownloadManagerH.Windows
                 {
                     var statusIcon = result.Passed ? "✅" : "❌";
                     var statusColor = result.Passed ? Brushes.Green : Brushes.Red;
-                    
+
                     AddTestMessage($"{statusIcon} {result.Name}", statusColor, true);
                     AddTestMessage($"   • مدت زمان: {result.Duration.TotalMilliseconds:F0}ms", Brushes.Gray);
-                    
+
                     if (!string.IsNullOrEmpty(result.Details))
                     {
                         AddTestMessage($"   • جزئیات: {result.Details}", Brushes.Gray);
                     }
-                    
+
                     if (!string.IsNullOrEmpty(result.Error))
                     {
                         AddTestMessage($"   • خطا: {result.Error}", Brushes.Red);
@@ -75,7 +75,7 @@ namespace DownloadManagerH.Windows
                             AddTestMessage($"     - {metric.Key}: {metric.Value}", Brushes.LightGray);
                         }
                     }
-                    
+
                     AddTestMessage("", Brushes.Black); // خط خالی
                 }
 
@@ -108,8 +108,9 @@ namespace DownloadManagerH.Windows
             var textBlock = new TextBlock
             {
                 Text = message,
-                Foreground = color,
-                FontFamily = new FontFamily("Consolas, Courier New"),
+                Foreground = (Brush)(TryFindResource(color == Brushes.Green ? "DmSuccess" : color == Brushes.Red ? "DmDanger" : color == Brushes.Orange ? "DmWarnText" : color == Brushes.Blue ? "DmInfoText" : color == Brushes.Gray || color == Brushes.LightGray ? "DmMuted" : "DmText") ?? color),
+                TextWrapping = TextWrapping.Wrap,
+                FontFamily = new FontFamily("Segoe UI"),
                 FontSize = 12,
                 Margin = new Thickness(0, 1, 0, 1)
             };
@@ -138,7 +139,7 @@ namespace DownloadManagerH.Windows
         {
             if (_isRunning)
             {
-                var result = MessageBox.Show("تست‌ها در حال اجرا هستند. آیا مطمئن هستید که می‌خواهید پنجره را ببندید؟", 
+                var result = MessageBox.Show("تست‌ها در حال اجرا هستند. آیا مطمئن هستید که می‌خواهید پنجره را ببندید؟",
                     "تأیید بستن", MessageBoxButton.YesNo, MessageBoxImage.Question);
                 if (result != MessageBoxResult.Yes)
                     return;

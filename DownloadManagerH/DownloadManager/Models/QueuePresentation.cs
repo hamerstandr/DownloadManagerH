@@ -1,0 +1,43 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows.Shell;
+
+namespace DownloadManagerH.Models;
+
+// View-only state: never starts, pauses, removes or changes any transfer.
+public static class QueuePresentation
+{
+    public readonly record struct TaskbarState(TaskbarItemProgressState State, double Progress, bool CanPause, bool CanResume);
+
+    public static bool SameDownloadUrl(string? original,string? accepted) =>
+        Uri.TryCreate(original,UriKind.Absolute,out var first) && Uri.TryCreate(accepted,UriKind.Absolute,out var second) &&
+        string.Equals(first.AbsoluteUri,second.AbsoluteUri,StringComparison.Ordinal);
+    public static bool Matches(DownloadItem item, string filter, string query)
+    {
+        var matches = filter switch {
+            "active" => item.Status == DownloadStatus.Downloading,
+            "waiting" => item.Status == DownloadStatus.Pending,
+            "paused" => item.Status is DownloadStatus.Paused or DownloadStatus.Stopped,
+            "complete" => item.Status == DownloadStatus.Completed,
+            "failed" => item.Status == DownloadStatus.Failed,
+            _ => true
+        };
+        return matches && (string.IsNullOrWhiteSpace(query) || (item.FileName?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false) || (item.Group?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false));
+    }
+
+    public static TaskbarState Taskbar(IEnumerable<DownloadItem> transfers, DownloadItem? selected)
+    {
+        bool canPause = selected is { Status: DownloadStatus.Downloading, CanResume: true };
+        bool canResume = selected is { Status: DownloadStatus.Paused, CanResume: true };
+        var candidates = transfers.Where(d=>d.Status is DownloadStatus.Downloading or DownloadStatus.Paused).ToArray();
+        var active = candidates.Where(d=>d.Status == DownloadStatus.Downloading).ToArray();
+        var shown = active.Length > 0 ? active : candidates;
+        if (shown.Length == 0) return new(TaskbarItemProgressState.None, 0, canPause, canResume);
+        if (shown.Any(d=>d.IsLengthUnknown || d.TotalBytes <= 0))
+            return new(active.Length > 0 ? TaskbarItemProgressState.Indeterminate : TaskbarItemProgressState.Paused, 0, canPause, canResume);
+        var total = shown.Sum(d => (double)d.TotalBytes);
+        var done = shown.Sum(d => (double)Math.Clamp(d.DownloadedBytes, 0L, d.TotalBytes));
+        return new(active.Length > 0 ? TaskbarItemProgressState.Normal : TaskbarItemProgressState.Paused, Math.Clamp(done / total, 0d, 1d), canPause, canResume);
+    }
+}
