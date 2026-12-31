@@ -1,0 +1,23 @@
+name: Download Manager Persian input and preferences QA
+on:
+  push:
+    branches: ['qa/download-preferences-persian-20261231']
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Run real WPF render fixtures
+        shell: pwsh
+        run: dotnet run --project HSuite/Tests/DownloadVisualQA/DownloadVisualQA.csproj -c Release -- "DownloadManagerH/DownloadManager" "$PWD/download-preferences-qa"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: download-preferences-qa
+          path: download-preferences-qa/
+          if-no-files-found: warn
