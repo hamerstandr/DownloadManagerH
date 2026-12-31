@@ -19,7 +19,7 @@
        <ToggleButton x:Name="btnError" Content="خطا" Style="{StaticResource DmChoiceToggle}" IsChecked="True" Click="LogLevelFilter_Click"/>
       </WrapPanel>
       <WrapPanel Margin="0,5">
-       <TextBlock Text="جست‌وجو:" Foreground="{DynamicResource DmText}" VerticalAlignment="Center" Margin="0,0,6,0"/><TextBox x:Name="txtSearch" Width="145" Height="34" Padding="6,4" TextChanged="TxtSearch_TextChanged" ToolTip="جست‌وجو در گزارش‌ها"/>
+       <TextBlock Text="جست‌وجو:" Foreground="{DynamicResource DmText}" VerticalAlignment="Center" Margin="0,0,6,0"/><TextBox x:Name="txtSearch" Width="145" MinHeight="34" Padding="6,4" TextChanged="TxtSearch_TextChanged" ToolTip="جست‌وجو در گزارش‌ها"/>
        <Button x:Name="btnClearSearch" Content="پاک کردن" Tag="{StaticResource DmCloseIcon}" Style="{StaticResource DmTextSecondaryButton}" Click="BtnClearSearch_Click"/>
        <TextBlock Text="از" Foreground="{DynamicResource DmText}" VerticalAlignment="Center" Margin="6,0"/><DatePicker Style="{StaticResource DmDatePicker}" x:Name="dpFromDate" Width="112" SelectedDateChanged="DateFilter_Changed"/>
        <TextBlock Text="تا" Foreground="{DynamicResource DmText}" VerticalAlignment="Center" Margin="6,0"/><DatePicker Style="{StaticResource DmDatePicker}" x:Name="dpToDate" Width="112" SelectedDateChanged="DateFilter_Changed"/>

@@ -137,7 +137,7 @@
             <Grid VerticalAlignment="Center" MaxWidth="320" HorizontalAlignment="Stretch">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                 <TextBlock Text="جست‌وجو" Foreground="{DynamicResource DmMuted}" VerticalAlignment="Center" Margin="2,0,4,0"/>
-                <TextBox x:Name="queueSearch" Grid.Column="1" Height="32" MinHeight="30" Padding="5,2" VerticalContentAlignment="Center" Margin="2,0,4,0" TextChanged="QueueView_Changed" AutomationProperties.Name="جست‌وجوی نام فایل" ToolTip="جست‌وجو با نام فایل یا نام گروه"/>
+                <TextBox x:Name="queueSearch" Grid.Column="1" MinHeight="34" Padding="5,2" VerticalContentAlignment="Center" Margin="2,0,4,0" TextChanged="QueueView_Changed" AutomationProperties.Name="جست‌وجوی نام فایل" ToolTip="جست‌وجو با نام فایل یا نام گروه"/>
             </Grid>
         </DockPanel></Border>
         <!-- Download List -->

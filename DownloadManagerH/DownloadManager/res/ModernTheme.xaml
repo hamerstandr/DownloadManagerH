@@ -234,7 +234,9 @@
 
     <!-- TextBox Styles -->
     <Style TargetType="TextBox">
-        <Setter Property="FontFamily" Value="{StaticResource BootstrapFont}"/>
+        <Setter Property="FontFamily" Value="Segoe UI, Tahoma"/>
+        <Setter Property="MinHeight" Value="34"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
         <Setter Property="Background" Value="#fff"/>
         <Setter Property="Foreground" Value="#163849"/>
         <Setter Property="BorderBrush" Value="#ced4da"/>

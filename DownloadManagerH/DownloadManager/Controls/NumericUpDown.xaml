@@ -9,7 +9,7 @@
                 <ColumnDefinition Width="32"/>
             </Grid.ColumnDefinitions>
 
-            <TextBox x:Name="txtValue" Text="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" FontSize="15" Foreground="{DynamicResource DmText}" Background="{DynamicResource DmRow}" BorderThickness="0" Margin="0,0,0,0" Padding="5,3"/>
+            <TextBox x:Name="txtValue" Text="0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center" FontSize="15" Foreground="{DynamicResource DmText}" Background="{DynamicResource DmRow}" BorderThickness="0" Margin="0,0,0,0" Padding="5,3"/>
             <Grid  Grid.Column="1">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*"/>

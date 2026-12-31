@@ -34,6 +34,8 @@ internal static class Program
    app.Resources.MergedDictionaries.Clear();
    foreach(var name in new[]{"ModernTheme","ColorfulIcons","DownloadGlass",theme})
     app.Resources.MergedDictionaries.Add(new ResourceDictionary{Source=new Uri("pack://application:,,,/DownloadManagerH;component/res/"+name+".xaml")});
+   try { CheckPersianFields(args[0],theme); }
+   catch(Exception error) { Console.Error.WriteLine("FAIL Persian fields: "+error); failed++; }
    foreach(var large in new[]{false,true})
    foreach(var (view,w,h) in Views)
    {
@@ -226,6 +228,33 @@ internal static class Program
   catch(Exception e){Console.Error.WriteLine("FAIL compiled integrity dialog: "+e);failed++;}
   Console.WriteLine($"RESULT {passed} visual states passed, {failed} windows failed");
   app.Shutdown();return failed==0?0:1;
+ }
+ static void CheckPersianFields(string source,string theme)
+ {
+  int count=0;
+  // Exercise each field's layout properties without invoking validation, clipboard or network handlers.
+  foreach(var folder in new[]{"Controls","Windows"})
+  foreach(var path in Directory.EnumerateFiles(Path.Combine(source,folder),"*.xaml",SearchOption.AllDirectories))
+  foreach(var node in XDocument.Load(path).Descendants().Where(e=>e.Name.LocalName=="TextBox"))
+  {
+   if((string?)node.Attribute("Visibility")=="Collapsed")continue;
+   string id=node.Attributes().First(a=>a.Name.LocalName=="Name").Value;
+   var layout=new XElement(node.Name,node.Attributes().Where(a=>a.Name.LocalName is
+     "FontSize" or "FontFamily" or "FontWeight" or "Margin" or "Width" or "Height" or "MinHeight" or "MaxHeight" or
+     "Padding" or "FlowDirection" or "VerticalContentAlignment" or "TextWrapping" or "BorderThickness" or "TextAlignment"));
+   var field=(TextBox)XamlReader.Parse(layout.ToString());
+   var root=new StackPanel{FlowDirection=FlowDirection.RightToLeft};
+   root.Children.Add(field);
+   field.Text="گچ‌پژوهیِ فارسی ۱۲۳";
+   Layout(root,330,220);
+   var host=(ScrollViewer)field.Template.FindName("PART_ContentHost",field);
+   var rect=field.GetRectFromCharacterIndex(0);
+   if(rect.IsEmpty || rect.Top < -0.5 || rect.Bottom>field.ActualHeight+0.5 || host.ScrollableHeight>1)
+    throw new Exception($"{theme} {id}: line={rect}, height={field.ActualHeight}, overflow={host.ScrollableHeight}");
+   count++;
+  }
+  if(count<33)throw new Exception("Missing field fixtures: "+count);
+  Console.WriteLine($"PASS {theme} Persian textbox layout: {count} fields");
  }
  static void VerifyPreferences()
  {

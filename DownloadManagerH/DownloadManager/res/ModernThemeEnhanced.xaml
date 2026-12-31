@@ -203,7 +203,9 @@
 
     <!-- Modern TextBox Style -->
     <Style TargetType="TextBox">
-        <Setter Property="FontFamily" Value="{StaticResource ModernFont}"/>
+        <Setter Property="FontFamily" Value="Segoe UI, Tahoma"/>
+        <Setter Property="MinHeight" Value="34"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="Background" Value="{StaticResource BackgroundBrush}"/>
         <Setter Property="Foreground" Value="{StaticResource DarkBrush}"/>
