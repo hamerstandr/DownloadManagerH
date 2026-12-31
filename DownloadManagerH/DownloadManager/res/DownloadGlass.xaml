@@ -227,7 +227,7 @@
 <Style x:Key="DmTabControl" TargetType="TabControl">
  <Setter Property="Background" Value="{DynamicResource DmGlassPanel}"/><Setter Property="Foreground" Value="{DynamicResource DmText}"/><Setter Property="BorderBrush" Value="{DynamicResource DmGlassRim}"/><Setter Property="ItemContainerStyle" Value="{StaticResource DmTabItem}"/>
  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabControl"><Grid KeyboardNavigation.TabNavigation="Local"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-  <Border Grid.Row="0" Background="{DynamicResource DmAlternateRow}" Padding="2" CornerRadius="12" Margin="0,0,0,4"><TabPanel IsItemsHost="True" KeyboardNavigation.TabIndex="1"/></Border>
+  <Border Grid.Row="0" Background="{DynamicResource DmAlternateRow}" Padding="2" CornerRadius="12" Margin="0,0,0,4"><WrapPanel IsItemsHost="True" KeyboardNavigation.TabIndex="1" KeyboardNavigation.DirectionalNavigation="Cycle"/></Border>
   <Border Grid.Row="1" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="12" KeyboardNavigation.TabNavigation="Local">
    <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" Margin="4" KeyboardNavigation.TabIndex="2"/>
   </Border>

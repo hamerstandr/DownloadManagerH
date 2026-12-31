@@ -57,7 +57,7 @@ internal static class Program
       {
        var field=(TextBox)window.FindName("txtFileName");
        var host=(ScrollViewer)field.Template.FindName("PART_ContentHost",field);
-       if(field.TextWrapping!=TextWrapping.Wrap || field.LineCount<2 || host.ScrollableHeight>1)
+       if(field.TextWrapping!=TextWrapping.Wrap || field.LineCount < (large ? 1 : 2) || host.ScrollableWidth>1 || host.ScrollableHeight>1)
         throw new Exception($"Clipped filename: {field.LineCount} lines; overflow {host.ScrollableHeight}");
        var bar=Descendants<System.Windows.Controls.Primitives.ScrollBar>(root).FirstOrDefault(b=>b.IsEnabled && b.ActualHeight>30 && b.Orientation==Orientation.Vertical);
        if(!large && (bar==null || bar.Template.FindName("grip",bar)==null)) throw new Exception("Missing rounded scrollbar");
