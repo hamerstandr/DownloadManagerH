@@ -48,7 +48,7 @@ internal static class Program
      window.Width=width;window.Height=height;
      Layout(root,width,height);
      var tabs=Descendants<TabControl>(root).FirstOrDefault();
-     int tabCount=tabs?.Items.Count??1;
+     int tabCount=name=="MainWindow"?1:tabs?.Items.Count??1;
      for(int tab=0;tab<tabCount;tab++)
      {
       if(tabs!=null){tabs.SelectedIndex=tab;Layout(root,width,height);}
@@ -146,7 +146,7 @@ internal static class Program
       }
       if(name=="SettingsWindow")
       {
-       var scroll=Descendants<ScrollViewer>(root).FirstOrDefault();
+       var scroll=(ScrollViewer)window.FindName("settingsScroll");
        var toggle=(CheckBox)window.FindName("rtlLayout");
        foreach(var direction in new[]{FlowDirection.LeftToRight,FlowDirection.RightToLeft})
        {
@@ -169,6 +169,12 @@ internal static class Program
     catch(Exception e){Console.Error.WriteLine($"FAIL {theme} {name}: {e}");failed++;}
    }
   }
+  try {
+    var item=new DownloadItem{FileName="sample.MP4",Group="آزمایشی",Status=DownloadStatus.Downloading};
+    if(!QueuePresentation.Matches(item,"active","sample","video","آزمایشی")||QueuePresentation.Matches(item,"active","","audio","آزمایشی")||QueuePresentation.Matches(item,"complete","","video","آزمایشی")||QueuePresentation.Matches(item,"all","","video","دیگر"))
+     throw new Exception("Queue category / group filters");
+    Console.WriteLine("PASS queue category and group filters");
+  }catch(Exception e){Console.Error.WriteLine("FAIL queue facet filtering: "+e);failed++;}
   try { VerifyQueueDialogs(); Console.WriteLine("PASS single/bulk save vs start, selection and Persian numeric input"); }
   catch(Exception e){Console.Error.WriteLine("FAIL queue dialogs: "+e);failed++;}
   try { VerifyCompiledIntegrityDialog(args[1]); Console.WriteLine("PASS compiled integrity dialog: match, mismatch, invalid reference and no-reference checks via real click handlers"); }
