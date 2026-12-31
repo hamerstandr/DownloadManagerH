@@ -381,9 +381,9 @@
     </Style>
 
     <!-- Glass surfaces inherit the active theme; light vector tiles preserve icon contrast. -->
-    <LinearGradientBrush x:Key="DmGlassCanvas" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#142D38" Offset="0"/><GradientStop Color="#212737" Offset="1"/></LinearGradientBrush>
+    <LinearGradientBrush x:Key="DmGlassCanvas" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#191B2A" Offset="0"/><GradientStop Color="#23243B" Offset="1"/></LinearGradientBrush>
     <LinearGradientBrush x:Key="DmGlassPanel" StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#F2344454" Offset="0"/><GradientStop Color="#D9273848" Offset="1"/></LinearGradientBrush>
-    <SolidColorBrush x:Key="DmGlassRim" Color="#7F8DA7B4"/><SolidColorBrush x:Key="DmText" Color="#F4FAFF"/><SolidColorBrush x:Key="DmMuted" Color="#C5DCE6"/><SolidColorBrush x:Key="DmPrimary" Color="#84E0D9"/><SolidColorBrush x:Key="DmSuccess" Color="#91E3BB"/><SolidColorBrush x:Key="DmDanger" Color="#FFB4C0"/>
-    <SolidColorBrush x:Key="DmRow" Color="#253A48"/><SolidColorBrush x:Key="DmAlternateRow" Color="#2C4251"/>
+    <SolidColorBrush x:Key="DmGlassRim" Color="#7F8DA7B4"/><SolidColorBrush x:Key="DmText" Color="#F4FAFF"/><SolidColorBrush x:Key="DmMuted" Color="#C5DCE6"/><SolidColorBrush x:Key="DmPrimary" Color="#B9B5FA"/><SolidColorBrush x:Key="DmSuccess" Color="#91E3BB"/><SolidColorBrush x:Key="DmDanger" Color="#FFB4C0"/>
+    <SolidColorBrush x:Key="DmRow" Color="#292C3D"/><SolidColorBrush x:Key="DmAlternateRow" Color="#2F3245"/>
 <SolidColorBrush x:Key="DmWarnText" Color="#FFD293"/><SolidColorBrush x:Key="DmInfoText" Color="#92DBEA"/>
-</ResourceDictionary>
+<SolidColorBrush x:Key="DmRailSelected" Color="#37375A"/><SolidColorBrush x:Key="DmRailHover" Color="#30334B"/><SolidColorBrush x:Key="DmRailAccent" Color="#B9B5FA"/></ResourceDictionary>
