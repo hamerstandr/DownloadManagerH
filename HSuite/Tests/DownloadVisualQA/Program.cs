@@ -53,6 +53,15 @@ internal static class Program
      {
       if(tabs!=null){tabs.SelectedIndex=tab;Layout(root,width,height);}
       var state=tabCount>1?"-tab"+(tab+1):"";
+      if(name=="CompletDialog")
+      {
+       var field=(TextBox)window.FindName("txtFileName");
+       var host=(ScrollViewer)field.Template.FindName("PART_ContentHost",field);
+       if(field.TextWrapping!=TextWrapping.Wrap || field.LineCount<2 || host.ScrollableHeight>1)
+        throw new Exception($"Clipped filename: {field.LineCount} lines; overflow {host.ScrollableHeight}");
+       var bar=Descendants<System.Windows.Controls.Primitives.ScrollBar>(root).FirstOrDefault(b=>b.IsEnabled && b.ActualHeight>30 && b.Orientation==Orientation.Vertical);
+       if(!large && (bar==null || bar.Template.FindName("grip",bar)==null)) throw new Exception("Missing rounded scrollbar");
+      }
       var (buttons,labels)=CheckButtons(root);
       Render(root,Path.Combine(args[1],theme+(large?"-wide-":"-")+name+state+".png"),width-16,height-42);
       if(name=="DownloadDetailsWindow" && tab==0)

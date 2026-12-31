@@ -163,16 +163,71 @@
   <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="comboShell" Property="BorderBrush" Value="{DynamicResource DmInfoText}"/></Trigger><Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="comboShell" Property="BorderBrush" Value="{DynamicResource DmInfoText}"/><Setter TargetName="comboShell" Property="BorderThickness" Value="2"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource DmMuted}"/><Setter TargetName="comboShell" Property="Background" Value="{DynamicResource DmAlternateRow}"/></Trigger><DataTrigger Binding="{Binding Source={x:Static SystemParameters.HighContrast}}" Value="True"><Setter TargetName="comboShell" Property="Background" Value="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"/><Setter TargetName="comboShell" Property="BorderBrush" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}"/><Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}"/></DataTrigger></ControlTemplate.Triggers>
  </ControlTemplate></Setter.Value></Setter>
 </Style>
+<ControlTemplate x:Key="DmPageArea" TargetType="RepeatButton">
+ <Border Background="Transparent"/>
+</ControlTemplate>
+<Style TargetType="ScrollBar">
+ <Setter Property="Background" Value="Transparent"/>
+ <Setter Property="Width" Value="14"/>
+ <Setter Property="MinWidth" Value="0"/>
+ <Setter Property="Focusable" Value="False"/>
+ <Setter Property="Template">
+  <Setter.Value>
+   <ControlTemplate TargetType="ScrollBar">
+    <Grid x:Name="rail" Background="Transparent" SnapsToDevicePixels="True">
+     <Border Background="{DynamicResource DmRailHover}" CornerRadius="7" Margin="2" Opacity=".55"/>
+     <Track x:Name="PART_Track" Orientation="{TemplateBinding Orientation}" IsDirectionReversed="True">
+      <Track.DecreaseRepeatButton>
+       <RepeatButton x:Name="before" Command="{x:Static ScrollBar.PageUpCommand}" Focusable="False" Template="{StaticResource DmPageArea}"/>
+      </Track.DecreaseRepeatButton>
+      <Track.Thumb>
+       <Thumb x:Name="grip" Background="{DynamicResource DmMuted}" Opacity=".72" Focusable="False">
+        <Thumb.Template>
+         <ControlTemplate TargetType="Thumb">
+          <Border Background="Transparent"><Border x:Name="pill" Margin="4,1" Background="{TemplateBinding Background}" CornerRadius="6"/></Border>
+          <ControlTemplate.Triggers>
+           <DataTrigger Binding="{Binding Orientation,RelativeSource={RelativeSource AncestorType=ScrollBar}}" Value="Horizontal"><Setter TargetName="pill" Property="Margin" Value="1,4"/></DataTrigger>
+          </ControlTemplate.Triggers>
+         </ControlTemplate>
+        </Thumb.Template>
+       </Thumb>
+      </Track.Thumb>
+      <Track.IncreaseRepeatButton>
+       <RepeatButton x:Name="after" Command="{x:Static ScrollBar.PageDownCommand}" Focusable="False" Template="{StaticResource DmPageArea}"/>
+      </Track.IncreaseRepeatButton>
+     </Track>
+    </Grid>
+    <ControlTemplate.Triggers>
+     <Trigger Property="Orientation" Value="Horizontal">
+      <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False"/>
+      <Setter TargetName="before" Property="Command" Value="{x:Static ScrollBar.PageLeftCommand}"/>
+      <Setter TargetName="after" Property="Command" Value="{x:Static ScrollBar.PageRightCommand}"/>
+     </Trigger>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="grip" Property="Opacity" Value="1"/><Setter TargetName="grip" Property="Background" Value="{DynamicResource DmRailAccent}"/></Trigger>
+     <Trigger SourceName="grip" Property="IsDragging" Value="True"><Setter TargetName="grip" Property="Background" Value="{DynamicResource DmInfoText}"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="grip" Property="Opacity" Value=".3"/></Trigger>
+     <DataTrigger Binding="{Binding Source={x:Static SystemParameters.HighContrast}}" Value="True"><Setter TargetName="grip" Property="Background" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}"/><Setter TargetName="grip" Property="Opacity" Value="1"/></DataTrigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate>
+  </Setter.Value>
+ </Setter>
+ <Style.Triggers>
+  <Trigger Property="Orientation" Value="Horizontal">
+   <Setter Property="Width" Value="Auto"/><Setter Property="Height" Value="14"/><Setter Property="MinHeight" Value="0"/>
+  </Trigger>
+ </Style.Triggers>
+</Style>
 <Style x:Key="DmTabItem" TargetType="TabItem">
- <Setter Property="Background" Value="{DynamicResource DmAlternateRow}"/><Setter Property="Foreground" Value="{DynamicResource DmText}"/><Setter Property="BorderBrush" Value="{DynamicResource DmGlassRim}"/><Setter Property="Padding" Value="12,7"/><Setter Property="Margin" Value="2,1"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabItem">
-  <Border x:Name="tab" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="9" Padding="{TemplateBinding Padding}"><ContentPresenter ContentSource="Header" RecognizesAccessKey="True" TextElement.Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center"><ContentPresenter.Resources><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}"/></Style></ContentPresenter.Resources></ContentPresenter></Border>
-  <ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="tab" Property="Background" Value="#4946A1"/><Setter Property="Foreground" Value="White"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="tab" Property="BorderBrush" Value="{DynamicResource DmInfoText}"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="tab" Property="BorderThickness" Value="2"/></Trigger><DataTrigger Binding="{Binding Source={x:Static SystemParameters.HighContrast}}" Value="True"><Setter TargetName="tab" Property="Background" Value="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"/><Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}"/></DataTrigger></ControlTemplate.Triggers>
+ <Setter Property="Background" Value="{DynamicResource DmAlternateRow}"/><Setter Property="Foreground" Value="{DynamicResource DmText}"/><Setter Property="BorderBrush" Value="{DynamicResource DmGlassRim}"/><Setter Property="Padding" Value="12,5"/><Setter Property="Margin" Value="2,1"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabItem">
+  <Grid><Border x:Name="tab" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="{TemplateBinding Padding}"><ContentPresenter ContentSource="Header" RecognizesAccessKey="True" TextElement.Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center"><ContentPresenter.Resources><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=TabItem}}"/></Style></ContentPresenter.Resources></ContentPresenter></Border>
+  <Border x:Name="accent" VerticalAlignment="Bottom" Margin="12,0" CornerRadius="2" Height="3" Background="{DynamicResource DmRailAccent}" Visibility="Collapsed"/></Grid>
+  <ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="tab" Property="Background" Value="{DynamicResource DmRailSelected}"/><Setter Property="Foreground" Value="{DynamicResource DmRailAccent}"/><Setter Property="FontWeight" Value="SemiBold"/><Setter TargetName="accent" Property="Visibility" Value="Visible"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="tab" Property="BorderBrush" Value="{DynamicResource DmInfoText}"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="tab" Property="BorderBrush" Value="{DynamicResource DmRailAccent}"/></Trigger><DataTrigger Binding="{Binding Source={x:Static SystemParameters.HighContrast}}" Value="True"><Setter TargetName="tab" Property="Background" Value="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"/><Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}"/></DataTrigger></ControlTemplate.Triggers>
  </ControlTemplate></Setter.Value></Setter>
 </Style>
 <Style x:Key="DmTabControl" TargetType="TabControl">
  <Setter Property="Background" Value="{DynamicResource DmGlassPanel}"/><Setter Property="Foreground" Value="{DynamicResource DmText}"/><Setter Property="BorderBrush" Value="{DynamicResource DmGlassRim}"/><Setter Property="ItemContainerStyle" Value="{StaticResource DmTabItem}"/>
  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabControl"><Grid KeyboardNavigation.TabNavigation="Local"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-  <TabPanel Grid.Row="0" IsItemsHost="True" KeyboardNavigation.TabIndex="1" Margin="0,0,0,8"/>
+  <Border Grid.Row="0" Background="{DynamicResource DmAlternateRow}" Padding="2" CornerRadius="12" Margin="0,0,0,4"><TabPanel IsItemsHost="True" KeyboardNavigation.TabIndex="1"/></Border>
   <Border Grid.Row="1" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="12" KeyboardNavigation.TabNavigation="Local">
    <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" Margin="4" KeyboardNavigation.TabIndex="2"/>
   </Border>

@@ -239,7 +239,7 @@
         <Setter Property="Foreground" Value="#163849"/>
         <Setter Property="BorderBrush" Value="#ced4da"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="Padding" Value="10,8"/>
+        <Setter Property="Padding" Value="9,3"/>
         <Setter Property="Margin" Value="0,0,0,12"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Template">
@@ -251,9 +251,8 @@
                             BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="10"
                             SnapsToDevicePixels="True">
-                        <ScrollViewer x:Name="PART_ContentHost"
-                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                      Margin="{TemplateBinding Padding}"/>
+                        <!-- TextBoxBase applies Padding to PART_ContentHost. Keep the viewport at full height. -->
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" SnapsToDevicePixels="True"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsFocused" Value="True">
