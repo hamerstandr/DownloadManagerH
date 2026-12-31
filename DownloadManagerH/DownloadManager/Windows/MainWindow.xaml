@@ -42,7 +42,17 @@
 <ListBoxItem Tag="archive" Style="{StaticResource DmRailItem}"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel Orientation="Horizontal"><Rectangle Width="16" Height="16" Fill="{DynamicResource DmText}" VerticalAlignment="Center" Margin="0,0,5,0" FlowDirection="LeftToRight"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmArchiveIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><TextBlock FontSize="11" Text="فشرده" Foreground="{DynamicResource DmText}" VerticalAlignment="Center"/></StackPanel><TextBlock Grid.Column="1" x:Name="category_archive" Text="۰" FontSize="10" VerticalAlignment="Center" Foreground="{DynamicResource DmMuted}" Margin="3,0"/></Grid></ListBoxItem>
 <ListBoxItem Tag="image" Style="{StaticResource DmRailItem}"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel Orientation="Horizontal"><Rectangle Width="16" Height="16" Fill="{DynamicResource DmText}" VerticalAlignment="Center" Margin="0,0,5,0" FlowDirection="LeftToRight"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmImageIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><TextBlock FontSize="11" Text="تصاویر" Foreground="{DynamicResource DmText}" VerticalAlignment="Center"/></StackPanel><TextBlock Grid.Column="1" x:Name="category_image" Text="۰" FontSize="10" VerticalAlignment="Center" Foreground="{DynamicResource DmMuted}" Margin="3,0"/></Grid></ListBoxItem>
 <ListBoxItem Tag="other" Style="{StaticResource DmRailItem}"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel Orientation="Horizontal"><Rectangle Width="16" Height="16" Fill="{DynamicResource DmText}" VerticalAlignment="Center" Margin="0,0,5,0" FlowDirection="LeftToRight"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmOtherIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><TextBlock FontSize="11" Text="سایر" Foreground="{DynamicResource DmText}" VerticalAlignment="Center"/></StackPanel><TextBlock Grid.Column="1" x:Name="category_other" Text="۰" FontSize="10" VerticalAlignment="Center" Foreground="{DynamicResource DmMuted}" Margin="3,0"/></Grid></ListBoxItem></ListBox>
-<TextBlock Text="گروه‌ها" Style="{StaticResource DmRailHeading}"/><ComboBox x:Name="queueGroupPicker" SelectionChanged="QueueGroup_Changed" Style="{StaticResource DmComboBox}" Margin="1,2" AutomationProperties.Name="فیلتر گروه دانلود"/>
+<TextBlock Text="گروه‌ها" Style="{StaticResource DmRailHeading}"/><ComboBox x:Name="queueGroupPicker" SelectionChanged="QueueGroup_Changed" Style="{StaticResource DmComboBox}" Margin="1,2" AutomationProperties.Name="فیلتر گروه دانلود" Padding="4,2" FontSize="11">
+    <ComboBox.ItemTemplate>
+        <DataTemplate>
+            <Grid ToolTip="{Binding}">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Name, TargetNullValue='همه'}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource DmText}"/>
+                <TextBlock Grid.Column="1" Text="{Binding Count}" Margin="5,0,0,0" FontWeight="SemiBold" Foreground="{DynamicResource DmText}"/>
+            </Grid>
+        </DataTemplate>
+    </ComboBox.ItemTemplate>
+</ComboBox>
 <Button Style="{StaticResource DmSecondaryButton}" Click="MenuGroupManager_Click" Padding="3"><TextBlock Text="مدیریت گروه‌ها" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" TextWrapping="Wrap"/></Button>
 <Separator Margin="0,8"/>
 <TextBlock x:Name="bridgeState" Text="اتصال محلی مرورگر: در حال بررسی" Foreground="{DynamicResource DmMuted}" TextWrapping="Wrap" FontSize="11"/>
@@ -57,7 +67,16 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <!-- File Menu -->
-        <Grid Grid.Row="0" Margin="4,0,4,5"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image RenderOptions.BitmapScalingMode="HighQuality" Source="{StaticResource DmBadge}" Width="30" Height="30"/><StackPanel Margin="8,0"><TextBlock Text="مدیر دانلود" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource DmText}"/><TextBlock Text="صف دریافت و فایل‌ها" FontSize="11" Foreground="{DynamicResource DmMuted}"/></StackPanel></StackPanel><Menu Grid.Column="1" Background="Transparent" VerticalAlignment="Center" Margin="4,0">
+        <Grid Grid.Row="0" Margin="4,0,4,5"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image RenderOptions.BitmapScalingMode="HighQuality" Source="{StaticResource DmBadge}" Width="30" Height="30"/><StackPanel Margin="8,0"><TextBlock Text="مدیر دانلود" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource DmText}"/><TextBlock x:Name="queueSummary" Text="صف دریافت و فایل‌ها" FontSize="11" Foreground="{DynamicResource DmMuted}"/></StackPanel></StackPanel><StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="145,0,0,0">
+                <ComboBox x:Name="queueFilter" Style="{StaticResource DmComboBox}" MinWidth="126" MinHeight="32" Padding="6,2" SelectedIndex="0" Margin="2,0,10,0" SelectionChanged="QueueView_Changed" AutomationProperties.Name="فیلتر وضعیت دانلود">
+                    <ComboBoxItem Content="همه دانلودها" Tag="all"/>
+                    <ComboBoxItem Content="در حال دانلود" Tag="active"/>
+                    <ComboBoxItem Content="در انتظار" Tag="waiting"/>
+                    <ComboBoxItem Content="متوقف‌شده" Tag="paused"/>
+                    <ComboBoxItem Content="تکمیل‌شده" Tag="complete"/>
+                    <ComboBoxItem Content="خطادار" Tag="failed"/>
+                </ComboBox>
+            </StackPanel><Menu Grid.Column="1" Background="Transparent" VerticalAlignment="Center" Margin="4,0">
             <MenuItem Header="فایل"><MenuItem.Icon><Rectangle Width="16" Height="16" Fill="{DynamicResource DmText}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmFileIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle></MenuItem.Icon>
                 <MenuItem Header="مدیریت گروه‌ها/صف‌ها" Click="MenuGroupManager_Click" />
                 <Separator/>
@@ -70,7 +89,8 @@
             </MenuItem>
         </Menu></Grid>
         <!-- Toolbar -->
-        <Border Grid.Row="1" Background="{DynamicResource DmGlassPanel}" BorderBrush="{DynamicResource DmGlassRim}" BorderThickness="1" CornerRadius="10" Padding="3"><WrapPanel VerticalAlignment="Center" Margin="3,0">
+        <Border Grid.Row="1" Background="{DynamicResource DmGlassPanel}" BorderBrush="{DynamicResource DmGlassRim}" BorderThickness="1" CornerRadius="10" Padding="3"><DockPanel LastChildFill="True">
+            <WrapPanel DockPanel.Dock="Left" VerticalAlignment="Center" Margin="3,0">
 
                 <Button x:Name="btnAdd" ToolTip="افزودن دانلود جدید" Margin="2,1" MinHeight="34" Padding="10,4" Click="btnAdd_Click" Style="{StaticResource DmActionButton}">
                     <StackPanel Orientation="Horizontal">
@@ -113,22 +133,13 @@
                         <Rectangle FlowDirection="LeftToRight" Width="18" Height="18" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmHelpIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle>
                     </StackPanel>
                 </Button>
-            </WrapPanel></Border>
-        <Border Grid.Row="2" CornerRadius="14" BorderBrush="{DynamicResource DmGlassRim}" BorderThickness="1" Background="{DynamicResource DmGlassPanel}" Margin="0,3,0,0" Padding="4,2">
-            <WrapPanel VerticalAlignment="Center">
-                <ComboBox x:Name="queueFilter" Style="{StaticResource DmComboBox}" MinWidth="126" MinHeight="32" Padding="6,2" SelectedIndex="0" Margin="2,0,10,0" SelectionChanged="QueueView_Changed" AutomationProperties.Name="فیلتر وضعیت دانلود">
-                    <ComboBoxItem Content="همه دانلودها" Tag="all"/>
-                    <ComboBoxItem Content="در حال دانلود" Tag="active"/>
-                    <ComboBoxItem Content="در انتظار" Tag="waiting"/>
-                    <ComboBoxItem Content="متوقف‌شده" Tag="paused"/>
-                    <ComboBoxItem Content="تکمیل‌شده" Tag="complete"/>
-                    <ComboBoxItem Content="خطادار" Tag="failed"/>
-                </ComboBox>
-                <TextBlock Text="جست‌وجو:" Foreground="{DynamicResource DmMuted}" VerticalAlignment="Center" Margin="2,0,4,0"/>
-                <TextBox x:Name="queueSearch" Width="130" Height="32" MinHeight="30" Padding="5,2" VerticalContentAlignment="Center" Margin="2,0,4,0" TextChanged="QueueView_Changed" AutomationProperties.Name="جست‌وجوی نام فایل" ToolTip="جست‌وجو با نام فایل یا نام گروه"/>
-                <TextBlock x:Name="queueSummary" Text="" VerticalAlignment="Center" Foreground="{DynamicResource DmMuted}" Margin="8,4,4,4" TextWrapping="Wrap"/>
             </WrapPanel>
-        </Border>
+            <Grid VerticalAlignment="Center" MaxWidth="320" HorizontalAlignment="Stretch">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <TextBlock Text="جست‌وجو" Foreground="{DynamicResource DmMuted}" VerticalAlignment="Center" Margin="2,0,4,0"/>
+                <TextBox x:Name="queueSearch" Grid.Column="1" Height="32" MinHeight="30" Padding="5,2" VerticalContentAlignment="Center" Margin="2,0,4,0" TextChanged="QueueView_Changed" AutomationProperties.Name="جست‌وجوی نام فایل" ToolTip="جست‌وجو با نام فایل یا نام گروه"/>
+            </Grid>
+        </DockPanel></Border>
         <!-- Download List -->
         <DataGrid RowStyle="{StaticResource DmPrismRow}" Background="{DynamicResource DmRow}" BorderBrush="{DynamicResource DmGlassRim}" ColumnHeaderStyle="{StaticResource DmGridHeaderStyle}" Foreground="{DynamicResource DmText}" x:Name="dgDownloads" Grid.Row="3" AutoGenerateColumns="False" CanUserSortColumns="True" IsReadOnly="True" SelectionMode="Single" Margin="0,7,0,0" RowHeight="NaN" MinRowHeight="42" HeadersVisibility="Column" CanUserAddRows="False" CanUserDeleteRows="False" AlternationCount="2" AlternatingRowBackground="{DynamicResource DmAlternateRow}" RowBackground="{DynamicResource DmRow}" EnableColumnVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
                   MouseDoubleClick="DgDownloads_MouseDoubleClick" KeyDown="DgDownloads_KeyDown" SelectionChanged="TaskbarSelection_Changed"
@@ -195,7 +206,7 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="کنترل" CanUserSort="False" Width="80">
+                <DataGridTemplateColumn Header="کنترل" CanUserSort="False" Width="80" MinWidth="72">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
@@ -240,7 +251,7 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="سرعت و زمان مانده" CanUserSort="False" Width="124">
+                <DataGridTemplateColumn Header="سرعت و زمان مانده" CanUserSort="False" Width="124" MinWidth="124">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel VerticalAlignment="Center" FlowDirection="LeftToRight">
@@ -272,8 +283,8 @@
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="حجم" Width="84" Binding="{Binding FileSizeText}" SortMemberPath="TotalBytes"/>
-                <DataGridTextColumn Header="تاریخ افزودن" Width="115" Binding="{Binding AddedAtText}" SortMemberPath="AddedAt"/>
+                <DataGridTextColumn Header="حجم" Width="84" MinWidth="74" Binding="{Binding FileSizeText}" SortMemberPath="TotalBytes"/>
+                <DataGridTextColumn Header="تاریخ افزودن" Width="115" MinWidth="108" Binding="{Binding AddedAtText}" SortMemberPath="AddedAt"/>
             </DataGrid.Columns>
         </DataGrid>
         <TextBlock Grid.Row="3" x:Name="EmptyQueue" Margin="8,40,8,0" HorizontalAlignment="Center"

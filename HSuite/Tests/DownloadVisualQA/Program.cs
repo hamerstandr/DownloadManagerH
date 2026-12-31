@@ -143,7 +143,8 @@ internal static class Program
        expander.IsExpanded = true;
        queue.SelectedIndex = 0;
        Layout(root,width,height);
-       if (queue.ActualHeight < 80) throw new Exception($"Details obscure the queue: {queue.ActualHeight}");
+       if (queue.ActualHeight < 105) throw new Exception($"Details obscure the queue: {queue.ActualHeight}");
+       if (((TextBox)window.FindName("queueSearch")).ActualWidth < 76) throw new Exception("Search box too narrow");
        var details = (TabControl)expander.Content;
        if (!details.Items.Cast<TabItem>().Select(t=>t.Header.ToString()).SequenceEqual(new[]{"ارتباطات","پیشرفت","سرعت","اطلاعات"}))
            throw new Exception("Missing transfer tab");
