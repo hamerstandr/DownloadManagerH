@@ -44,6 +44,7 @@ internal static class Program
     try
     {
      var window=Load(Path.Combine(args[0],view));
+     if(!window.FontFamily.Source.Contains("#Vazirmatn"))throw new Exception("Missing Vazirmatn on "+name);
      if(window.Icon is not BitmapSource icon || icon.PixelWidth<16)throw new Exception("Invalid suite icon");
      Seed(window,name);
      var root=(FrameworkElement)window.Content;
@@ -231,6 +232,11 @@ internal static class Program
  }
  static void CheckPersianFields(string source,string theme)
  {
+  var family=new FontFamily("pack://application:,,,/DownloadManagerH;component/Assets/Fonts/#Vazirmatn");
+  if(!new Typeface(family,FontStyles.Normal,FontWeights.Normal,FontStretches.Normal).TryGetGlyphTypeface(out var face)
+    || !face.FamilyNames.Values.Any(n=>n.Contains("Vazirmatn")) || !face.CharacterToGlyphMap.ContainsKey('گ'))
+    throw new Exception("Embedded Vazirmatn missing Persian glyphs");
+  Console.WriteLine("PASS embedded Vazirmatn Persian glyphs");
   int count=0;
   // Exercise each field's layout properties without invoking validation, clipboard or network handlers.
   foreach(var folder in new[]{"Controls","Windows"})
@@ -247,6 +253,7 @@ internal static class Program
    root.Children.Add(field);
    field.Text="گچ‌پژوهیِ فارسی ۱۲۳";
    Layout(root,330,220);
+   if(!field.FontFamily.Source.Contains("#Vazirmatn"))throw new Exception("Font override "+id);
    var host=(ScrollViewer)field.Template.FindName("PART_ContentHost",field);
    var rect=field.GetRectFromCharacterIndex(0);
    if(rect.IsEmpty || rect.Top < -0.5 || rect.Bottom>field.ActualHeight+0.5 || host.ScrollableHeight>1)

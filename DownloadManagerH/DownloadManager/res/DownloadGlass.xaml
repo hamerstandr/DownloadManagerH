@@ -44,7 +44,7 @@
  <Setter Property="Foreground" Value="#FFFFFF"/>
  <Setter Property="BorderBrush" Value="#35317D"/>
  <Setter Property="BorderThickness" Value="1"/>
- <Setter Property="FontFamily" Value="Segoe UI, Tahoma"/>
+ <Setter Property="FontFamily" Value="pack://application:,,,/DownloadManagerH;component/Assets/Fonts/#Vazirmatn, Segoe UI, Tahoma"/>
  <Setter Property="FontWeight" Value="SemiBold"/>
  <Setter Property="FontSize" Value="14"/>
  <Setter Property="Padding" Value="12,7"/>

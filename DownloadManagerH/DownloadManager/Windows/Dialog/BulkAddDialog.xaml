@@ -1,4 +1,4 @@
-<Window xmlns:dmcheck="clr-namespace:DownloadManagerH.Controls" FontFamily="Segoe UI, Tahoma" x:Class="DownloadManagerH.Windows.Dialog.BulkAddDialog"
+<Window xmlns:dmcheck="clr-namespace:DownloadManagerH.Controls" FontFamily="pack://application:,,,/DownloadManagerH;component/Assets/Fonts/#Vazirmatn, Segoe UI, Tahoma" x:Class="DownloadManagerH.Windows.Dialog.BulkAddDialog"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  Title="افزودن گروهی دانلودها" Height="570" Width="810" MinHeight="480" MinWidth="580" ResizeMode="CanResize"

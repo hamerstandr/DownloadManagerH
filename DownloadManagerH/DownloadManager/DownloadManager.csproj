@@ -20,6 +20,8 @@
 
   <ItemGroup>
     <None Remove="add_48px.png" />
+    <Resource Include="Assets/Fonts/Vazirmatn.ttf" />
+    <None Update="Assets/Fonts/Vazirmatn-OFL.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

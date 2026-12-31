@@ -2,7 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- Fonts -->
-    <FontFamily x:Key="ModernFont">Segoe UI, Roboto, Helvetica, Arial, sans-serif</FontFamily>
+    <FontFamily x:Key="ModernFont">pack://application:,,,/DownloadManagerH;component/Assets/Fonts/#Vazirmatn, Segoe UI, Tahoma</FontFamily>
     <FontFamily x:Key="EmojiFont">Segoe UI Emoji</FontFamily>
 
     <!-- Dark Theme Colors -->
@@ -212,7 +212,7 @@
 
     <!-- Dark TextBox Style -->
     <Style TargetType="TextBox">
-        <Setter Property="FontFamily" Value="Segoe UI, Tahoma"/>
+        <Setter Property="FontFamily" Value="pack://application:,,,/DownloadManagerH;component/Assets/Fonts/#Vazirmatn, Segoe UI, Tahoma"/>
         <Setter Property="MinHeight" Value="34"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
         <Setter Property="FontSize" Value="14"/>
