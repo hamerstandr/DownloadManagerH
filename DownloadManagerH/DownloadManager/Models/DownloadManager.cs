@@ -17,10 +17,9 @@ namespace DownloadManagerH.Models
     {
         public List<DownloadItem> Downloads { get; set; } = [];
         private const string SaveFile = "downloads.json";
-        private readonly AggregateSpeedLimiter speedLimiter = new(); private readonly SemaphoreSlim downloadSemaphore = new(Settings.CountConctionDownloads);
+        private readonly AggregateSpeedLimiter speedLimiter = new(); private readonly SemaphoreSlim downloadSemaphore = new(Settings.MaxConcurrentDownloadsLimit);
         private readonly System.Timers.Timer scheduleTimer;
-        private readonly System.Collections.Concurrent.ConcurrentDictionary<DownloadItem, byte> running = new();
-        private readonly System.Collections.Concurrent.ConcurrentDictionary<DownloadItem, CancellationTokenSource> unknownStreams = new();
+        private readonly System.Collections.Concurrent.ConcurrentDictionary<DownloadItem, CancellationTokenSource> running = new();
         private const long UnknownLengthLimit = 1024L * 1024 * 1024;
         private const long UnknownDiskReserve = 128L * 1024 * 1024;
         private readonly ILogger _logger;
@@ -40,7 +39,7 @@ namespace DownloadManagerH.Models
                 _logger.LogInfo("شروع مقداردهی اولیه مدیر دانلود");
                 
                 // مقداردهی اولیه مدیریت منابع
-                _connectionPool = new ConnectionPoolManager(_logger);
+                _connectionPool = new ConnectionPoolManager(_logger) { MaxConnectionsPerHost = Settings.CountConctionDownloads };
                 _resourceManager = new ResourceManager(_logger);
                 _memoryMonitor = new MemoryMonitor(_logger);
                 
@@ -299,22 +298,28 @@ namespace DownloadManagerH.Models
         internal bool IsRunning(DownloadItem item)=>running.ContainsKey(item);
         public async Task<bool> StartDownloadAsync(DownloadItem item)
         {
-            if (!running.TryAdd(item, 0)) return false;
-            try { return await TransferAsync(item); }
+            using var stop = new CancellationTokenSource();
+            if (!running.TryAdd(item, stop)) return false;
+            try { return await TransferAsync(item, stop.Token); }
             finally { running.TryRemove(item, out _); }
         }
 
-        private async Task<bool> TransferAsync(DownloadItem item)
+        private async Task<bool> TransferAsync(DownloadItem item, CancellationToken stop)
         {
             var currentDownloadErrors = new System.Collections.Concurrent.ConcurrentBag<string>();
-            await downloadSemaphore.WaitAsync();
+            try { await downloadSemaphore.WaitAsync(stop); }
+            catch (OperationCanceledException) when (stop.IsCancellationRequested) { return false; }
 
             
             _logger.LogDownloadEvent(item, "شروع دانلود", new { Url = item.RemotePublicDownload ? "(phone public file)" : item.Url, FileName = item.FileName });
             
             try
             {
-                item.Status = DownloadStatus.Downloading;
+                lock (item)
+                {
+                    stop.ThrowIfCancellationRequested();
+                    item.Status = DownloadStatus.Downloading;
+                }
                 if (item.AuthorizedDirectVideo) VideoDownloadSource.ValidateTransferAddress(item);
                 if(item.RemotePublicDownload&&!H.Core.RemoteDownloadPolicy.TryAddress(item.Url,out _))throw new IOException("Only public direct links are permitted.");
                 item.VerifiedSha256 = null;
@@ -356,9 +361,8 @@ namespace DownloadManagerH.Models
                 if (item.TransferId == Guid.Empty) item.TransferId = Guid.NewGuid();
                 string tempFile = Path.Combine(Settings.TempDirectory, $"{item.TransferId:N}.part");
                 long existing = File.Exists(tempFile) ? new FileInfo(tempFile).Length : 0;
-                if (!item.CanResume || existing == 0 || existing > item.TotalBytes ||
-                    item.Parts.Any(p => p.Downloaded < 0 || p.Downloaded > p.End - p.Start + 1 ||
-                        (p.Downloaded > 0 && p.Start + p.Downloaded > existing)))
+                if (!item.CanResume || (item.Validator == null && expectedHash.Length == 0) ||
+                    existing == 0 || existing > item.TotalBytes || !ValidPartLayout(item, existing))
                 {
                     item.Parts.Clear();
                 }
@@ -386,12 +390,12 @@ namespace DownloadManagerH.Models
                         var host = uri.Host;
                         var client = item.RemotePublicDownload ? H.Core.RemoteDownloadPolicy.Client : item.AuthorizedDirectVideo ? VideoDownloadSource.Client :
                     FileLinkInfo.EpisodeName(item.Url) != null ? FileLinkInfo.EpisodeClient :
-                            (pooledClient = await _connectionPool.GetHttpClientAsync(host)).Client;
+                            (pooledClient = await _connectionPool.GetHttpClientAsync(host, stop)).Client;
                         
                         using var request = new HttpRequestMessage(HttpMethod.Get, uri);
                         request.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(0, 0);
                         request.Headers.AcceptEncoding.ParseAdd("identity");
-                        using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead);
+                        using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, stop);
                         if (item.AuthorizedDirectVideo) VideoDownloadSource.ValidateResponse(item, response);
                         
                         if (!response.IsSuccessStatusCode)
@@ -407,23 +411,27 @@ namespace DownloadManagerH.Models
                         }
                         
                         var range = response.Content.Headers.ContentRange;
-                        item.CanResume = response.StatusCode == System.Net.HttpStatusCode.PartialContent;
-                        if (response.StatusCode != System.Net.HttpStatusCode.OK && !item.CanResume)
+                        bool rangeSupported = response.StatusCode == System.Net.HttpStatusCode.PartialContent;
+                        if (response.StatusCode != System.Net.HttpStatusCode.OK && !rangeSupported)
                             throw new IOException("پاسخ کامل سرور معتبر نیست.");
-                        if (item.CanResume && (range?.From != 0 || range.To != 0 || range.Unit != "bytes" ||
+                        if (rangeSupported && (range?.From != 0 || range.To != 0 || range.Unit != "bytes" ||
                             range.Length is null or <= 0 ||
-                            response.Content.Headers.ContentLength is long probeLength && probeLength != 1))
+                            response.Content.Headers.ContentLength is long probeLength && probeLength != 1 ||
+                            response.Content.Headers.ContentEncoding.Any(e=>!e.Equals("identity", StringComparison.OrdinalIgnoreCase))))
                             throw new IOException("پاسخ آزمایشی سرور معتبر نیست.");
                         item.Validator = response.Headers.ETag is { IsWeak: false } tag ? tag.ToString() :
                             response.Content.Headers.LastModified?.ToString("R");
-                        if (!item.CanResume && response.Content.Headers.ContentLength == null)
+                        // Unvalidated parallel/resumed responses could combine distinct versions.
+                        // A caller-provided SHA-256 is also a valid end-to-end identity check.
+                        item.CanResume = rangeSupported && (item.Validator != null || expectedHash.Length != 0);
+                        if (!rangeSupported && response.Content.Headers.ContentLength == null)
                         {
                             // Use the same complete 200 body that ignored the probe's Range header.
                             // No fictitious total, no second GET of potentially different content.
-                            return await DownloadUnknownLengthAsync(item,response,tempFile,finalFile,overwrite);
+                            return await DownloadUnknownLengthAsync(item,response,tempFile,finalFile,overwrite,stop);
                         }
                         item.IsLengthUnknown = false;
-                        item.TotalBytes = (item.CanResume ? range?.Length : response.Content.Headers.ContentLength) ?? 0;
+                        item.TotalBytes = (rangeSupported ? range?.Length : response.Content.Headers.ContentLength) ?? 0;
                         
                         if (item.TotalBytes == 0)
                         {
@@ -453,8 +461,10 @@ namespace DownloadManagerH.Models
                         else
                             item.Progress = 0;
                     }
+                    catch (OperationCanceledException) when (stop.IsCancellationRequested || IsStopped(item)) { return false; }
                     catch (HttpRequestException ex)
                     {
+                        if (stop.IsCancellationRequested || IsStopped(item)) return false;
                         item.Status = DownloadStatus.Failed;
                         var errorMsg = $"خطا در اتصال به سرور: {ex.Message}";
                         currentDownloadErrors.Add(errorMsg);
@@ -477,6 +487,7 @@ namespace DownloadManagerH.Models
                     }
                     catch (Exception ex)
                     {
+                        if (stop.IsCancellationRequested || IsStopped(item)) return false;
                         item.Status = DownloadStatus.Failed;
                         var errorMsg = $"خطای غیرمنتظره: {ex.Message}";
                         currentDownloadErrors.Add(errorMsg);
@@ -524,7 +535,17 @@ namespace DownloadManagerH.Models
                         DownloadUpdated?.Invoke(this, item);
                     }
                 }
-                var tasks = item.Parts.Where(p => p.Status != PartStatus.Completed).Select(part => DownloadPartAsync(item, part, tempFile, Record, currentDownloadErrors));
+                // Limit every transfer, including special-policy clients that bypass the shared HTTP pool.
+                // Ordinary HTTP also shares a per-host pool across simultaneous downloads.
+                int connectionLimit = Settings.CountConctionDownloads;
+                using var partSlots = new SemaphoreSlim(connectionLimit, connectionLimit);
+                async Task TransferPart(DownloadPart part)
+                {
+                    await partSlots.WaitAsync(stop);
+                    try { await DownloadPartAsync(item, part, tempFile, Record, currentDownloadErrors, stop); }
+                    finally { partSlots.Release(); }
+                }
+                var tasks = item.Parts.Where(p => p.Status != PartStatus.Completed).Select(TransferPart);
                 await Task.WhenAll(tasks);
                 
                 // بررسی وضعیت توقف یا暂停 - اگر دانلود متوقف شده، از تکمیل شدن جلوگیری کن
@@ -545,7 +566,7 @@ namespace DownloadManagerH.Models
                             throw new IOException("اندازه فایل با پاسخ سرور مطابقت ندارد.");
                         // A hash mismatch must never replace a destination file. Disable resume so a retry reads new bytes.
                         string? verified;
-                        try { verified = await FileIntegrity.VerifyExpectedAsync(tempFile, item.ExpectedSha256); }
+                        try { verified = await FileIntegrity.VerifyExpectedAsync(tempFile, item.ExpectedSha256, stop); }
                         catch (FileIntegrity.HashMismatchException) { item.ValidatorInvalid = true; throw; }
                         lock (item)
                         {
@@ -562,8 +583,10 @@ namespace DownloadManagerH.Models
                             Parts = item.Parts.Count 
                         });
                     }
+                    catch (OperationCanceledException) when (stop.IsCancellationRequested || IsStopped(item)) { return false; }
                     catch (Exception ex)
                     {
+                        if (IsStopped(item)) return false;
                         var errorMsg = $"انتقال فایل به مقصد با خطا مواجه شد: {ex.Message}";
                         currentDownloadErrors.Add(errorMsg);
                         _logger.LogError(errorMsg, ex, new { TempFile = tempFile, FinalFile = finalFile });
@@ -613,8 +636,10 @@ namespace DownloadManagerH.Models
                     return false;
                 }
             }
+            catch (OperationCanceledException) when (stop.IsCancellationRequested || IsStopped(item)) { return false; }
             catch (Exception ex)
             {
+                if (stop.IsCancellationRequested || IsStopped(item)) return false;
                 // در صورت خطای غیرمنتظره، بررسی کن که آیا خطا مربوط به فایل موقت است
                 var hasMissingTempFileError = ex.Message.Contains("Could not find file") || ex.Message.Contains("فایل موقت");
                 if (!hasMissingTempFileError)
@@ -649,6 +674,31 @@ namespace DownloadManagerH.Models
         }
 
         private static bool IsStopped(DownloadItem item) => item.Status is DownloadStatus.Paused or DownloadStatus.Stopped;
+
+        private static bool ValidPartLayout(DownloadItem item, long existing)
+        {
+            if (item.TotalBytes <= 0 || item.Parts.Count is < 1 or > 32) return false;
+            long next = 0;
+            foreach (var part in item.Parts.OrderBy(p=>p.Start))
+            {
+                if (part.Start != next || part.End < part.Start || part.End >= item.TotalBytes ||
+                    part.Downloaded < 0 || part.Downloaded > part.End - part.Start + 1 ||
+                    (part.Downloaded > 0 && part.Start + part.Downloaded > existing)) return false;
+                next = part.End + 1;
+            }
+            return next == item.TotalBytes;
+        }
+
+        private static bool ChangedValidator(DownloadItem item, HttpResponseMessage response)
+        {
+            if (item.Validator == null) return false;
+            string? actual = item.Validator.StartsWith("\"", StringComparison.Ordinal)
+                ? response.Headers.ETag?.ToString()
+                : response.Content.Headers.LastModified?.ToString("R");
+            // A compliant If-Range response may omit the validator. A present
+            // contradictory validator is definitely not the same representation.
+            return actual != null && !String.Equals(actual, item.Validator, StringComparison.Ordinal);
+        }
         private static long ReserveLimitedCapacity(string path)
         {
             var root=Path.GetPathRoot(Path.GetFullPath(path)) ?? throw new IOException("مسیر ذخیره نامعتبر است.");
@@ -657,7 +707,7 @@ namespace DownloadManagerH.Models
 
         // A body without a length must have an unambiguous end-of-message: chunked HTTP/1.1
         // or HTTP/2+. A close-delimited HTTP/1.x interruption is indistinguishable from EOF.
-        private async Task<bool> DownloadUnknownLengthAsync(DownloadItem item,HttpResponseMessage response,string tempFile,string finalFile,bool overwrite)
+        private async Task<bool> DownloadUnknownLengthAsync(DownloadItem item,HttpResponseMessage response,string tempFile,string finalFile,bool overwrite,CancellationToken cancellationToken)
         {
             if (response.Content.Headers.ContentRange!=null ||
                 (response.Version.Major<2 && response.Headers.TransferEncodingChunked!=true))
@@ -671,8 +721,7 @@ namespace DownloadManagerH.Models
             item.Parts.Clear();
             if(IsStopped(item)){item.Status=DownloadStatus.Stopped;return false;}
 
-            using var stop=new CancellationTokenSource();
-            if(!unknownStreams.TryAdd(item,stop))throw new IOException("دانلود در حال اجراست.");
+            using var stop=CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             bool committed=false,tempOwned=false,stageOwned=false;
             string? stage=null;
             long actual=0;
@@ -752,16 +801,15 @@ namespace DownloadManagerH.Models
             catch(Exception ex) when((ex is OperationCanceledException or IOException or HttpRequestException)&&(stop.IsCancellationRequested||IsStopped(item))){return false;}
             finally
             {
-                unknownStreams.TryRemove(item,out _);
-                try{if(stageOwned&&stage!=null && File.Exists(stage))File.Delete(stage);}catch(Exception ex) when(ex is IOException or UnauthorizedAccessException){_logger.LogWarning("پاک‌سازی موقت مقصد انجام نشد: "+ex.GetType().Name);}
+                 try{if(stageOwned&&stage!=null && File.Exists(stage))File.Delete(stage);}catch(Exception ex) when(ex is IOException or UnauthorizedAccessException){_logger.LogWarning("پاک‌سازی موقت مقصد انجام نشد: "+ex.GetType().Name);}
                 try{if(tempOwned&&File.Exists(tempFile))File.Delete(tempFile);}catch(Exception ex) when(ex is IOException or UnauthorizedAccessException){_logger.LogWarning("پاک‌سازی موقت انجام نشد: "+ex.GetType().Name);}
                 if(!committed){item.TotalBytes=0;item.DownloadedBytes=0;item.Progress=0;item.IsLengthUnknown=true;}
             }
         }
 
-        private async Task DownloadPartAsync(DownloadItem item, DownloadPart part, string tempFile, Action<int> record, System.Collections.Concurrent.ConcurrentBag<string> currentDownloadErrors)
+        private async Task DownloadPartAsync(DownloadItem item, DownloadPart part, string tempFile, Action<int> record, System.Collections.Concurrent.ConcurrentBag<string> currentDownloadErrors, CancellationToken stop)
         {
-            if (part.Status == PartStatus.Completed) return;
+            if (stop.IsCancellationRequested || IsStopped(item) || part.Status == PartStatus.Completed) return;
             part.Status = PartStatus.Downloading;
             
             PooledHttpClient pooledClient = null;
@@ -777,7 +825,7 @@ namespace DownloadManagerH.Models
                 var host = uri.Host;
                 var client = item.RemotePublicDownload ? H.Core.RemoteDownloadPolicy.Client : item.AuthorizedDirectVideo ? VideoDownloadSource.Client :
                     FileLinkInfo.EpisodeName(item.Url) != null ? FileLinkInfo.EpisodeClient :
-                    (pooledClient = await _connectionPool.GetHttpClientAsync(host)).Client;
+                    (pooledClient = await _connectionPool.GetHttpClientAsync(host, stop)).Client;
                 
                 // ثبت فایل موقت برای پاک‌سازی
                 _resourceManager.RegisterTempFile(tempFile);
@@ -790,29 +838,38 @@ namespace DownloadManagerH.Models
                     req.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(offset, part.End);
                     if (item.Validator != null) req.Headers.TryAddWithoutValidation("If-Range", item.Validator);
                 }
-                using var res = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead);
+                using var res = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, stop);
                 if (item.AuthorizedDirectVideo) VideoDownloadSource.ValidateResponse(item, res);
+                if (item.CanResume && (res.StatusCode is System.Net.HttpStatusCode.RequestedRangeNotSatisfiable or System.Net.HttpStatusCode.PreconditionFailed))
+                    item.ValidatorInvalid = true;
                 res.EnsureSuccessStatusCode();
                 var range = res.Content.Headers.ContentRange;
                 if (item.CanResume && (res.StatusCode != System.Net.HttpStatusCode.PartialContent ||
-                    range?.Unit != "bytes" || range.From != offset || range.To != part.End || range.Length != item.TotalBytes))
+                    range?.Unit != "bytes" || range.From != offset || range.To != part.End || range.Length != item.TotalBytes ||
+                    ChangedValidator(item, res) ||
+                    res.Content.Headers.ContentEncoding.Any(e=>!e.Equals("identity", StringComparison.OrdinalIgnoreCase))))
                 {
-                    if (res.StatusCode == System.Net.HttpStatusCode.OK) item.ValidatorInvalid = true;
+                    item.ValidatorInvalid = true;
                     throw new IOException("محتوای سرور یا محدوده درخواست تغییر کرد. دوباره تلاش کنید.");
                 }
                 if (!item.CanResume && res.StatusCode != System.Net.HttpStatusCode.OK)
                     throw new IOException("پاسخ دانلود کامل معتبر نیست.");
                 long remaining = part.End - offset + 1;
                 if (res.Content.Headers.ContentLength is long length && length != remaining)
+                {
+                    if (item.CanResume) item.ValidatorInvalid = true;
                     throw new IOException("طول بخش نادرست است.");
+                }
+                if (!item.CanResume && ChangedValidator(item, res))
+                    throw new IOException("نسخه فایل از زمان بررسی تغییر کرده است.");
                 var directory = Path.GetDirectoryName(tempFile);
                 if (!string.IsNullOrEmpty(directory) && !Directory.Exists(directory))
                     Directory.CreateDirectory(directory);
                 
                 // استفاده از buffer pool برای بهتر بودن عملکرد
-                using var fs = new FileStream(tempFile, FileMode.OpenOrCreate, FileAccess.Write, FileShare.Write);
+                using var fs = new FileStream(tempFile, FileMode.OpenOrCreate, FileAccess.Write, FileShare.Write, 1, FileOptions.Asynchronous | FileOptions.RandomAccess);
                 fs.Seek(part.Start + part.Downloaded, SeekOrigin.Begin);
-                using var stream = await res.Content.ReadAsStreamAsync();
+                using var stream = await res.Content.ReadAsStreamAsync(stop);
                 
                 // استفاده از performance manager برای tracking
                 using var performanceTracker = _resourceManager.GetResource<PerformanceManager>("PerformanceManager")?.StartTracking($"DownloadPart_{part.Index}");
@@ -825,21 +882,41 @@ namespace DownloadManagerH.Models
                         part.Status = PartStatus.Pending;
                         return;
                     }
-                    int read = await stream.ReadAsync(buffer, 0, (int)Math.Min(buffer.Length, remaining));
+                    using var idle = CancellationTokenSource.CreateLinkedTokenSource(stop);
+                    idle.CancelAfter(TimeSpan.FromSeconds(60));
+                    int read;
+                    try { read = await stream.ReadAsync(buffer.AsMemory(0, (int)Math.Min(buffer.Length, remaining)), idle.Token); }
+                    catch (OperationCanceledException) when (!stop.IsCancellationRequested)
+                    { throw new IOException("خواندن بخش بیش از یک دقیقه متوقف شد."); }
                     if (read == 0) throw new EndOfStreamException("اتصال قبل از تکمیل بخش قطع شد.");
                     if(!await speedLimiter.WaitAsync(read,()=>Settings.GlobalSpeedLimitKiB*1024L,
-                        ()=>item.Status is DownloadStatus.Paused or DownloadStatus.Stopped))
+                        ()=>item.Status is DownloadStatus.Paused or DownloadStatus.Stopped, stop))
                     {
                         part.Status=PartStatus.Pending;
                         return;
                     }
-                    await fs.WriteAsync(buffer, 0, read);
+                    await fs.WriteAsync(buffer.AsMemory(0, read), stop);
                     remaining -= read;
                     part.Downloaded += read;
                     record(read);
                     if (part.Downloaded % 1048576 < read) SaveDownloads();
                 }
+                if (res.Content.Headers.ContentLength == null)
+                {
+                    using var end = CancellationTokenSource.CreateLinkedTokenSource(stop);
+                    end.CancelAfter(TimeSpan.FromSeconds(60));
+                    if (await stream.ReadAsync(buffer.AsMemory(0, 1), end.Token) != 0)
+                    {
+                        item.ValidatorInvalid = true;
+                        throw new IOException("بدنه بخش از محدوده اعلام شده بلندتر است.");
+                    }
+                }
+                await fs.FlushAsync(stop);
                 part.Status = PartStatus.Completed;
+            }
+            catch (OperationCanceledException) when (stop.IsCancellationRequested || IsStopped(item))
+            {
+                part.Status = PartStatus.Pending;
             }
             catch (IOException ex)
             {
@@ -869,7 +946,7 @@ namespace DownloadManagerH.Models
             {
                 if(item.Status==DownloadStatus.Completed)return;
                 item.Status=item.CanResume?DownloadStatus.Paused:DownloadStatus.Stopped;
-                if(unknownStreams.TryGetValue(item,out var transfer))
+                if(running.TryGetValue(item,out var transfer))
                     try{transfer.Cancel();}catch(ObjectDisposedException){}
             }
             

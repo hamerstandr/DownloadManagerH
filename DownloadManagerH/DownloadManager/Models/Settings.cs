@@ -27,8 +27,11 @@ namespace DownloadManagerH.Models
         private static string _settingsFilePath => Path.Combine(DataDirectory, "settings.json");
 
         // ==================== تنظیمات اصلی ====================
-        public static int ParallelParts { get; set; } = 4;
-        public static int MaxConcurrentDownloadsLimit { get; set; } = 5; public static int GlobalSpeedLimitKiB { get; set; } = 0;
+        private static int parallelParts = 4, maxConcurrentDownloads = 5, connectionsPerDownload = 3;
+        private static int ValidCount(int value, int fallback) => value <= 0 ? fallback : Math.Min(32, value);
+        public static int ParallelParts { get => parallelParts; set => parallelParts = ValidCount(value, 4); }
+        public static int MaxConcurrentDownloadsLimit { get => maxConcurrentDownloads; set => maxConcurrentDownloads = ValidCount(value, 5); }
+        public static int GlobalSpeedLimitKiB { get; set; } = 0;
         public static bool EnableStartup { get; set; } = false;
         public static bool MonitorClipboard { get; set; } = false;
         public static bool AddDownloadsDirectly { get; set; } = false; public static bool BrowserBridgeEnabled { get; set; } = false;
@@ -37,7 +40,7 @@ namespace DownloadManagerH.Models
         public static bool RightToLeftLayout { get; set; }
         public static string Language { get; set; } = "fa";
         public static string ThemeColor { get; set; } = "#4caf50";
-        public static int CountConctionDownloads { get; set; } = 3;
+        public static int CountConctionDownloads { get => connectionsPerDownload; set => connectionsPerDownload = ValidCount(value, 3); }
         public static string PluginApiToken { get; set; } = GenerateApiToken();
         
         public static string DefaultDownloadPath { get; set; } = Path.Combine(
@@ -317,11 +320,12 @@ namespace DownloadManagerH.Models
                             ? GenerateApiToken()
                             : settingsData.PluginApiToken;
                         
-                        // Sync new properties if they exist in loaded data
-                        if (settingsData.MaxConcurrentDownloads != 0)
-                            MaxConcurrentDownloadsLimit = settingsData.MaxConcurrentDownloads;
-                        // Older settings may only contain the legacy key.
+                        // Use the legacy key only when the current preference is absent.
+                        // A deserializer default must not overwrite the user's current value.
                         using var saved = JsonDocument.Parse(json);
+                        if (!saved.RootElement.TryGetProperty(nameof(MaxConcurrentDownloadsLimit), out _) &&
+                            saved.RootElement.TryGetProperty(nameof(SettingsData.MaxConcurrentDownloads), out _))
+                            MaxConcurrentDownloadsLimit = settingsData.MaxConcurrentDownloads;
                         if (!saved.RootElement.TryGetProperty(nameof(MonitorClipboard), out _))
                             MonitorClipboard = settingsData.EnableClipboardMonitoring;
                     }

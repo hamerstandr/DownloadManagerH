@@ -562,6 +562,7 @@ namespace DownloadManagerH.Windows
         private void RefreshGroupMenuItems()
         {
             GroupMenuItems.Clear();
+            GroupColorConverter.SetPalette(Array.Empty<KeyValuePair<string, string>>());
             // Load groups from groups.json
             var groupsFile = "groups.json";
             if (File.Exists(groupsFile))
@@ -570,6 +571,7 @@ namespace DownloadManagerH.Windows
                 var groups = System.Text.Json.JsonSerializer.Deserialize<System.Collections.Generic.List<GroupManagerWindow.DownloadGroup>>(json);
                 if (groups != null)
                 {
+                    GroupColorConverter.SetPalette(groups.Select(g => new KeyValuePair<string, string>(g.Name, g.Color)));
                     foreach (var g in groups)
                     {
                         // Pick an emoji/color for each group (for demo: blue/green/...) based on index or color)
@@ -594,6 +596,7 @@ namespace DownloadManagerH.Windows
             var win = new GroupManagerWindow();
             win.ShowDialog();
             RefreshGroupMenuItems();
+            dgDownloads.Items.Refresh(); // Re-evaluate group palette bindings after a rename/color edit.
         }
 
         private void MenuChangeGroup_Click(object sender, RoutedEventArgs e)

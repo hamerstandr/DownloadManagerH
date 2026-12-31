@@ -13,11 +13,11 @@
     <Button x:Name="ClearLinks" Click="BtnDeselectAll_Click" Style="{StaticResource DmSecondaryButton}"><StackPanel Orientation="Horizontal"><Rectangle Width="20" Height="20" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmCloseIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><TextBlock Text="لغو انتخاب همه" Margin="6,0,0,0" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></StackPanel></Button>
    </WrapPanel>
   </StackPanel>
-  <DataGrid ColumnHeaderStyle="{StaticResource DmGridHeaderStyle}" Foreground="{DynamicResource DmText}" x:Name="dgLinks" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False" SelectionMode="Extended" RowHeight="36" RowBackground="{DynamicResource DmRow}" AlternatingRowBackground="{DynamicResource DmAlternateRow}" AlternationCount="2">
+  <DataGrid CellStyle="{StaticResource DmGridCellStyle}" ColumnHeaderStyle="{StaticResource DmGridHeaderStyle}" Foreground="{DynamicResource DmText}" x:Name="dgLinks" Grid.Row="1" AutoGenerateColumns="False" CanUserAddRows="False" SelectionMode="Extended" MinRowHeight="38" RowHeight="NaN" RowBackground="{DynamicResource DmRow}" AlternatingRowBackground="{DynamicResource DmAlternateRow}" AlternationCount="2">
    <DataGrid.Columns>
     <DataGridTemplateColumn Header="انتخاب" Width="66"><DataGridTemplateColumn.CellTemplate><DataTemplate><dmcheck:ConfirmCheckBox Style="{StaticResource DmCheckBox}" Template="{StaticResource DmCheckTemplate}" IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="انتخاب پیوند"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
-    <DataGridTextColumn Header="پیوند" Binding="{Binding Url}" Width="*"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="FlowDirection" Value="LeftToRight"/><Setter Property="TextTrimming" Value="CharacterEllipsis"/><Setter Property="VerticalAlignment" Value="Center"/></Style></DataGridTextColumn.ElementStyle></DataGridTextColumn>
-    <DataGridTextColumn Header="نوع فایل" Binding="{Binding FileType}" Width="100"/>
+    <DataGridTextColumn Header="پیوند" HeaderStyle="{StaticResource DmGridLtrHeader}" Binding="{Binding Url}" Width="*" ElementStyle="{StaticResource DmGridLinkText}"/>
+    <DataGridTextColumn Header="نوع فایل" Binding="{Binding FileType}" Width="100" ElementStyle="{StaticResource DmGridLtrText}"/>
    </DataGrid.Columns>
   </DataGrid>
   <StackPanel Grid.Row="2" Margin="0,6,0,0">

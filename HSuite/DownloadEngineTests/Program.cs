@@ -32,11 +32,19 @@ Console.WriteLine("PASS per-browser native host manifests, exact allowlisted ext
 if(!QueuePresentation.SameDownloadUrl("https://example.com/archive.zip","https://example.com/archive.zip")||QueuePresentation.SameDownloadUrl("https://example.com/archive.zip","https://example.com/different.zip")||QueuePresentation.SameDownloadUrl("https://example.com/archive.zip?x=1","https://example.com/archive.zip?x=2"))throw new Exception("handoff URL equality failed");
 Console.WriteLine("PASS transfer handoff requires same original URL, including exact query");
 var data=new byte[512*1024]; new Random(41).NextBytes(data);
+var activeRanges=new System.Collections.Concurrent.ConcurrentDictionary<string,int>();
+var peakRanges=new System.Collections.Concurrent.ConcurrentDictionary<string,int>();
+int stallEnabled=1;
+int changedEnabled=1;
 using var listener=new HttpListener(); listener.Prefixes.Add("http://127.0.0.1:24681/"); listener.Start();
 var loop=Task.Run(async()=>{while(listener.IsListening){HttpListenerContext ctx;try{ctx=await listener.GetContextAsync();}catch{break;}_=Task.Run(async()=>{
+ string? counted=null;
  try{
   string? route=ctx.Request.Url?.AbsolutePath;
-  bool slow=route=="/slow-ranges"; bool ranges=slow||route=="/ranges";
+  if(route=="/redirect-ranges"){ctx.Response.Redirect("/ranges");return;}
+  bool bench=route is "/bench-one" or "/bench-four" or "/bench-bound";
+  bool stall=route=="/stall-ranges"&&Volatile.Read(ref stallEnabled)==1;
+  bool slow=route=="/slow-ranges"||bench||stall; bool ranges=slow||route is "/ranges" or "/stall-ranges" or "/changed-validator" or "/no-validator-ranges";
   bool chunked=route is "/chunked" or "/slow-chunked" or "/empty-chunked";
   if(route=="/unknown-range"){
     ctx.Response.StatusCode=206;ctx.Response.Headers["Content-Range"]="bytes 0-0/*";ctx.Response.ContentLength64=1;
@@ -44,16 +52,38 @@ var loop=Task.Run(async()=>{while(listener.IsListening){HttpListenerContext ctx;
   }
   long start=0,end=data.Length-1;string? header=ctx.Request.Headers["Range"];
   if(ranges&&header?.StartsWith("bytes=")==true){var parts=header[6..].Split('-');start=long.Parse(parts[0]);end=string.IsNullOrEmpty(parts[1])?end:long.Parse(parts[1]);ctx.Response.StatusCode=206;ctx.Response.Headers["Content-Range"]=$"bytes {start}-{end}/{data.Length}";}
-  if(chunked)ctx.Response.SendChunked=true;else ctx.Response.ContentLength64=end-start+1;ctx.Response.Headers["ETag"]="\"fixture-v1\"";if(ranges)ctx.Response.Headers["Accept-Ranges"]="bytes";
+  if(chunked)ctx.Response.SendChunked=true;else ctx.Response.ContentLength64=end-start+1;
+  if(route!="/no-validator-ranges")ctx.Response.Headers["ETag"]=route=="/changed-validator"&&end>start&&Volatile.Read(ref changedEnabled)==1?"\"fixture-v2\"":"\"fixture-v1\"";
+  if(ranges)ctx.Response.Headers["Accept-Ranges"]="bytes";
+  if(bench&&header!=null&&end>start){counted=route!;int active=activeRanges.AddOrUpdate(counted,1,(_,n)=>n+1);peakRanges.AddOrUpdate(counted,active,(_,n)=>Math.Max(n,active));}
   if(ctx.Request.HttpMethod!="HEAD"){
     if(route=="/empty-chunked")return;
     if(route=="/slow-chunked"){for(long offset=start;offset<=end;){int count=(int)Math.Min(8192,end-offset+1);await ctx.Response.OutputStream.WriteAsync(data.AsMemory((int)offset,count));await ctx.Response.OutputStream.FlushAsync();offset+=count;await Task.Delay(45);}}
     else if(!slow)await ctx.Response.OutputStream.WriteAsync(data.AsMemory((int)start,(int)(end-start+1)));
-    else for(long offset=start;offset<=end;){int count=(int)Math.Min(8192,end-offset+1);await ctx.Response.OutputStream.WriteAsync(data.AsMemory((int)offset,count));await ctx.Response.OutputStream.FlushAsync();offset+=count;await Task.Delay(45);}
+    else for(long offset=start;offset<=end;){
+      int count=(int)Math.Min(8192,end-offset+1);
+      if(stall&&end>start&&offset>start){await Task.Delay(TimeSpan.FromSeconds(20));return;}
+      await ctx.Response.OutputStream.WriteAsync(data.AsMemory((int)offset,count));await ctx.Response.OutputStream.FlushAsync();offset+=count;
+      if(offset<=end)await Task.Delay(45);
+    }
   }
- }catch{}finally{ctx.Response.Close();}
+ }catch{}finally{if(counted!=null)activeRanges.AddOrUpdate(counted,0,(_,n)=>n-1);ctx.Response.Close();}
  });}});
-DownloadManagerH.App.appName="HSuite-EngineQA-"+Guid.NewGuid().ToString("N");Settings.DefaultDownloadPath=Path.Combine(Settings.DataDirectory,"downloads");using var manager=new DownloadManagerH.Models.DownloadManager(LoggerFactory.CreateMemoryLogger());
+DownloadManagerH.App.appName="HSuite-EngineQA-"+Guid.NewGuid().ToString("N");Settings.DefaultDownloadPath=Path.Combine(Settings.DataDirectory,"downloads");
+Settings.ParallelParts=0;Settings.CountConctionDownloads=0;Settings.MaxConcurrentDownloadsLimit=-1;
+if(Settings.ParallelParts!=4||Settings.CountConctionDownloads!=3||Settings.MaxConcurrentDownloadsLimit!=5)
+    throw new Exception("Invalid concurrency preferences did not recover to safe defaults");
+Settings.CountConctionDownloads=10;Settings.MaxConcurrentDownloadsLimit=2;
+Settings.Save();Settings.CountConctionDownloads=3;Settings.MaxConcurrentDownloadsLimit=5;Settings.Load();
+if(Settings.CountConctionDownloads!=10||Settings.MaxConcurrentDownloadsLimit!=2)throw new Exception("Concurrency preferences were not preserved");
+var settingsPath=Path.Combine(Settings.DataDirectory,"settings.json");
+var savedSettings=System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(settingsPath))!.AsObject();
+savedSettings["MaxConcurrentDownloads"]=9;File.WriteAllText(settingsPath,savedSettings.ToJsonString());Settings.Load();
+if(Settings.MaxConcurrentDownloadsLimit!=2)throw new Exception("Legacy default overwrote modern concurrency preference");
+savedSettings.Remove("MaxConcurrentDownloadsLimit");savedSettings["MaxConcurrentDownloads"]=2;
+File.WriteAllText(settingsPath,savedSettings.ToJsonString());Settings.Load();
+if(Settings.MaxConcurrentDownloadsLimit!=2)throw new Exception("Legacy concurrency preference not recovered");
+using var manager=new DownloadManagerH.Models.DownloadManager(LoggerFactory.CreateMemoryLogger());
 try{
  foreach(var mode in new[]{"ranges","no-ranges"}){
   var item=new DownloadItem{Url="http://127.0.0.1:24681/"+mode,FileName=mode+".bin",SavePath=Settings.DefaultDownloadPath,ParallelParts=4};manager.AddDownload(item);
@@ -179,6 +209,89 @@ try{
  bool resumedIntegrity=File.Exists(finished)&&SHA256.HashData(File.ReadAllBytes(finished)).SequenceEqual(SHA256.HashData(data));
  if(!resumed||!resumedIntegrity||paused.DownloadedBytes!=data.Length)throw new Exception("Resume integrity failed");
  Console.WriteLine($"PASS pause at {partial} bytes; duplicate start rejected; resumed SHA-256 verified");
+
+ // Deliberate per-connection pacing: same bytes, same delay, one part vs four.
+ // Exclude the 0-0 metadata probe from measured peak body concurrency.
+ var serial=Fixture("bench-one","benchmark-single.bin");serial.ParallelParts=1;
+ var parallel=Fixture("bench-four","benchmark-four.bin");parallel.ParallelParts=4;
+ var timing=System.Diagnostics.Stopwatch.StartNew();
+ if(!await manager.StartDownloadAsync(serial).WaitAsync(TimeSpan.FromSeconds(20))||!Exact(serial)||serial.Parts.Count!=1)
+    throw new Exception("Single connection benchmark integrity");
+ var serialMs=timing.ElapsedMilliseconds;timing.Restart();
+ if(!await manager.StartDownloadAsync(parallel).WaitAsync(TimeSpan.FromSeconds(20))||!Exact(parallel)||parallel.Parts.Count!=4)
+    throw new Exception("Four connection benchmark integrity");
+ var parallelMs=timing.ElapsedMilliseconds;
+ if(peakRanges.GetValueOrDefault("/bench-one")!=1||peakRanges.GetValueOrDefault("/bench-four")!=4||
+    serialMs < parallelMs*1.5)throw new Exception($"No measured parallel benefit: {serialMs}/{parallelMs}ms, peak={peakRanges.GetValueOrDefault("/bench-four")}");
+ Console.WriteLine($"PASS measured local per-connection latency: single={serialMs}ms, four={parallelMs}ms, speedup={serialMs/(double)Math.Max(1,parallelMs):F2}x, peak concurrent ranged bodies=4, exact SHA-256");
+
+ var bounded=Fixture("bench-bound","benchmark-bounded.bin");bounded.ParallelParts=64;
+ var boundedTask=manager.StartDownloadAsync(bounded);
+ int peakLease=0;
+ while(!boundedTask.IsCompleted){
+    peakLease=Math.Max(peakLease,manager.GetResourceStatistics().ConnectionPoolStats?.ActiveConnections??0);
+    await Task.Delay(10);
+ }
+ if(!await boundedTask||!Exact(bounded)||bounded.Parts.Count!=32||peakLease>10||peakLease<2)
+    throw new Exception($"Part/connection bounds violated: parts={bounded.Parts.Count}, active leases={peakLease}");
+ Console.WriteLine($"PASS configured 64 request clamped to 32 parts, active pooled connections capped at 10 (observed={peakLease}), exact SHA-256");
+ var redirected=Fixture("redirect-ranges","redirect.bin");
+ if(!await manager.StartDownloadAsync(redirected)||!Exact(redirected)||redirected.Parts.Count!=4)
+    throw new Exception("Ordinary local direct redirect did not preserve range");
+ var unvalidated=Fixture("no-validator-ranges","no-validator.bin");
+ if(!await manager.StartDownloadAsync(unvalidated)||!Exact(unvalidated)||unvalidated.CanResume||unvalidated.Parts.Count!=1)
+    throw new Exception("Unvalidated range did not safely fall back");
+ var checksumSafe=Fixture("no-validator-ranges","no-validator-hash.bin");
+ checksumSafe.ExpectedSha256=Convert.ToHexString(SHA256.HashData(data));
+ if(!await manager.StartDownloadAsync(checksumSafe)||!Exact(checksumSafe)||checksumSafe.Parts.Count!=4||checksumSafe.VerifiedSha256!=checksumSafe.ExpectedSha256)
+    throw new Exception("Trusted checksum parallel path failed without validator");
+ var changed=Fixture("changed-validator","changed-range.bin");
+ if(await manager.StartDownloadAsync(changed)||File.Exists(Target(changed))||changed.CanResume)
+    throw new Exception("Contradictory range ETag accepted");
+ Volatile.Write(ref changedEnabled,0);
+ if(!await manager.StartDownloadAsync(changed)||!Exact(changed))
+    throw new Exception("Changed representation retry failed");
+ var damaged=Fixture("ranges","damaged-part-layout.bin");
+ damaged.TransferId=Guid.NewGuid();damaged.CanResume=true;damaged.TotalBytes=data.Length;damaged.Validator="\"fixture-v1\"";
+ damaged.Parts=new(){new DownloadPart{Index=0,Start=0,End=data.Length/2-1,Downloaded=data.Length/2},new DownloadPart{Index=1,Start=0,End=data.Length/2-1,Downloaded=data.Length/2}};
+ File.WriteAllBytes(Part(damaged),new byte[data.Length]);
+ if(!await manager.StartDownloadAsync(damaged)||!Exact(damaged))
+    throw new Exception("Invalid persisted part layout not rebuilt");
+ Console.WriteLine("PASS direct redirect, no-validator single fallback, contradictory ETag invalidation/retry and invalid persisted part map recovery");
+
+ // The two simultaneous transfer slots are independent of the ten connections/transfer setting.
+ var queuedFirst=Fixture("stall-ranges","queued-first.bin");
+ var queuedSecond=Fixture("stall-ranges","queued-second.bin");
+ var waitingItem=Fixture("stall-ranges","queued-third.bin");
+ var activeFirst=manager.StartDownloadAsync(queuedFirst);var activeSecond=manager.StartDownloadAsync(queuedSecond);var waitingTask=manager.StartDownloadAsync(waitingItem);
+ for(int i=0;i<500&&(queuedFirst.DownloadedBytes==0||queuedSecond.DownloadedBytes==0);i++)await Task.Delay(10);
+ if(queuedFirst.DownloadedBytes<=0||queuedSecond.DownloadedBytes<=0||waitingItem.Status==DownloadStatus.Downloading||waitingItem.DownloadedBytes!=0)
+    throw new Exception("MaxConcurrentDownloadsLimit ignored");
+ manager.PauseDownload(waitingItem);
+ if(await waitingTask.WaitAsync(TimeSpan.FromSeconds(3)))throw new Exception("Queued pause incorrectly reported completion");
+ manager.PauseDownload(queuedFirst);manager.PauseDownload(queuedSecond);
+ if((await Task.WhenAll(activeFirst,activeSecond).WaitAsync(TimeSpan.FromSeconds(5))).Any(x=>x))
+    throw new Exception("Paused slot incorrectly completed");
+ Console.WriteLine("PASS independent max simultaneous downloads=2 vs connections per transfer=10; third transfer remained queued and canceled before I/O");
+
+ // Pause while the server is deliberately silent AFTER a partial ranged body.
+ var stalled=Fixture("stall-ranges","stalled-pause.bin");
+ var stallTask=manager.StartDownloadAsync(stalled);
+ for(int i=0;i<500&&stalled.DownloadedBytes==0;i++)await Task.Delay(10);
+ if(stalled.DownloadedBytes<=0||stalled.DownloadedBytes>=data.Length)throw new Exception("Stall fixture not observed");
+ var pauseWatch=System.Diagnostics.Stopwatch.StartNew();
+ manager.PauseDownload(stalled);
+ if(await stallTask.WaitAsync(TimeSpan.FromSeconds(5))||stalled.Status!=DownloadStatus.Paused||File.Exists(Target(stalled)))
+    throw new Exception("Stalled range pause failed");
+ var pauseMs=pauseWatch.ElapsedMilliseconds;
+ Volatile.Write(ref stallEnabled,0);
+ if(!await manager.StartDownloadAsync(stalled).WaitAsync(TimeSpan.FromSeconds(10))||!Exact(stalled))
+    throw new Exception("Stalled range resume integrity");
+ manager.SaveDownloads();
+ var partsState=System.Text.Json.JsonSerializer.Deserialize<List<DownloadItem>>(File.ReadAllText(DownloadManagerH.Models.DownloadManager.SaveFilePath))!;
+ if(partsState.Single(i=>i.FileName=="benchmark-four.bin").ParallelParts!=4)
+    throw new Exception("Parallel part setting lost on serialization");
+ Console.WriteLine($"PASS paused blocked range read in {pauseMs}ms (server silent for 20s), resumed exact SHA-256, serialized part count retained");
  // Both known ranged and unknown-size streams must share one aggregate budget.
  Settings.GlobalSpeedLimitKiB=256;
  try{

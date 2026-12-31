@@ -129,7 +129,7 @@
                         <!-- زمان‌بندی: تعیین تاریخ و زمان -->
                         <StackPanel x:Name="panelDateTime" Orientation="Vertical" Margin="8,0,0,10" Visibility="Collapsed">
                             <TextBlock Text="تاریخ:" VerticalAlignment="Center"/>
-                            <DatePicker Style="{StaticResource DmDatePicker}" x:Name="dpDate" Width="120" Margin="10,0"/>
+                            <DatePicker Style="{StaticResource DmDatePicker}" x:Name="dpDate" Width="154" Margin="10,0"/>
                             <TextBlock Text="ساعت شروع:" VerticalAlignment="Center" Margin="10,0,0,0"/>
                             <TextBox x:Name="txtDateTimeTime" Width="80" Margin="10,0" ToolTip="فرمت: HH:mm"/>
                         </StackPanel>
@@ -157,7 +157,7 @@
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                         <TextBlock Text="حداکثر دانلود همزمان:" VerticalAlignment="Center"/>
-                        <local1:NumericUpDown x:Name="numGroupConcurrent" Width="80" Margin="10,0" Min="1" Max="{x:Static models:Settings.MaxConcurrentDownloadsLimit}" Value="4"/>
+                        <local1:NumericUpDown x:Name="numGroupConcurrent" Width="146" Margin="10,0" Min="1" Max="{x:Static models:Settings.MaxConcurrentDownloadsLimit}" Value="4"/>
                     </StackPanel>
                     <ListBox Style="{StaticResource DmListBox}" x:Name="lstGroupDownloads" MinHeight="140" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                         <ListBox.ItemTemplate>

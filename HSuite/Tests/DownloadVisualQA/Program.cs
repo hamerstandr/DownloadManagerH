@@ -32,6 +32,9 @@ internal static class Program
   foreach(var theme in new[]{"ModernThemeEnhanced","DarkTheme"})
   {
    app.Resources.MergedDictionaries.Clear();
+   app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/H.UI;component/SuiteControls.xaml") });
+   H.UI.SuiteControls.ApplyPalette(app.Resources, theme=="DarkTheme");
+   GroupColorConverter.SetPalette(new[] { new KeyValuePair<string,string>("آزمایشی", "#F8DC4E") });
    foreach(var name in new[]{"ModernTheme","ColorfulIcons","DownloadGlass",theme})
     app.Resources.MergedDictionaries.Add(new ResourceDictionary{Source=new Uri("pack://application:,,,/DownloadManagerH;component/res/"+name+".xaml")});
    foreach(var large in new[]{false,true})
@@ -83,6 +86,41 @@ internal static class Program
        item.IsLengthUnknown=true;item.Status=DownloadStatus.Downloading;Layout(root,width,height);
        if(meter.Visibility!=Visibility.Collapsed || item.RemainingTime!="—")throw new Exception("Unknown length");
       }
+      if(name=="DownloadDetailsWindow" && tab==1)
+      {
+       var slider=(Slider)window.FindName("sliderSpeedLimit");
+       slider.ApplyTemplate();
+       var track=(System.Windows.Controls.Primitives.Track)slider.Template.FindName("PART_Track",slider);
+       slider.Value=0;Layout(root,width,height);
+       double left=track.Thumb.TranslatePoint(new Point(0,0),slider).X;
+       slider.Value=slider.Maximum;Layout(root,width,height);
+       double right=track.Thumb.TranslatePoint(new Point(0,0),slider).X;
+       if(track.Thumb.ActualWidth<20||right-left<100||slider.FlowDirection!=FlowDirection.LeftToRight)
+           throw new Exception("Slider geometry or direction");
+       slider.Value=slider.Maximum/2;Layout(root,width,height);
+       Render(root,Path.Combine(args[1],$"{theme}-{width}-speed-slider.png"),width-16,height-42);
+       Console.WriteLine("PASS speed slider native track travel and thumb size");
+      }
+      if(name=="LogViewerWindow")
+      {
+       var date=(DatePicker)window.FindName("dpFromDate");date.ApplyTemplate();
+       var box=(System.Windows.Controls.Primitives.DatePickerTextBox)date.Template.FindName("PART_TextBox",date);
+       if(box.Foreground is not SolidColorBrush dateInk||date.Background is not SolidColorBrush dateSurface||
+          Ratio(dateInk.Color,dateSurface.Color)<4.5||date.ActualHeight<36)throw new Exception("Date entry contrast or height");
+       var popup=(System.Windows.Controls.Primitives.Popup)date.Template.FindName("PART_Popup",date);
+       if(popup.Child is not Calendar calendar)throw new Exception("Calendar popup missing");
+       calendar.ApplyTemplate();calendar.Measure(new Size(300,300));calendar.Arrange(new Rect(0,0,300,300));calendar.UpdateLayout();
+       var calendarItem=(System.Windows.Controls.Primitives.CalendarItem)calendar.Template.FindName("PART_CalendarItem",calendar);
+       calendarItem.ApplyTemplate();calendar.UpdateLayout();
+       var month=(Grid)calendarItem.Template.FindName("PART_MonthView",calendarItem);
+       if(month.Children.Count!=49)throw new Exception("Calendar month grid must have 7 titles and 42 date cells: "+month.Children.Count);
+       Render(calendar,Path.Combine(args[1],$"{theme}-{width}-calendar.png"),300,300);
+       calendar.DisplayMode=CalendarMode.Year;calendar.UpdateLayout();
+       var periods=(Grid)calendarItem.Template.FindName("PART_YearView",calendarItem);
+       if(periods.Children.Count!=12)throw new Exception("Year navigation");
+       calendar.DisplayMode=CalendarMode.Month;
+       Console.WriteLine("PASS native date entry and calendar month/year templates");
+      }
       if(name=="BulkAddDialog")
       {
        var box=(CheckBox)window.FindName("startImmediately");
@@ -94,6 +132,14 @@ internal static class Program
        if(rowGlyph.FlowDirection!=FlowDirection.LeftToRight||rowGlyph.Visibility!=Visibility.Visible)throw new Exception("RTL row tick");
        var links=(DataGrid)window.FindName("dgLinks");var top=rowCheck.TranslatePoint(new Point(0,0),links).Y;
        if(top<0||top+rowCheck.ActualHeight>links.ActualHeight+1)throw new Exception("Clipped group-selection row");
+       var typeText=Descendants<TextBlock>(links).Single(t=>t.Text=="zip");
+       var urlText=Descendants<TextBlock>(links).Single(t=>t.Text=="https://example.test/fixture.zip");
+       if(typeText.TextAlignment!=TextAlignment.Center||urlText.FlowDirection!=FlowDirection.LeftToRight||
+          urlText.TextAlignment!=TextAlignment.Left||typeText.TextWrapping!=TextWrapping.NoWrap||
+          Math.Abs(typeText.TranslatePoint(new Point(0,typeText.ActualHeight/2),links).Y-
+                   urlText.TranslatePoint(new Point(0,urlText.ActualHeight/2),links).Y)>2)
+           throw new Exception("Bulk grid alignment");
+       Console.WriteLine("PASS header/cell type and link alignment");
 
 
        Render(root,Path.Combine(args[1],$"{theme}-{width}-checked.png"),width-16,height-42);
@@ -107,7 +153,7 @@ internal static class Program
         window.FlowDirection=direction;
         queue.SelectedIndex=selected?0:-1;Layout(root,width,height);
         var group=Descendants<TextBlock>(queue).Single(t=>t.Text=="آزمایشی");
-        if(group.Foreground is not SolidColorBrush ink || VisualTreeHelper.GetParent(group) is not Border badge || badge.Background is not SolidColorBrush surface || Ratio(ink.Color,surface.Color)<4.5 || group.ActualWidth<=0)throw new Exception("Unreadable group name");
+        if(group.Foreground is not SolidColorBrush ink || VisualTreeHelper.GetParent(group) is not Border badge || badge.Background is not SolidColorBrush surface || Ratio(ink.Color,surface.Color)<4.5 || surface.Color!=Color.FromRgb(248,220,78) || group.ActualWidth<=0)throw new Exception("Unreadable group name");
         Render(root,Path.Combine(args[1],$"{theme}-{width}-{direction}-{selected}.png"),width-16,height-42);
         Console.WriteLine($"PASS group contrast {direction} {theme} {width} selected={selected} {Ratio(ink.Color,surface.Color):F2}:1");
        }
@@ -147,6 +193,18 @@ internal static class Program
       if(name=="SettingsWindow")
       {
        var scroll=(ScrollViewer)window.FindName("settingsScroll");
+       foreach(var field in new[]{"txtParts","numMaxConcurrent","numConcurrentDownloads","numSpeedLimit"})
+       {
+        var step=(DownloadManagerH.Controls.NumericUpDown)window.FindName(field);
+        if(step.ActualHeight!=38||step.Value<step.Min||step.Value>step.Max)throw new Exception("Compact bounded numeric field "+field);
+       }
+       var picker=(DownloadManagerH.Controls.ColorPicker)window.FindName("colorPickerTheme");
+       var pickerButton=(Button)picker.FindName("btnSelectColor");
+       pickerButton.ApplyTemplate();
+       var pickerIcon=Descendants<System.Windows.Shapes.Rectangle>(pickerButton).Single(r=>r.OpacityMask is ImageBrush);
+       if(pickerIcon.Fill is not SolidColorBrush pickerInk || pickerButton.Background is not SolidColorBrush pickerSurface ||
+          Ratio(pickerInk.Color,pickerSurface.Color)<4.5)throw new Exception("Invisible color picker icon");
+       Console.WriteLine("PASS compact numeric fields and color-picker icon contrast");
        var toggle=(CheckBox)window.FindName("rtlLayout");
        foreach(var direction in new[]{FlowDirection.LeftToRight,FlowDirection.RightToLeft})
        {
@@ -215,6 +273,20 @@ internal static class Program
   box.Text="۱۲";
   box.RaiseEvent(new RoutedEventArgs(UIElement.LostFocusEvent));
   if(number.Value!=12)throw new Exception("Persian digits");
+  number.Value=-10;if(number.Value!=1)throw new Exception("Numeric minimum coercion");
+  number.Value=999;if(number.Value!=20)throw new Exception("Numeric maximum coercion");
+  number.Max=10;if(number.Value!=10)throw new Exception("Changed numeric bounds");
+  ((System.Windows.Controls.Primitives.RepeatButton)number.FindName("btnDown")).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+  if(number.Value!=9)throw new Exception("Native numeric decrease");
+  ((System.Windows.Controls.Primitives.RepeatButton)number.FindName("btnUp")).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+  if(number.Value!=10)throw new Exception("Native numeric increase");
+  var converter=new GroupColorConverter();
+  foreach(var color in new[]{"#000000","#FFFFFF","#F8DC4E","#8B31B1","#008040","#A0F0C0","#FF0000","#AAA"})
+  {
+   var background=(SolidColorBrush)converter.Convert(color,typeof(Brush),null,System.Globalization.CultureInfo.InvariantCulture);
+   var ink=(SolidColorBrush)converter.Convert(color,typeof(Brush),"foreground",System.Globalization.CultureInfo.InvariantCulture);
+   if(Ratio(background.Color,ink.Color)<4.5)throw new Exception("Group badge WCAG contrast "+color);
+  }
  }
  static void VerifyCompiledIntegrityDialog(string output)
  {

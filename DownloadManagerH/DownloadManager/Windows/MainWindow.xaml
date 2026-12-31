@@ -139,7 +139,7 @@
             </WrapPanel>
         </Border>
         <!-- Download List -->
-        <DataGrid RowStyle="{StaticResource DmPrismRow}" Background="{DynamicResource DmRow}" BorderBrush="{DynamicResource DmGlassRim}" ColumnHeaderStyle="{StaticResource DmGridHeaderStyle}" Foreground="{DynamicResource DmText}" x:Name="dgDownloads" Grid.Row="3" AutoGenerateColumns="False" CanUserSortColumns="True" IsReadOnly="True" SelectionMode="Single" Margin="0,7,0,0" RowHeight="NaN" MinRowHeight="42" HeadersVisibility="Column" CanUserAddRows="False" CanUserDeleteRows="False" AlternationCount="2" AlternatingRowBackground="{DynamicResource DmAlternateRow}" RowBackground="{DynamicResource DmRow}" EnableColumnVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
+        <DataGrid CellStyle="{StaticResource DmGridCellStyle}" RowStyle="{StaticResource DmPrismRow}" Background="{DynamicResource DmRow}" BorderBrush="{DynamicResource DmGlassRim}" ColumnHeaderStyle="{StaticResource DmGridHeaderStyle}" Foreground="{DynamicResource DmText}" x:Name="dgDownloads" Grid.Row="3" AutoGenerateColumns="False" CanUserSortColumns="True" IsReadOnly="True" SelectionMode="Single" Margin="0,7,0,0" RowHeight="NaN" MinRowHeight="42" HeadersVisibility="Column" CanUserAddRows="False" CanUserDeleteRows="False" AlternationCount="2" AlternatingRowBackground="{DynamicResource DmAlternateRow}" RowBackground="{DynamicResource DmRow}" EnableColumnVirtualization="True" VirtualizingPanel.VirtualizationMode="Recycling"
                   MouseDoubleClick="DgDownloads_MouseDoubleClick" KeyDown="DgDownloads_KeyDown" SelectionChanged="TaskbarSelection_Changed"
                   LoadingRow="DgDownloads_LoadingRow" ContextMenuOpening="DgDownloads_ContextMenuOpening" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
             <DataGrid.ContextMenu>
@@ -169,10 +169,10 @@
                 </ContextMenu>
             </DataGrid.ContextMenu>
             <DataGrid.Columns>
-                <DataGridTemplateColumn Header="نام فایل" SortMemberPath="FileName" Width="2*" MinWidth="150" >
+                <DataGridTemplateColumn Header="نام فایل" HeaderStyle="{StaticResource DmGridLtrHeader}" SortMemberPath="FileName" Width="2*" MinWidth="150" >
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <Grid Margin="8,5"><Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Rectangle Width="23" Height="23"  VerticalAlignment="Center" Fill="{DynamicResource DmText}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmFileIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><TextBlock Grid.Column="1" Text="{Binding FileName}" ToolTip="{Binding FileName}" VerticalAlignment="Center" TextWrapping="Wrap" FlowDirection="LeftToRight" TextAlignment="Left" Margin="7,0"/></Grid>
+                            <Grid Margin="8,5"><Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Rectangle Width="23" Height="23"  VerticalAlignment="Center" Fill="{DynamicResource DmText}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmFileIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><TextBlock Grid.Column="1" Text="{Binding FileName}" ToolTip="{Binding FileName}" VerticalAlignment="Center" TextWrapping="Wrap" FlowDirection="LeftToRight" TextAlignment="Left" Foreground="{DynamicResource DmText}" Margin="7,0"/></Grid>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
@@ -253,7 +253,7 @@
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel VerticalAlignment="Center" FlowDirection="LeftToRight">
-                                <TextBlock Text="{Binding Speed}" TextAlignment="Center" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding Speed}" TextAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource DmText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
                                 <TextBlock Text="{Binding RemainingTime}" TextAlignment="Center" FontSize="11" Foreground="{DynamicResource DmMuted}" ToolTip="زمان باقی‌مانده"/>
                             </StackPanel>
                         </DataTemplate>
@@ -263,9 +263,9 @@
                 <DataGridTemplateColumn Header="گروه" SortMemberPath="Group" Width="Auto" MinWidth="100" MaxWidth="180">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <Border CornerRadius="8" Padding="6,4" Margin="3" VerticalAlignment="Center" Background="{DynamicResource DmRow}" BorderThickness="1.5" BorderBrush="{Binding Group, Converter={StaticResource GroupColorConverter}}">
-                                <TextBlock Text="{Binding Group}" Foreground="{DynamicResource DmText}" FontWeight="Bold"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
+                            <Border CornerRadius="8" Padding="6,4" Margin="5,3" VerticalAlignment="Center" Background="{Binding Group, Converter={StaticResource GroupColorConverter}}" BorderThickness="1" BorderBrush="{DynamicResource DmGlassRim}">
+                                <TextBlock Text="{Binding Group, Converter={StaticResource GroupColorConverter}, ConverterParameter=label}" Foreground="{Binding Group, Converter={StaticResource GroupColorConverter}, ConverterParameter=foreground}" FontWeight="SemiBold"
+                                           HorizontalAlignment="Stretch" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Group, Converter={StaticResource GroupColorConverter}, ConverterParameter=label}"/>
                             </Border>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
@@ -276,13 +276,13 @@
                         <DataTemplate>
                             <Border CornerRadius="8" Padding="6,4" Margin="3" VerticalAlignment="Center" Background="{DynamicResource DmGlassPanel}" BorderThickness="1.5" BorderBrush="{Binding StatusFa, Converter={StaticResource StatusColorConverter}}">
                                 <TextBlock Text="{Binding StatusFa}" Foreground="{DynamicResource DmText}" FontWeight="Bold"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusFa}"/>
                             </Border>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="حجم" Width="84" Binding="{Binding FileSizeText}" SortMemberPath="TotalBytes"/>
-                <DataGridTextColumn Header="تاریخ افزودن" Width="115" Binding="{Binding AddedAtText}" SortMemberPath="AddedAt"/>
+                <DataGridTextColumn Header="حجم" Width="96" Binding="{Binding FileSizeText}" SortMemberPath="TotalBytes" ElementStyle="{StaticResource DmGridLtrText}"/>
+                <DataGridTextColumn Header="تاریخ افزودن" Width="172" Binding="{Binding AddedAtText}" SortMemberPath="AddedAt" ElementStyle="{StaticResource DmGridLtrText}"/>
             </DataGrid.Columns>
         </DataGrid>
         <TextBlock Grid.Row="3" x:Name="EmptyQueue" Margin="8,40,8,0" HorizontalAlignment="Center"

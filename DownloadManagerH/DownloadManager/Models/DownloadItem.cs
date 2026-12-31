@@ -67,7 +67,8 @@ namespace DownloadManagerH.Models
         public string? ExpectedSha256 { get; set; }
         public string? VerifiedSha256 { get; set; }
         internal bool ValidatorInvalid { get; set; }
-        public int ParallelParts = 1;
+        // Preserve the requested count across queue saves; legacy records inherit the current preference.
+        public int ParallelParts { get; set; } = Math.Clamp(Settings.ParallelParts, 1, 32);
         private List<DownloadPart> _parts = [];
         public List<DownloadPart> Parts { get => _parts; set { _parts = value; OnPropertyChanged(); } }
         private string _speed = "";

@@ -40,13 +40,13 @@ namespace DownloadManagerH.Models
         /// <summary>
         /// دریافت HttpClient از pool
         /// </summary>
-        public async Task<PooledHttpClient> GetHttpClientAsync(string host = "default")
+        public async Task<PooledHttpClient> GetHttpClientAsync(string host = "default", CancellationToken cancellationToken = default)
         {
             if (_disposed)
                 throw new ObjectDisposedException(nameof(ConnectionPoolManager));
 
             var pool = _pools.GetOrAdd(host, _ => new HttpClientPool(host, MaxConnectionsPerHost, _logger));
-            return await pool.GetClientAsync();
+            return await pool.GetClientAsync(cancellationToken);
         }
 
         /// <summary>
@@ -183,12 +183,12 @@ namespace DownloadManagerH.Models
             _semaphore = new SemaphoreSlim(maxSize, maxSize);
         }
 
-        public async Task<PooledHttpClient> GetClientAsync()
+        public async Task<PooledHttpClient> GetClientAsync(CancellationToken cancellationToken = default)
         {
             if (_disposed)
                 throw new ObjectDisposedException(nameof(HttpClientPool));
 
-            await _semaphore.WaitAsync();
+            await _semaphore.WaitAsync(cancellationToken);
             LastUsed = DateTime.Now;
 
             try

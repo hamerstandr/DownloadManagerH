@@ -33,16 +33,15 @@
       <TextBlock Text="پیوند دانلود" Foreground="{DynamicResource DmMuted}" Margin="0,8,0,4"/><TextBox x:Name="txtUrl" FlowDirection="LeftToRight" Height="36" Padding="7,4" IsReadOnly="True"/>
 
       <TextBlock Text="بخش‌های فایل" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource DmText}" Margin="0,4,0,4"/>
-      <DataGrid x:Name="dgParts" Margin="0,10,0,0" AutoGenerateColumns="False" MinHeight="130" MaxHeight="220" IsReadOnly="True" ColumnHeaderStyle="{StaticResource DmGridHeaderStyle}" Foreground="{DynamicResource DmText}"
+      <DataGrid CellStyle="{StaticResource DmGridCellStyle}" x:Name="dgParts" Margin="0,10,0,0" AutoGenerateColumns="False" MinHeight="130" MaxHeight="220" IsReadOnly="True" ColumnHeaderStyle="{StaticResource DmGridHeaderStyle}" Foreground="{DynamicResource DmText}"
                               AlternationCount="2"
                               AlternatingRowBackground="{DynamicResource DmAlternateRow}"
-                              RowBackground="{DynamicResource DmRow}"
-                              CellStyle="{DynamicResource CenteredCellStyle}">
+                              RowBackground="{DynamicResource DmRow}">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="بخش" Binding="{Binding Index}" Width="60"/>
-                            <DataGridTextColumn Header="شروع" Binding="{Binding Start}" Width="*"/>
-                            <DataGridTextColumn Header="پایان" Binding="{Binding End}" Width="*"/>
-                            <DataGridTextColumn Header="دانلود شده" Binding="{Binding Downloaded}" Width="*"/>
+                            <DataGridTextColumn Header="بخش" Binding="{Binding Index}" Width="60" ElementStyle="{StaticResource DmGridLtrText}"/>
+                            <DataGridTextColumn Header="شروع" Binding="{Binding Start}" Width="*" ElementStyle="{StaticResource DmGridLtrText}"/>
+                            <DataGridTextColumn Header="پایان" Binding="{Binding End}" Width="*" ElementStyle="{StaticResource DmGridLtrText}"/>
+                            <DataGridTextColumn Header="دانلود شده" Binding="{Binding Downloaded}" Width="*" ElementStyle="{StaticResource DmGridLtrText}"/>
                             <DataGridTemplateColumn Header="درصد" Width="*">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
@@ -51,7 +50,7 @@
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
                             <!--<DataGridTextColumn Header="درصد" Binding="{Binding Progress}" Width="*"/>-->
-                            <DataGridTextColumn Header="وضعیت" Binding="{Binding StatusFa}" Width="*"/>
+                            <DataGridTextColumn Header="وضعیت" Binding="{Binding StatusFa}" Width="*" ElementStyle="{StaticResource DmGridCenterText}"/>
                         </DataGrid.Columns>
                     </DataGrid>
      </StackPanel></ScrollViewer>
@@ -59,7 +58,7 @@
     <TabItem Header="سقف سرعت">
      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="12">
       <StackPanel Orientation="Horizontal" Margin="0,0,0,10"><Rectangle Width="25" Height="25" Fill="{DynamicResource DmText}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmSpeedIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><TextBlock Text="محدودیت سرعت" VerticalAlignment="Center" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource DmText}" Margin="7,0"/></StackPanel>
-      <Slider x:Name="sliderSpeedLimit" Minimum="0" Maximum="10000" Margin="0,5" AutomationProperties.Name="سقف سرعت دانلود"/>
+      <Slider Style="{StaticResource DmSpeedSlider}" x:Name="sliderSpeedLimit" Minimum="0" Maximum="10000" Margin="0,5" AutomationProperties.Name="سقف سرعت دانلود"/>
       <TextBlock x:Name="txtSpeedLimit" Margin="0,8" Foreground="{DynamicResource DmText}" TextWrapping="Wrap"/>
      </StackPanel></ScrollViewer>
     </TabItem>

@@ -8,13 +8,13 @@ namespace DownloadManagerH.Controls
     {
         public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
             nameof(Value), typeof(int), typeof(NumericUpDown),
-            new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnValueChanged));
+            new FrameworkPropertyMetadata(0, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnValueChanged, CoerceNumber));
 
         public static readonly DependencyProperty MinProperty = DependencyProperty.Register(
-            nameof(Min), typeof(int), typeof(NumericUpDown), new PropertyMetadata(0));
+            nameof(Min), typeof(int), typeof(NumericUpDown), new PropertyMetadata(0, OnBoundsChanged));
 
         public static readonly DependencyProperty MaxProperty = DependencyProperty.Register(
-            nameof(Max), typeof(int), typeof(NumericUpDown), new PropertyMetadata(5));
+            nameof(Max), typeof(int), typeof(NumericUpDown), new PropertyMetadata(5, OnBoundsChanged));
 
         public int Value
         {
@@ -35,7 +35,7 @@ namespace DownloadManagerH.Controls
         public NumericUpDown()
         {
             InitializeComponent();
-            if (Value < Min) Value = Min;
+            CoerceValue(ValueProperty);
             txtValue.Text = Value.ToString();
             txtValue.PreviewTextInput += TxtValue_PreviewTextInput;
             txtValue.LostFocus += TxtValue_LostFocus;
@@ -51,15 +51,22 @@ namespace DownloadManagerH.Controls
             DataObject.AddPastingHandler(txtValue, OnPaste);
         }
 
+        private static object CoerceNumber(DependencyObject d, object value)
+        {
+            var ctrl = (NumericUpDown)d;
+            return Math.Clamp((int)value, ctrl.Min, Math.Max(ctrl.Min, ctrl.Max));
+        }
+
+        private static void OnBoundsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            var ctrl = (NumericUpDown)d;
+            ctrl.CoerceValue(ValueProperty);
+        }
+
         private static void OnValueChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
-            if (d is NumericUpDown ctrl)
-            {
-                int v = (int)e.NewValue;
-                if (v < ctrl.Min) v = ctrl.Min;
-                if (v > ctrl.Max) v = ctrl.Max;
-                ctrl.txtValue.Text = v.ToString();
-            }
+            if (d is NumericUpDown ctrl && ctrl.txtValue != null)
+                ctrl.txtValue.Text = ((int)e.NewValue).ToString();
         }
 
         private void BtnUp_Click(object sender, RoutedEventArgs e)

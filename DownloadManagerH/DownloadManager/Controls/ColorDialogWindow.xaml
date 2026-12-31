@@ -25,17 +25,17 @@
         <StackPanel Grid.Row="1" VerticalAlignment="Top">
             <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                 <TextBlock Text="قرمز:" Width="48" VerticalAlignment="Center" Foreground="{DynamicResource DmText}"/>
-                <Slider x:Name="sliderRed" Minimum="0" Maximum="255" Width="140" ValueChanged="Sliders_ValueChanged"/>
+                <Slider Style="{StaticResource DmSpeedSlider}" x:Name="sliderRed" Minimum="0" Maximum="255" Width="140" ValueChanged="Sliders_ValueChanged"/>
                 <TextBox x:Name="txtRed" Width="65" Height="34" Padding="5,3" Text="0" TextAlignment="Center" Margin="10,0,0,0"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
                 <TextBlock Text="سبز:" Width="48" VerticalAlignment="Center" Foreground="{DynamicResource DmText}"/>
-                <Slider x:Name="sliderGreen" Minimum="0" Maximum="255" Width="140" ValueChanged="Sliders_ValueChanged"/>
+                <Slider Style="{StaticResource DmSpeedSlider}" x:Name="sliderGreen" Minimum="0" Maximum="255" Width="140" ValueChanged="Sliders_ValueChanged"/>
                 <TextBox x:Name="txtGreen" Width="65" Height="34" Padding="5,3" Text="0" TextAlignment="Center" Margin="10,0,0,0"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                 <TextBlock Text="آبی:" Width="48" VerticalAlignment="Center" Foreground="{DynamicResource DmText}"/>
-                <Slider x:Name="sliderBlue" Minimum="0" Maximum="255" Width="140" ValueChanged="Sliders_ValueChanged"/>
+                <Slider Style="{StaticResource DmSpeedSlider}" x:Name="sliderBlue" Minimum="0" Maximum="255" Width="140" ValueChanged="Sliders_ValueChanged"/>
                 <TextBox x:Name="txtBlue" Width="65" Height="34" Padding="5,3" Text="0" TextAlignment="Center" Margin="10,0,0,0"/>
             </StackPanel>
         </StackPanel>

@@ -11,15 +11,15 @@
     <Border x:Name="SettingsDownload" Background="{DynamicResource DmGlassPanel}" BorderBrush="{DynamicResource DmGlassRim}" BorderThickness="1" CornerRadius="12" Padding="12" Margin="0,0,0,10">
      <StackPanel>
       <StackPanel Orientation="Horizontal" Margin="0,0,0,12"><Rectangle Width="25" Height="25" Fill="{DynamicResource DmText}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmDownloadIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><TextBlock Text="دانلود و سرعت" FontWeight="SemiBold" FontSize="18" Foreground="{DynamicResource DmText}" Margin="8,0"/></StackPanel>
-      <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="132"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="154"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
        <TextBlock Text="تعداد بخش‌های دانلود" VerticalAlignment="Center" Margin="0,6" Foreground="{DynamicResource DmText}" TextWrapping="Wrap"/>
-       <local1:NumericUpDown Grid.Column="1" x:Name="txtParts" Width="100" Min="1" Max="8" Margin="0,4"/>
+       <local1:NumericUpDown Grid.Column="1" x:Name="txtParts" Width="146" Min="1" Max="8" Margin="0,4" HorizontalAlignment="Left"/>
        <TextBlock Grid.Row="1" Text="حداکثر دانلودهای همزمان" VerticalAlignment="Center" Margin="0,6" Foreground="{DynamicResource DmText}" TextWrapping="Wrap"/>
-       <local1:NumericUpDown Grid.Row="1" Grid.Column="1" x:Name="numMaxConcurrent" Width="100" Min="1" Max="20" Value="{x:Static models:Settings.MaxConcurrentDownloadsLimit}" Margin="0,4"/>
+       <local1:NumericUpDown Grid.Row="1" Grid.Column="1" x:Name="numMaxConcurrent" Width="146" Min="1" Max="20" Value="{x:Static models:Settings.MaxConcurrentDownloadsLimit}" Margin="0,4" HorizontalAlignment="Left"/>
        <TextBlock Grid.Row="2" Text="تعداد اتصالات دانلود" VerticalAlignment="Center" Margin="0,6" Foreground="{DynamicResource DmText}" TextWrapping="Wrap"/>
-       <local1:NumericUpDown Grid.Row="2" Grid.Column="1" x:Name="numConcurrentDownloads" Width="100" Min="1" Max="20" Margin="0,4"/>
+       <local1:NumericUpDown Grid.Row="2" Grid.Column="1" x:Name="numConcurrentDownloads" Width="146" Min="1" Max="20" Margin="0,4" HorizontalAlignment="Left"/>
        <StackPanel Grid.Row="3" Margin="0,6"><TextBlock Text="سقف سرعت دانلود (کیلوبایت/ثانیه)" Foreground="{DynamicResource DmText}" TextWrapping="Wrap"/><TextBlock Text="۰ = نامحدود" Foreground="{DynamicResource DmMuted}" FontSize="12"/></StackPanel>
-       <local1:NumericUpDown Grid.Row="3" Grid.Column="1" x:Name="numSpeedLimit" Width="120" Min="0" Max="1048576" Margin="0,4"/>
+       <local1:NumericUpDown Grid.Row="3" Grid.Column="1" x:Name="numSpeedLimit" Width="146" Min="0" Max="1048576" Margin="0,4" HorizontalAlignment="Left"/>
        <TextBlock Grid.Row="4" Text="افزودن مستقیم دانلودهای دریافتی" VerticalAlignment="Center" Margin="0,6" Foreground="{DynamicResource DmText}" TextWrapping="Wrap"/>
        <ToggleButton Grid.Row="4" Grid.Column="1" x:Name="toggleAddDirect" Width="50" Margin="0,4" HorizontalAlignment="Left"/>
       </Grid>
