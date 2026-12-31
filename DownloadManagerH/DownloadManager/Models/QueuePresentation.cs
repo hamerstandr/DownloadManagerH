@@ -13,7 +13,7 @@ public static class QueuePresentation
     public static bool SameDownloadUrl(string? original,string? accepted) =>
         Uri.TryCreate(original,UriKind.Absolute,out var first) && Uri.TryCreate(accepted,UriKind.Absolute,out var second) &&
         string.Equals(first.AbsoluteUri,second.AbsoluteUri,StringComparison.Ordinal);
-    public static bool Matches(DownloadItem item, string filter, string query)
+    public static bool Matches(DownloadItem item, string filter, string query, string category="all", string? group=null)
     {
         var matches = filter switch {
             "active" => item.Status == DownloadStatus.Downloading,
@@ -23,8 +23,19 @@ public static class QueuePresentation
             "failed" => item.Status == DownloadStatus.Failed,
             _ => true
         };
-        return matches && (string.IsNullOrWhiteSpace(query) || (item.FileName?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false) || (item.Group?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false));
+        return matches && (category=="all" || Category(item.FileName)==category) && (group==null || string.Equals(item.Group,group,StringComparison.Ordinal)) && (string.IsNullOrWhiteSpace(query) || (item.FileName?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false) || (item.Group?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false));
     }
+
+    public static string Category(string? fileName) => System.IO.Path.GetExtension(fileName??"").ToLowerInvariant() switch
+    {
+        ".mp4" or ".mkv" or ".webm" or ".mov" or ".avi" or ".m4v" or ".ts" => "video",
+        ".mp3" or ".wav" or ".m4a" or ".flac" or ".ogg" or ".aac" or ".opus" => "audio",
+        ".pdf" or ".txt" or ".doc" or ".docx" or ".xls" or ".xlsx" or ".ppt" or ".pptx" or ".epub" or ".csv" => "document",
+        ".exe" or ".msi" or ".msix" or ".apk" or ".appx" or ".deb" or ".rpm" => "app",
+        ".zip" or ".rar" or ".7z" or ".tar" or ".gz" or ".iso" => "archive",
+        ".jpg" or ".jpeg" or ".png" or ".gif" or ".webp" or ".svg" or ".bmp" or ".ico" => "image",
+        _ => "other"
+    };
 
     public static TaskbarState Taskbar(IEnumerable<DownloadItem> transfers, DownloadItem? selected)
     {
