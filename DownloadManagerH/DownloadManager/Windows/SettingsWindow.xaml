@@ -120,7 +120,7 @@
       <ComboBox x:Name="prefPreferredBrowser" AutomationProperties.Name="مرورگر پیش‌فرض راهنمای افزونه" Style="{StaticResource DmComboBox}" SelectedIndex="0" SelectionChanged="PreferredBrowser_Changed" Margin="0,0,0,6">
        <ComboBoxItem Content="Chrome"/><ComboBoxItem Content="Edge"/><ComboBoxItem Content="Firefox"/>
       </ComboBox>
-      <Button Style="{StaticResource DmSecondaryButton}" Content="بررسی دوبارهٔ وضعیت ثبت" Click="RefreshExtension_Click" HorizontalAlignment="Left"/>
+      <Button Style="{StaticResource DmSecondaryButton}" AutomationProperties.Name="بررسی دوبارهٔ وضعیت ثبت" Click="RefreshExtension_Click" HorizontalAlignment="Left"><TextBlock Text="بررسی دوبارهٔ وضعیت ثبت" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/></Button>
       <TabControl x:Name="browserWizard" Style="{StaticResource DmTabControl}" AutomationProperties.Name="راهنمای اتصال استاندارد">
        <TabItem Header="Chrome">
         <StackPanel Margin="6">
