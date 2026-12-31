@@ -168,9 +168,9 @@ public class ThemeManager
     /// </summary>
     internal static void ApplyContrast(ResourceDictionary resources, System.Windows.Media.Brush background, System.Windows.Media.Brush text)
     {
-        foreach (var key in new[] { "DmGlassCanvas", "DmGlassPanel", "DmRow", "DmAlternateRow" })
+        foreach (var key in new[] { "DmGlassCanvas", "DmGlassPanel", "DmRow", "DmAlternateRow", "DmRailSelected", "DmRailHover" })
             resources[key] = background;
-        foreach (var key in new[] { "DmGlassRim", "DmText", "DmMuted", "DmPrimary", "DmSuccess", "DmDanger", "DmInfoText", "DmWarnText" })
+        foreach (var key in new[] { "DmGlassRim", "DmText", "DmMuted", "DmPrimary", "DmSuccess", "DmDanger", "DmInfoText", "DmWarnText", "DmRailAccent" })
             resources[key] = text;
     }
 
