@@ -143,6 +143,7 @@ internal static class Program
        expander.IsExpanded = true;
        queue.SelectedIndex = 0;
        Layout(root,width,height);
+       if (queue.ActualHeight < 80) throw new Exception($"Details obscure the queue: {queue.ActualHeight}");
        var details = (TabControl)expander.Content;
        if (!details.Items.Cast<TabItem>().Select(t=>t.Header.ToString()).SequenceEqual(new[]{"ارتباطات","پیشرفت","سرعت","اطلاعات"}))
            throw new Exception("Missing transfer tab");
@@ -309,7 +310,15 @@ internal static class Program
   void Items(string id,object[] vals){if(w.FindName(id) is ItemsControl ic)ic.ItemsSource=vals;}
   void Show(string id){if(w.FindName(id) is FrameworkElement e)e.Visibility=Visibility.Visible;}
   var demo=new DownloadItem{FileName=LongName,Status=DownloadStatus.Downloading,Progress=48,Group="آزمایشی"};
-  if(name=="MainWindow")Items("dgDownloads",new object[]{demo});
+  if(name=="MainWindow")
+  {
+   Items("dgDownloads",new object[]{demo});
+   Text("queueSummary","۱ فایل • ۱ فعال");
+   Text("status_all","۱"); Text("status_active","۱"); Text("category_all","۱"); Text("category_archive","۱");
+   var picker=(ComboBox)w.FindName("queueGroupPicker");
+   picker.ItemsSource=QueuePresentation.Groups(new[]{demo},Array.Empty<string>());
+   picker.SelectedIndex=0;
+  }
   if(name=="FileIntegrityDialog"){Text("txtTarget",LongName);Text("txtReference",new string('A',64));Text("txtActual",new string('B',64));Text("txtResult","عدم تطابق: از فایل استفاده نکنید تا مرجع و فایل را بررسی کنید.");}
   if(name=="SettingsWindow"){Text("txtDefaultPath",@"C:\Downloads\Sample");if(w.FindName("cmbLanguage") is ComboBox language)language.SelectedIndex=0;}
   if(name=="InputDialog"){Text("txtUrl","https://example.test/fixture.zip");Text("txtFileName",LongName);Text("txtSavePath",@"C:\Downloads\Sample");if(w.FindName("cmbGroup") is ComboBox group){group.ItemsSource=new[]{"پیش‌فرض","آزمایشی"};group.SelectedIndex=1;}}

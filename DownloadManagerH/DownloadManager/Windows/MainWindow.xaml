@@ -50,7 +50,7 @@
     <Grid Grid.Column="2" Margin="3">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" MinHeight="24"/>
-            <RowDefinition Height="Auto" MinHeight="48"/>
+            <RowDefinition Height="Auto" MinHeight="40"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
@@ -72,59 +72,51 @@
         <!-- Toolbar -->
         <Border Grid.Row="1" Background="{DynamicResource DmGlassPanel}" BorderBrush="{DynamicResource DmGlassRim}" BorderThickness="1" CornerRadius="10" Padding="3"><WrapPanel VerticalAlignment="Center" Margin="3,0">
 
-                <Button x:Name="btnAdd" ToolTip="افزودن دانلود جدید" Margin="2,2" Click="btnAdd_Click" Style="{StaticResource DmActionButton}">
+                <Button x:Name="btnAdd" ToolTip="افزودن دانلود جدید" Margin="2,1" MinHeight="34" Padding="10,4" Click="btnAdd_Click" Style="{StaticResource DmActionButton}">
                     <StackPanel Orientation="Horizontal">
                         <Rectangle FlowDirection="LeftToRight" Width="17" Height="17" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmAddIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle>
                         <TextBlock Text="افزودن" Margin="5,0,0,0" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                     </StackPanel>
                 </Button>
-                <Button x:Name="btnVideo" ToolTip="دریافت ویدیوهای مجاز و خروجی رسمی یوتیوب" Margin="2,2" Click="btnVideo_Click" Style="{StaticResource DmSecondaryButton}" AutomationProperties.Name="دانلود ویدیو و یوتیوب">
+                <Button x:Name="btnVideo" ToolTip="دریافت ویدیوهای مجاز و خروجی رسمی یوتیوب" Margin="2,1" Width="34" Height="34" MinHeight="34" Padding="5"  Click="btnVideo_Click" Style="{StaticResource DmSecondaryButton}" AutomationProperties.Name="دانلود ویدیو و یوتیوب">
                     <StackPanel Orientation="Horizontal">
                         <Rectangle FlowDirection="LeftToRight" Width="17" Height="17" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmVideoIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle>
-                        <TextBlock Text="ویدیو و یوتیوب" Margin="5,0,0,0" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                     </StackPanel>
                 </Button>
-                <Button x:Name="btnRemove" ToolTip="حذف دانلود" Margin="2,2" Click="btnRemove_Click" Style="{StaticResource DmDangerButton}">
+                <Button x:Name="btnRemove" ToolTip="حذف دانلود" Margin="2,1" Width="34" Height="34" MinHeight="34" Padding="5" AutomationProperties.Name="حذف دانلود" Click="btnRemove_Click" Style="{StaticResource DmDangerButton}">
                     <StackPanel Orientation="Horizontal">
                         <Rectangle FlowDirection="LeftToRight" Width="17" Height="17" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmRemoveIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle>
-                        <TextBlock Text="حذف" Margin="5,0,0,0" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                     </StackPanel>
                 </Button>
-                <Button x:Name="btnStart" ToolTip="شروع دانلود" Margin="2,2" Click="btnStart_Click" Style="{StaticResource DmActionButton}">
+                <Button x:Name="btnStart" ToolTip="شروع دانلود" Margin="2,1" Width="34" Height="34" MinHeight="34" Padding="5" AutomationProperties.Name="شروع دانلود" Click="btnStart_Click" Style="{StaticResource DmActionButton}">
                     <StackPanel Orientation="Horizontal">
                         <Rectangle FlowDirection="LeftToRight" Width="17" Height="17" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmDownloadIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle>
-                        <TextBlock Text="شروع" Margin="5,0,0,0" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                     </StackPanel>
                 </Button>
-                <Button x:Name="btnPause" ToolTip="توقف موقت" Margin="2,2" Click="btnPause_Click" Style="{StaticResource DmSecondaryButton}">
+                <Button x:Name="btnPause" ToolTip="توقف موقت" Margin="2,1" Width="34" Height="34" MinHeight="34" Padding="5" AutomationProperties.Name="توقف موقت" Click="btnPause_Click" Style="{StaticResource DmSecondaryButton}">
                     <StackPanel Orientation="Horizontal">
                         <Rectangle FlowDirection="LeftToRight" Width="17" Height="17" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmPauseIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle>
-                        <TextBlock Text="توقف" Margin="5,0,0,0" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                     </StackPanel>
                 </Button>
-                <Button x:Name="btnResume" ToolTip="ادامه دانلود" Margin="2,2" Click="btnResume_Click" Style="{StaticResource DmActionButton}">
+                <Button x:Name="btnResume" ToolTip="ادامه دانلود" Margin="2,1" Width="34" Height="34" MinHeight="34" Padding="5" AutomationProperties.Name="ادامه دانلود" Click="btnResume_Click" Style="{StaticResource DmActionButton}">
                     <StackPanel Orientation="Horizontal">
                         <Rectangle FlowDirection="LeftToRight" Width="17" Height="17" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmPlayIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle>
-                        <TextBlock Text="ادامه" Margin="5,0,0,0" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                     </StackPanel>
                 </Button>
-                <Button x:Name="btnSettings" ToolTip="تنظیمات برنامه" Margin="2,2" Click="btnSettings_Click" Style="{StaticResource DmSecondaryButton}">
+                <Button x:Name="btnSettings" ToolTip="تنظیمات برنامه" Margin="2,1" Width="34" Height="34" MinHeight="34" Padding="5" AutomationProperties.Name="تنظیمات برنامه" Click="btnSettings_Click" Style="{StaticResource DmSecondaryButton}">
                     <StackPanel Orientation="Horizontal">
                         <Rectangle Width="18" Height="18" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmSettingsIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle>
-                        <TextBlock Text="تنظیمات" Margin="5,0,0,0" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                     </StackPanel>
                 </Button>
-                <Button x:Name="btnHelp" ToolTip="راهنمای برنامه" Margin="2,2" Click="btnHelp_Click" Style="{StaticResource DmSecondaryButton}">
+                <Button x:Name="btnHelp" ToolTip="راهنمای برنامه" Margin="2,1" Width="34" Height="34" MinHeight="34" Padding="5" AutomationProperties.Name="راهنمای برنامه" Click="btnHelp_Click" Style="{StaticResource DmSecondaryButton}">
                     <StackPanel Orientation="Horizontal">
                         <Rectangle FlowDirection="LeftToRight" Width="18" Height="18" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmHelpIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle>
-                        <TextBlock Text="راهنما" Margin="5,0,0,0" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                     </StackPanel>
                 </Button>
             </WrapPanel></Border>
-        <Border Grid.Row="2" CornerRadius="14" BorderBrush="{DynamicResource DmGlassRim}" BorderThickness="1" Background="{DynamicResource DmGlassPanel}" Margin="0,8,0,0" Padding="8,5">
+        <Border Grid.Row="2" CornerRadius="14" BorderBrush="{DynamicResource DmGlassRim}" BorderThickness="1" Background="{DynamicResource DmGlassPanel}" Margin="0,3,0,0" Padding="4,2">
             <WrapPanel VerticalAlignment="Center">
-                <TextBlock Text="نمایش:" Foreground="{DynamicResource DmMuted}" VerticalAlignment="Center" Margin="4,0,4,0"/>
-                <ComboBox x:Name="queueFilter" Style="{StaticResource DmComboBox}" MinWidth="126" SelectedIndex="0" Margin="2,0,10,0" SelectionChanged="QueueView_Changed" AutomationProperties.Name="فیلتر وضعیت دانلود">
+                <ComboBox x:Name="queueFilter" Style="{StaticResource DmComboBox}" MinWidth="126" MinHeight="32" Padding="6,2" SelectedIndex="0" Margin="2,0,10,0" SelectionChanged="QueueView_Changed" AutomationProperties.Name="فیلتر وضعیت دانلود">
                     <ComboBoxItem Content="همه دانلودها" Tag="all"/>
                     <ComboBoxItem Content="در حال دانلود" Tag="active"/>
                     <ComboBoxItem Content="در انتظار" Tag="waiting"/>
@@ -132,9 +124,8 @@
                     <ComboBoxItem Content="تکمیل‌شده" Tag="complete"/>
                     <ComboBoxItem Content="خطادار" Tag="failed"/>
                 </ComboBox>
-                <Rectangle Width="18" Height="18"  Margin="2,0,4,0" VerticalAlignment="Center" Fill="{DynamicResource DmText}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmFileIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle>
                 <TextBlock Text="جست‌وجو:" Foreground="{DynamicResource DmMuted}" VerticalAlignment="Center" Margin="2,0,4,0"/>
-                <TextBox x:Name="queueSearch" Width="132" MinHeight="30" Margin="2,0,4,0" TextChanged="QueueView_Changed" AutomationProperties.Name="جست‌وجوی نام فایل" ToolTip="جست‌وجو با نام فایل یا نام گروه"/>
+                <TextBox x:Name="queueSearch" Width="130" Height="32" MinHeight="30" Padding="5,2" VerticalContentAlignment="Center" Margin="2,0,4,0" TextChanged="QueueView_Changed" AutomationProperties.Name="جست‌وجوی نام فایل" ToolTip="جست‌وجو با نام فایل یا نام گروه"/>
                 <TextBlock x:Name="queueSummary" Text="" VerticalAlignment="Center" Foreground="{DynamicResource DmMuted}" Margin="8,4,4,4" TextWrapping="Wrap"/>
             </WrapPanel>
         </Border>
@@ -169,10 +160,10 @@
                 </ContextMenu>
             </DataGrid.ContextMenu>
             <DataGrid.Columns>
-                <DataGridTemplateColumn Header="نام فایل" SortMemberPath="FileName" Width="2*" MinWidth="150" >
+                <DataGridTemplateColumn Header="نام فایل" SortMemberPath="FileName" Width="2*" MinWidth="174" >
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <Grid Margin="8,5"><Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Rectangle Width="23" Height="23"  VerticalAlignment="Center" Fill="{DynamicResource DmText}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmFileIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><TextBlock Grid.Column="1" Text="{Binding FileName}" ToolTip="{Binding FileName}" VerticalAlignment="Center" TextWrapping="Wrap" FlowDirection="LeftToRight" TextAlignment="Left" Margin="7,0"/></Grid>
+                            <Grid Margin="8,5"><Grid.ColumnDefinitions><ColumnDefinition Width="26"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Rectangle Width="23" Height="23"  VerticalAlignment="Center" Fill="{DynamicResource DmText}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmFileIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><TextBlock Grid.Column="1" Text="{Binding FileName}" ToolTip="{Binding FileName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" FlowDirection="LeftToRight" TextAlignment="Left" Margin="4,0"/></Grid>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
@@ -300,9 +291,9 @@
             </TextBlock.Style>
         </TextBlock>
         <!-- StatusBar در پایین صفحه -->
-        <Expander x:Name="connectionPanel" Grid.Row="4" Header="جزئیات فایل انتخاب‌شده" Padding="4" Foreground="{DynamicResource DmText}" Background="{DynamicResource DmRow}" Margin="0,4,0,0"><TabControl Style="{StaticResource DmTabControl}" Height="120" DataContext="{Binding SelectedItem,ElementName=dgDownloads}">
+        <Expander x:Name="connectionPanel" Grid.Row="4" Header="جزئیات فایل انتخاب‌شده" Padding="4" Foreground="{DynamicResource DmText}" Background="{DynamicResource DmRow}" Margin="0,4,0,0"><TabControl Style="{StaticResource DmTabControl}" Height="114" DataContext="{Binding SelectedItem,ElementName=dgDownloads}">
             <TabItem x:Name="connectionTab" Header="ارتباطات">
-                <StackPanel Margin="8,4">
+                <StackPanel Margin="8,1">
                     <TextBlock Text="میزبان نشانی دانلود" Foreground="{DynamicResource DmMuted}"/>
                     <TextBlock x:Name="connectionHost" Text="—" FlowDirection="LeftToRight" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource DmText}"/>
                     <TextBlock x:Name="connectionParts" Text="یک دانلود انتخاب کنید" Foreground="{DynamicResource DmText}"/>
@@ -313,14 +304,14 @@
         <StatusBar Grid.Row="5" VerticalAlignment="Bottom" Background="Transparent" Foreground="{DynamicResource DmText}" FontWeight="Bold"><StatusBar.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></StatusBar.ItemsPanel>
             <StatusBarItem>
                 <StackPanel VerticalAlignment="Top" Orientation="Horizontal">
-                    <TextBlock Text="تعداد کل دانلودها: "/>
+                    <TextBlock Text="کل: "/>
                     <TextBlock Text="{Binding DownloadCount}"/>
                 </StackPanel>
 
             </StatusBarItem>
             <StatusBarItem>
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Text=" | میانگین سرعت: "/>
+                    <TextBlock Text=" | میانگین: "/>
                     <TextBlock Text="{Binding AverageSpeed}"/>
                     <TextBlock Text=" کیلوبایت/ثانیه"/>
                 </StackPanel>
@@ -328,7 +319,7 @@
             </StatusBarItem>
             <StatusBarItem HorizontalAlignment="Right" >
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="مدیر دانلود • H Suite " Foreground="{DynamicResource DmMuted}" FontWeight="Bold"/>
+                    <TextBlock Text="H Suite " Foreground="{DynamicResource DmMuted}" FontWeight="Bold"/>
                     <Rectangle FlowDirection="LeftToRight" Width="17" Height="17" Fill="{DynamicResource DmText}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmHeartIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle>
                 </StackPanel>
             </StatusBarItem>
