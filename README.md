@@ -2,6 +2,8 @@
 
 <div dir="rtl" align="right">
 
+> **نسخهٔ یکپارچه و به‌روزرسانی‌ها:** توسعهٔ جاری این برنامه در [شاخهٔ اصلی H Suite](https://github.com/hamerstandr/H-Suite/tree/main/apps/DownloadManagerH) ادامه دارد. برای آخرین نسخهٔ مجموعه، [انتشارهای مرکزی H Suite](https://github.com/hamerstandr/H-Suite/releases) را دنبال کنید. [انتشار مستقل v2.0.0-source.1](https://github.com/hamerstandr/DownloadManagerH/releases/tag/v2.0.0-source.1) و [بستهٔ توسعه‌دهندهٔ 2.0.0-preview.1](https://github.com/hamerstandr/DownloadManagerH/pkgs/nuget/hamerstandr.DownloadManagerH.Statistics) با محتوای قبلی حفظ می‌شوند و جایگزین نصب‌کنندهٔ معتبر ویندوز نیستند.
+
 > **وضعیت نسخه‌ها (۸ دی ۱۴۰۵):** این مخزن مستقل روی نسخهٔ سورس \(2.0.0\) است؛ نسخهٔ نگهداری‌شدهٔ دانلود منجر در مجموعه [H Suite](https://github.com/hamerstandr/H-Suite/tree/8ff821819cc0bbc90e7bc5b36561758c4c0be21b/apps/DownloadManagerH) نسخهٔ \(2.1.0\) است. ساختار سورس و امکانات این دو را یکی فرض نکنید. برای استفادهٔ روزمره و افزونهٔ جدید، مجموعهٔ مرکزی را دنبال کنید.
 
 - [راهنمای انتشار و تفاوت نسخه‌ها](docs/releases/v2.0.0-source.1.md)
