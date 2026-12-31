@@ -15,6 +15,15 @@ namespace DownloadManagerH.Windows
         public SettingsWindow()
         {
             InitializeComponent();
+            prefShowProgressWindow.IsChecked = Settings.ShowProgressWindow;
+            prefCloseProgressOnFinish.IsChecked = Settings.CloseProgressOnFinish;
+            prefShowFinishWindow.IsChecked = Settings.ShowFinishWindow;
+            prefPlayFinishSound.IsChecked = Settings.PlayFinishSound;
+            prefFinishTone.SelectedIndex = Settings.FinishTone;
+            prefExpandDownloadOptions.IsChecked = Settings.ExpandDownloadOptions;
+            prefBulkSelectAll.IsChecked = Settings.BulkSelectAll;
+            prefBulkStartAfterConfirm.IsChecked = Settings.BulkStartAfterConfirm;
+            prefPreferredBrowser.SelectedIndex = Settings.PreferredBrowser;
             txtParts.Value = Settings.ParallelParts;
             numMaxConcurrent.Value = Settings.MaxConcurrentDownloadsLimit;
             numConcurrentDownloads.Value = Settings.CountConctionDownloads;
@@ -93,6 +102,15 @@ namespace DownloadManagerH.Windows
         private void BtnSave_Click(object sender, RoutedEventArgs e)
         {
 
+            Settings.ShowProgressWindow = prefShowProgressWindow.IsChecked == true;
+            Settings.CloseProgressOnFinish = prefCloseProgressOnFinish.IsChecked == true;
+            Settings.ShowFinishWindow = prefShowFinishWindow.IsChecked == true;
+            Settings.PlayFinishSound = prefPlayFinishSound.IsChecked == true;
+            Settings.FinishTone = Math.Clamp(prefFinishTone.SelectedIndex, 0, 2);
+            Settings.ExpandDownloadOptions = prefExpandDownloadOptions.IsChecked == true;
+            Settings.BulkSelectAll = prefBulkSelectAll.IsChecked == true;
+            Settings.BulkStartAfterConfirm = prefBulkStartAfterConfirm.IsChecked == true;
+            Settings.PreferredBrowser = Math.Clamp(prefPreferredBrowser.SelectedIndex, 0, 2);
             Settings.ParallelParts = txtParts.Value;
             Settings.MaxConcurrentDownloadsLimit = numMaxConcurrent.Value;
             Settings.CountConctionDownloads = numConcurrentDownloads.Value; Settings.GlobalSpeedLimitKiB = numSpeedLimit.Value;
@@ -116,21 +134,49 @@ namespace DownloadManagerH.Windows
             Close();
         }
 
+        private void PreviewTone_Click(object sender, RoutedEventArgs e) => CompletionFeedback.Play(prefFinishTone.SelectedIndex);
+        private void RefreshExtension_Click(object sender, RoutedEventArgs e) => RefreshBrowserVisual();
+        private void PreferredBrowser_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (browserWizard != null && prefPreferredBrowser.SelectedIndex >= 0)
+                browserWizard.SelectedIndex = prefPreferredBrowser.SelectedIndex;
+        }
+
         private void SettingsSearch_Changed(object sender, TextChangedEventArgs e)
         {
-            if(SettingsDownload==null || SettingsAppearance==null || SettingsBrowser==null || SettingsTraffic==null) return;
-            var query=settingsSearch.Text.Trim().Replace('ي','ی').Replace('ك','ک');
-            void Filter(FrameworkElement section,string words) => section.Visibility=string.IsNullOrWhiteSpace(query)||words.Contains(query,StringComparison.OrdinalIgnoreCase)?Visibility.Visible:Visibility.Collapsed;
-            Filter(SettingsDownload,"دانلود سرعت تعداد بخش اتصال همزمان سقف مسیر ذخیره افزودن مستقیم");
-            Filter(SettingsAppearance,"رفتار ظاهر رنگ زبان کلیپ‌بورد راست به چپ راه‌اندازی");
-            Filter(SettingsBrowser,"مرورگر افزونه اتصال کروم فایرفوکس اج Chrome Edge Firefox");
-            Filter(SettingsTraffic,"پایش ترافیک پورت TrafficWatch");
+            if(SettingsDownload==null || SettingsAppearance==null || SettingsBrowser==null || SettingsTraffic==null || SettingsWindows==null || SettingsFinish==null || SettingsBulk==null || noSettingsResults==null) return;
+            static string Normalize(string value) => value.Replace('ي','ی').Replace('ك','ک')
+                .Replace("‌", "").Replace(" ", "").Trim();
+            var query = Normalize(settingsSearch.Text);
+            if (query.Length > 0) settingsNav.SelectedIndex = -1;
+            bool found = false;
+            void Filter(FrameworkElement section, string words)
+            {
+                bool match = query.Length == 0 || Normalize(words).Contains(query, StringComparison.OrdinalIgnoreCase);
+                section.Visibility = match ? Visibility.Visible : Visibility.Collapsed;
+                found |= match;
+            }
+            Filter(SettingsDownload,"دانلود و سرعت تعداد بخش اتصال همزمان سقف مسیر ذخیره افزودن مستقیم پیش‌فرض محدودیت");
+            Filter(SettingsWindows,"پنجره‌های دانلود جزئیات بستن خودکار پیشرفته افزودن نشانی شروع دستی");
+            Filter(SettingsFinish,"تکمیل دانلود پنجره پایان اعلان پخش صدا آزمایش صوتی بوق ویندوز");
+            Filter(SettingsBulk,"دانلود دسته‌ای گروهی انتخاب همه پیوندها تأیید شروع فوری صف");
+            Filter(SettingsAppearance,"رفتار و ظاهر رنگ رابط کاربری زبان برنامه پایش کلیپ‌بورد جهت پنجره از راست به چپ اجرا هنگام راه‌اندازی ویندوز RTL LTR تم");
+            Filter(SettingsBrowser,"مرورگر پیش‌فرض مرورگرها افزونه‌ها اتصال استاندارد کروم فایرفوکس اج Chrome Edge Firefox ثبت میزبان بومی شناسه پوشه نصب مجوز");
+            Filter(SettingsTraffic,"پایش ترافیک پورت API TrafficWatch");
+            if (query.Length > 0)
+            {
+                if (query.Contains("Firefox", StringComparison.OrdinalIgnoreCase) || query.Contains("فایرفوکس")) browserWizard.SelectedIndex = 2;
+                else if (query.Contains("Edge", StringComparison.OrdinalIgnoreCase) || query == "اج") browserWizard.SelectedIndex = 1;
+                else if (query.Contains("Chrome", StringComparison.OrdinalIgnoreCase) || query.Contains("کروم")) browserWizard.SelectedIndex = 0;
+            }
+            noSettingsResults.Visibility = found ? Visibility.Collapsed : Visibility.Visible;
+            settingsScroll.ScrollToTop();
         }
         private void SettingsNav_Changed(object sender, SelectionChangedEventArgs e)
         {
             if(settingsScroll==null || settingsNav.SelectedItem is not ListBoxItem item) return;
             if(settingsSearch!=null && settingsSearch.Text.Length>0) settingsSearch.Clear();
-            FrameworkElement? target=(item.Tag as string) switch { "download"=>SettingsDownload,"appearance"=>SettingsAppearance,"browser"=>SettingsBrowser,"traffic"=>SettingsTraffic,_=>null };
+            FrameworkElement? target=(item.Tag as string) switch { "download"=>SettingsDownload,"windows"=>SettingsWindows,"finish"=>SettingsFinish,"bulk"=>SettingsBulk,"appearance"=>SettingsAppearance,"browser"=>SettingsBrowser,"traffic"=>SettingsTraffic,_=>null };
             if(target==null)return;
             settingsScroll.UpdateLayout();
             var position=target.TranslatePoint(new Point(0,0),settingsScroll);
@@ -156,7 +202,11 @@ namespace DownloadManagerH.Windows
                 CustomMessageBox.Show("فایل‌های افزونه کامل نیستند. پوشهٔ نصب برنامه را بررسی کنید.", "افزونهٔ مرورگر", CustomMessageBoxType.OK);
                 return;
             }
-            Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+            try { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException or UnauthorizedAccessException)
+            {
+                CustomMessageBox.Show("پوشهٔ افزونه باز نشد. مسیر نصب و دسترسی خواندن را بررسی کنید.", "افزونهٔ مرورگر", CustomMessageBoxType.Warning);
+            }
         }
 
         /// <summary>
@@ -179,6 +229,7 @@ namespace DownloadManagerH.Windows
                 }
             }
             catch (Exception ex) { CustomMessageBox.Show("اتصال محلی شروع نشد: " + ex.Message, "H Suite", CustomMessageBoxType.Error); }
+            finally { RefreshBrowserVisual(); }
         }
         private async void BtnRegisterNativeBrowser_Click(object sender,RoutedEventArgs e)
         {

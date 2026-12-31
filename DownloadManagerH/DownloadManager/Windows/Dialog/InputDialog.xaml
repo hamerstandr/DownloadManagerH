@@ -12,15 +12,15 @@
      <DockPanel LastChildFill="True">
       <Button DockPanel.Dock="Left" x:Name="InspectLink" Content="بررسی لینک" Tag="{StaticResource DmInfoIcon}"
               Style="{StaticResource DmTextSecondaryButton}" Margin="6,0,0,12" Click="InspectLink_Click"/>
-     <TextBox x:Name="txtUrl" FlowDirection="LeftToRight" MinWidth="160" Margin="0,0,0,12" Height="36" Padding="7,4"/>
+     <TextBox x:Name="txtUrl" FlowDirection="LeftToRight" MinWidth="160" Margin="0,0,0,12" MinHeight="36" Padding="7,4"/>
      </DockPanel>
      <Border Visibility="{Binding Visibility, ElementName=LinkInfo}" Background="{DynamicResource DmRow}" BorderBrush="{DynamicResource DmGlassRim}" BorderThickness="1" CornerRadius="8" Padding="8" Margin="0,0,0,8"><TextBlock x:Name="LinkInfo" TextWrapping="Wrap" Foreground="{DynamicResource DmText}" Visibility="Collapsed"
                 AutomationProperties.LiveSetting="Polite" Margin="0,0,0,2"/></Border>
      <StackPanel Orientation="Horizontal" Margin="0,0,0,4"><Rectangle Width="18" Height="18" Fill="{DynamicResource DmText}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmFileIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><TextBlock Text="نام فایل" Margin="6,0" Foreground="{DynamicResource DmText}" VerticalAlignment="Center"/></StackPanel>
-     <TextBox x:Name="txtFileName" MinWidth="160" Margin="0,0,0,12" Height="36" Padding="7,4"/>
+     <TextBox x:Name="txtFileName" MinWidth="160" Margin="0,0,0,12" MinHeight="36" Padding="7,4"/>
      <StackPanel Orientation="Horizontal" Margin="0,0,0,4"><Rectangle Width="18" Height="18" Fill="{DynamicResource DmText}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmFolderIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><TextBlock Text="مسیر ذخیره" Margin="6,0" Foreground="{DynamicResource DmText}" VerticalAlignment="Center"/></StackPanel>
      <Grid Margin="0,0,0,12"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-      <TextBox x:Name="txtSavePath" FlowDirection="LeftToRight" MinWidth="120" Height="36" Padding="7,4"/>
+      <TextBox x:Name="txtSavePath" FlowDirection="LeftToRight" MinWidth="120" MinHeight="36" Padding="7,4"/>
       <Button Grid.Column="1" Style="{StaticResource DmIconButton}" ToolTip="انتخاب مسیر" AutomationProperties.Name="انتخاب مسیر" Width="42" Height="34" Click="BtnBrowse_Click"><Rectangle Width="23" Height="23" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmFolderIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle></Button>
      </Grid>
      <StackPanel Orientation="Horizontal" Margin="0,0,0,4"><Rectangle Width="18" Height="18" Fill="{DynamicResource DmText}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmGroupIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><TextBlock Text="گروه دانلود" Margin="6,0" Foreground="{DynamicResource DmText}" VerticalAlignment="Center"/></StackPanel>
@@ -28,8 +28,8 @@
       <ComboBox Style="{StaticResource DmComboBox}" x:Name="cmbGroup" MinWidth="120"/>
       <Button Grid.Column="1" Style="{StaticResource DmIconButton}" ToolTip="افزودن گروه جدید" AutomationProperties.Name="افزودن گروه جدید" Width="42" Height="34" Click="BtnAddGroup_Click"><Rectangle Width="23" Height="23" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmAddIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle></Button>
      </Grid>
-     <Expander Header="تنظیمات پیشرفته • صحت فایل و زمان‌بندی" Margin="0,8" Foreground="{DynamicResource DmText}" Background="{DynamicResource DmRow}"><StackPanel Margin="6"><StackPanel Orientation="Horizontal" Margin="0,0,0,4"><Rectangle FlowDirection="LeftToRight" Width="18" Height="18" Fill="{DynamicResource DmText}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmCheckIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><TextBlock Text="صحت فایل (اختیاری)" Margin="6,0" FontWeight="SemiBold" Foreground="{DynamicResource DmText}" VerticalAlignment="Center"/></StackPanel>
-     <TextBox x:Name="txtExpectedSha256" FlowDirection="LeftToRight" MinWidth="120" Height="36" Padding="7,4" AutomationProperties.Name="هش مرجع SHA-256" ToolTip="هش ۶۴ رقمی SHA-256 از منبع معتبر"/>
+     <Expander x:Name="advancedDownloadOptions" Header="تنظیمات پیشرفته • صحت فایل و زمان‌بندی" Margin="0,8" Foreground="{DynamicResource DmText}" Background="{DynamicResource DmRow}"><StackPanel Margin="6"><StackPanel Orientation="Horizontal" Margin="0,0,0,4"><Rectangle FlowDirection="LeftToRight" Width="18" Height="18" Fill="{DynamicResource DmText}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmCheckIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><TextBlock Text="صحت فایل (اختیاری)" Margin="6,0" FontWeight="SemiBold" Foreground="{DynamicResource DmText}" VerticalAlignment="Center"/></StackPanel>
+     <TextBox x:Name="txtExpectedSha256" FlowDirection="LeftToRight" MinWidth="120" MinHeight="36" Padding="7,4" AutomationProperties.Name="هش مرجع SHA-256" ToolTip="هش ۶۴ رقمی SHA-256 از منبع معتبر"/>
      <TextBlock Text="در صورت وارد کردن هش مرجع، فایل فقط بعد از تطابق SHA-256 در مسیر نهایی ذخیره می‌شود." Foreground="{DynamicResource DmMuted}" FontSize="12" TextWrapping="Wrap" Margin="0,5,0,4"/>
      <Separator Margin="0,12"/>
      <StackPanel Orientation="Horizontal" Margin="0,0,0,6"><Rectangle Width="20" Height="20" Fill="{DynamicResource DmText}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmInfoIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><TextBlock Text="زمان‌بندی اختیاری" FontWeight="SemiBold" Foreground="{DynamicResource DmText}" Margin="6,0" VerticalAlignment="Center"/></StackPanel>

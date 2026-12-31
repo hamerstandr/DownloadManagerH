@@ -37,6 +37,8 @@ internal static class Program
    GroupColorConverter.SetPalette(new[] { new KeyValuePair<string,string>("آزمایشی", "#F8DC4E") });
    foreach(var name in new[]{"ModernTheme","ColorfulIcons","DownloadGlass",theme})
     app.Resources.MergedDictionaries.Add(new ResourceDictionary{Source=new Uri("pack://application:,,,/DownloadManagerH;component/res/"+name+".xaml")});
+   try { CheckPersianFields(args[0],theme); }
+   catch(Exception error) { Console.Error.WriteLine("FAIL Persian fields: "+error); failed++; }
    foreach(var large in new[]{false,true})
    foreach(var (view,w,h) in Views)
    {
@@ -45,6 +47,7 @@ internal static class Program
     try
     {
      var window=Load(Path.Combine(args[0],view));
+     if(!window.FontFamily.Source.Contains("#Vazirmatn"))throw new Exception("Missing Vazirmatn on "+name);
      if(window.Icon is not BitmapSource icon || icon.PixelWidth<16)throw new Exception("Invalid suite icon");
      Seed(window,name);
      var root=(FrameworkElement)window.Content;
@@ -56,6 +59,13 @@ internal static class Program
      {
       if(tabs!=null){tabs.SelectedIndex=tab;Layout(root,width,height);}
       var state=tabCount>1?"-tab"+(tab+1):"";
+      if(name=="CompletDialog")
+      {
+       var field=(TextBox)window.FindName("txtFileName");
+       var host=(ScrollViewer)field.Template.FindName("PART_ContentHost",field);
+       if(field.TextWrapping!=TextWrapping.Wrap || field.LineCount < (large ? 1 : 2) || host.ScrollableWidth>1 || host.ScrollableHeight>1)
+        throw new Exception($"Clipped filename: {field.LineCount} lines; overflow {host.ScrollableHeight}");
+      }
       var (buttons,labels)=CheckButtons(root);
       Render(root,Path.Combine(args[1],theme+(large?"-wide-":"-")+name+state+".png"),width-16,height-42);
       if(name=="DownloadDetailsWindow" && tab==0)
@@ -216,9 +226,21 @@ internal static class Program
         Layout(root,width,height);
         Render(root,Path.Combine(args[1],$"{theme}-{width}-{direction}-preference.png"),width-16,height-42);
        }
-       var chrome=Descendants<Button>(root).FirstOrDefault(b=>System.Windows.Automation.AutomationProperties.GetName(b)=="پوشهٔ نصب Chrome");
+       foreach(var key in new[]{"ShowProgressWindow","CloseProgressOnFinish","PlayFinishSound","ShowFinishWindow","BulkSelectAll"})
+           ((System.Windows.Controls.Primitives.ToggleButton)window.FindName("pref"+key)).IsChecked=true;
+       if(tab==0)
+       foreach(var section in new[]{"SettingsWindows","SettingsFinish","SettingsBulk"})
+       {
+        var card=(Border)window.FindName(section);
+        var p=card.TranslatePoint(new Point(),scroll);
+        scroll.ScrollToVerticalOffset(Math.Max(0,scroll.VerticalOffset+p.Y-6));
+        Layout(root,width,height);
+        Render(root,Path.Combine(args[1],$"{theme}-{width}-{section}.png"),width-16,height-42);
+       }
+       var browser = new[]{"Chrome","Edge","Firefox"}[tab];
+       var chrome=Descendants<Button>(root).Single(b=>System.Windows.Automation.AutomationProperties.GetName(b)=="پوشهٔ نصب "+browser);
        if(scroll!=null&&chrome!=null){var pos=chrome.TranslatePoint(new Point(0,0),scroll);scroll.ScrollToVerticalOffset(Math.Max(0,scroll.VerticalOffset+pos.Y-30));Layout(root,width,height);}
-       Render(root,Path.Combine(args[1],theme+(large?"-wide-":"-")+name+"-browser.png"),width-16,height-42);
+       Render(root,Path.Combine(args[1],theme+(large?"-wide-":"-")+name+"-"+browser+".png"),width-16,height-42);
       }
       Console.WriteLine($"PASS {theme} {name}{state} {width}x{height}: {buttons} buttons, {labels} readable text labels");
       passed++;
@@ -233,12 +255,98 @@ internal static class Program
      throw new Exception("Queue category / group filters");
     Console.WriteLine("PASS queue category and group filters");
   }catch(Exception e){Console.Error.WriteLine("FAIL queue facet filtering: "+e);failed++;}
+  try { VerifyPreferences(); Console.WriteLine("PASS completion feedback matrix, settings persistence, bulk preferences and browser tab"); }
+  catch(Exception e){Console.Error.WriteLine("FAIL preferences: "+e);failed++;}
   try { VerifyQueueDialogs(); Console.WriteLine("PASS single/bulk save vs start, selection and Persian numeric input"); }
   catch(Exception e){Console.Error.WriteLine("FAIL queue dialogs: "+e);failed++;}
   try { VerifyCompiledIntegrityDialog(args[1]); Console.WriteLine("PASS compiled integrity dialog: match, mismatch, invalid reference and no-reference checks via real click handlers"); }
   catch(Exception e){Console.Error.WriteLine("FAIL compiled integrity dialog: "+e);failed++;}
   Console.WriteLine($"RESULT {passed} visual states passed, {failed} windows failed");
   app.Shutdown();return failed==0?0:1;
+ }
+ static void CheckPersianFields(string source,string theme)
+ {
+  // Resolve the actual field typeface with WPF's XAML base URI and font fallback.
+  static void CheckFont(TextBox field)
+  {
+   var text=new FormattedText("گ",System.Globalization.CultureInfo.GetCultureInfo("fa-IR"),
+    FlowDirection.RightToLeft,new Typeface(field.FontFamily,FontStyles.Normal,FontWeights.Normal,FontStretches.Normal),
+    16,Brushes.Black,1.0);
+   var drawing=new DrawingGroup();
+   using(var dc=drawing.Open())dc.DrawText(text,new Point());
+   static IEnumerable<GlyphRunDrawing> Runs(Drawing node)
+   {
+    if(node is GlyphRunDrawing run) yield return run;
+    if(node is DrawingGroup group)
+     foreach(var child in group.Children)
+      foreach(var nested in Runs(child)) yield return nested;
+   }
+   var face=Runs(drawing).First().GlyphRun.GlyphTypeface;
+   Console.WriteLine("Resolved Persian face: "+face.FontUri+" "+string.Join(",",face.FamilyNames.Values));
+   if(!face.FamilyNames.Values.Any(n=>n.Contains("Vazirmatn")) || !face.CharacterToGlyphMap.ContainsKey('گ'))
+    throw new Exception("Embedded Vazirmatn missing Persian glyphs");
+   Console.WriteLine("PASS embedded Vazirmatn Persian glyphs");
+  }
+  int count=0;
+  // Exercise each field's layout properties without invoking validation, clipboard or network handlers.
+  foreach(var folder in new[]{"Controls","Windows"})
+  foreach(var path in Directory.EnumerateFiles(Path.Combine(source,folder),"*.xaml",SearchOption.AllDirectories))
+  foreach(var node in XDocument.Load(path).Descendants().Where(e=>e.Name.LocalName=="TextBox"))
+  {
+   if((string?)node.Attribute("Visibility")=="Collapsed")continue;
+   string id=node.Attributes().First(a=>a.Name.LocalName=="Name").Value;
+   var layout=new XElement(node.Name,node.Attributes().Where(a=>a.Name.LocalName is
+     "FontSize" or "FontFamily" or "FontWeight" or "Margin" or "Width" or "Height" or "MinHeight" or "MaxHeight" or
+     "Padding" or "FlowDirection" or "VerticalContentAlignment" or "TextWrapping" or "BorderThickness" or "TextAlignment"));
+   var field=(TextBox)XamlReader.Parse(layout.ToString());
+   var root=new StackPanel{FlowDirection=FlowDirection.RightToLeft};
+   root.Children.Add(field);
+   field.Text="گچ‌پژوهیِ فارسی ۱۲۳";
+   Layout(root,330,220);
+   if(count==0)CheckFont(field);
+   if(!field.FontFamily.Source.Contains("#Vazirmatn"))throw new Exception("Font override "+id);
+   var host=(ScrollViewer)field.Template.FindName("PART_ContentHost",field);
+   var rect=field.GetRectFromCharacterIndex(0);
+   if(rect.IsEmpty || rect.Top < -0.5 || rect.Bottom>field.ActualHeight+0.5 || host.ScrollableHeight>1)
+    throw new Exception($"{theme} {id}: line={rect}, height={field.ActualHeight}, overflow={host.ScrollableHeight}");
+   count++;
+  }
+  if(count<33)throw new Exception("Missing field fixtures: "+count);
+  Console.WriteLine($"PASS {theme} Persian textbox layout: {count} fields");
+ }
+ static void VerifyPreferences()
+ {
+  foreach(var status in new[]{DownloadStatus.Failed, DownloadStatus.Paused, DownloadStatus.Pending, DownloadStatus.Completed})
+  foreach(var sound in new[]{false,true})
+  foreach(var dialog in new[]{false,true})
+  {
+   Settings.PlayFinishSound=sound;
+   Settings.ShowFinishWindow=dialog;
+   Settings.FinishTone=2;
+   var sounds=0; var dialogs=0;
+   CompletionFeedback.Notify(new DownloadItem{Status=status}, tone=>{if(tone!=2)throw new Exception("tone");sounds++;}, _=>dialogs++);
+   if(sounds!=(sound && status==DownloadStatus.Completed?1:0) || dialogs!=(dialog && status==DownloadStatus.Completed?1:0))
+    throw new Exception("Unexpected completion action");
+  }
+  if(!DownloadManagerH.App.appName.StartsWith("HSuite-VisualQA-")) throw new Exception("isolated profile required");
+  Settings.BulkSelectAll=false; Settings.BulkStartAfterConfirm=true; Settings.ExpandDownloadOptions=true;
+  Settings.PreferredBrowser=2; Settings.ShowProgressWindow=false; Settings.CloseProgressOnFinish=false;
+  Settings.Save();
+  Settings.BulkSelectAll=true; Settings.BulkStartAfterConfirm=false; Settings.ExpandDownloadOptions=false;
+  Settings.PreferredBrowser=0; Settings.ShowProgressWindow=true; Settings.CloseProgressOnFinish=true;
+  Settings.FinishTone=0; Settings.Load();
+  if(Settings.FinishTone!=2 || Settings.ShowProgressWindow || Settings.CloseProgressOnFinish || !Settings.ExpandDownloadOptions)
+   throw new Exception("Settings round trip");
+  var prefs=new DownloadManagerH.Windows.SettingsWindow();
+  if(((TabControl)prefs.FindName("browserWizard")).SelectedIndex!=2)throw new Exception("Browser preference");
+  ((TextBox)prefs.FindName("settingsSearch")).Text="صدا";
+  if(((Border)prefs.FindName("SettingsFinish")).Visibility!=Visibility.Visible || ((Border)prefs.FindName("SettingsBulk")).Visibility!=Visibility.Collapsed)
+   throw new Exception("Search for completion sound");
+  prefs.Close();
+  var bulk=new DownloadManagerH.Windows.Dialog.BulkAddDialog(new[]{"https://example.test/one.zip"},new[]{"A"},Settings.DefaultDownloadPath);
+  if(bulk.GetSelectedLinks().Count!=0 || !bulk.ShouldStartDownloads)throw new Exception("Batch defaults");
+  bulk.Close();
+  Settings.BulkSelectAll=true; Settings.BulkStartAfterConfirm=false; Settings.ExpandDownloadOptions=false;
  }
  static void VerifyQueueDialogs()
  {

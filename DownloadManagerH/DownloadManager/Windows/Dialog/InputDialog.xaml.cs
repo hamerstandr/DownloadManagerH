@@ -28,6 +28,7 @@ namespace DownloadManagerH.Windows.Dialog
         internal InputDialog(bool suggestClipboard)
         {
             InitializeComponent();
+            advancedDownloadOptions.IsExpanded = Settings.ExpandDownloadOptions;
             txtUrl.TextChanged += (_, _) =>
             {
                 inspection?.Cancel();

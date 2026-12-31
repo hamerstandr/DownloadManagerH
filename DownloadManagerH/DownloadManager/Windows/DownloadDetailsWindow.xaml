@@ -29,8 +29,8 @@
         <TextBlock Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Margin="7,0,0,0"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Text" Value="شروع دانلود"/><Style.Triggers><DataTrigger Binding="{Binding Status}" Value="Downloading"><Setter Property="Text" Value="توقف دانلود"/></DataTrigger><DataTrigger Binding="{Binding Status}" Value="Paused"><Setter Property="Text" Value="ادامهٔ دانلود"/></DataTrigger><DataTrigger Binding="{Binding Status}" Value="Completed"><Setter Property="Text" Value="تکمیل شده"/></DataTrigger><DataTrigger Binding="{Binding Status}" Value="Failed"><Setter Property="Text" Value="تلاش دوباره"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock></StackPanel>
        </Button>
       </WrapPanel>
-      <TextBlock Text="نام فایل" Foreground="{DynamicResource DmMuted}" Margin="0,0,0,4"/><TextBox x:Name="txtFileName" IsReadOnly="True" Height="36" Padding="7,4"/>
-      <TextBlock Text="پیوند دانلود" Foreground="{DynamicResource DmMuted}" Margin="0,8,0,4"/><TextBox x:Name="txtUrl" FlowDirection="LeftToRight" Height="36" Padding="7,4" IsReadOnly="True"/>
+      <TextBlock Text="نام فایل" Foreground="{DynamicResource DmMuted}" Margin="0,0,0,4"/><TextBox x:Name="txtFileName" IsReadOnly="True" MinHeight="36" TextWrapping="Wrap" Padding="7,4"/>
+      <TextBlock Text="پیوند دانلود" Foreground="{DynamicResource DmMuted}" Margin="0,8,0,4"/><TextBox x:Name="txtUrl" FlowDirection="LeftToRight" MinHeight="36" TextWrapping="Wrap" Padding="7,4" IsReadOnly="True"/>
 
       <TextBlock Text="بخش‌های فایل" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource DmText}" Margin="0,4,0,4"/>
       <DataGrid CellStyle="{StaticResource DmGridCellStyle}" x:Name="dgParts" Margin="0,10,0,0" AutoGenerateColumns="False" MinHeight="130" MaxHeight="220" IsReadOnly="True" ColumnHeaderStyle="{StaticResource DmGridHeaderStyle}" Foreground="{DynamicResource DmText}"
@@ -64,7 +64,7 @@
     </TabItem>
     <TabItem Header="فایل و ذخیره‌سازی">
      <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="12">
-      <TextBlock Text="مسیر ذخیرهٔ فایل" Foreground="{DynamicResource DmMuted}" Margin="0,0,0,5"/><TextBox x:Name="txtFilePath" FlowDirection="LeftToRight" IsReadOnly="True" Height="36" Padding="7,4"/>
+      <TextBlock Text="مسیر ذخیرهٔ فایل" Foreground="{DynamicResource DmMuted}" Margin="0,0,0,5"/><TextBox x:Name="txtFilePath" FlowDirection="LeftToRight" IsReadOnly="True" MinHeight="36" TextWrapping="Wrap" Padding="7,4"/>
       <WrapPanel Margin="0,10">
        <Button Content="باز کردن فایل" Tag="{StaticResource DmPlayIcon}" Click="BtnOpenFile_Click" IsEnabled="{Binding Status, Converter={StaticResource CompletedOnlyConverter}}" Style="{StaticResource DmTextActionButton}"/>
        <Button Content="باز کردن با…" Tag="{StaticResource DmFileIcon}" Click="BtnOpenWith_Click" IsEnabled="{Binding Status, Converter={StaticResource CompletedOnlyConverter}}" Style="{StaticResource DmTextSecondaryButton}"/>

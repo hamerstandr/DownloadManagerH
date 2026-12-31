@@ -18,7 +18,7 @@
                 <SolidColorBrush x:Name="previewBrush" Color="#FF007ACC"/>
             </Border.Background></Border><TextBlock Text="کد رنگ (HEX)" Foreground="{DynamicResource DmText}" Margin="0,6,0,4"/>
             <TextBox x:Name="txtColorHex" Text="#FF007ACC" HorizontalAlignment="Stretch" Margin="0,0,0,6"
-                       FontWeight="SemiBold" FontSize="14" Height="34" Padding="6,3"
+                       FontWeight="SemiBold" FontSize="14" MinHeight="34" Padding="6,3"
                        TextAlignment="Center" KeyDown="TxtColorHex_KeyDown" KeyUp="TxtColorHex_KeyUp" FlowDirection="LeftToRight"/></StackPanel>
 
         <!-- اسلایدرهای RGB -->
@@ -26,17 +26,17 @@
             <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                 <TextBlock Text="قرمز:" Width="48" VerticalAlignment="Center" Foreground="{DynamicResource DmText}"/>
                 <Slider Style="{StaticResource DmSpeedSlider}" x:Name="sliderRed" Minimum="0" Maximum="255" Width="140" ValueChanged="Sliders_ValueChanged"/>
-                <TextBox x:Name="txtRed" Width="65" Height="34" Padding="5,3" Text="0" TextAlignment="Center" Margin="10,0,0,0"/>
+                <TextBox x:Name="txtRed" Width="65" MinHeight="34" Padding="5,3" Text="0" TextAlignment="Center" Margin="10,0,0,0"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
                 <TextBlock Text="سبز:" Width="48" VerticalAlignment="Center" Foreground="{DynamicResource DmText}"/>
                 <Slider Style="{StaticResource DmSpeedSlider}" x:Name="sliderGreen" Minimum="0" Maximum="255" Width="140" ValueChanged="Sliders_ValueChanged"/>
-                <TextBox x:Name="txtGreen" Width="65" Height="34" Padding="5,3" Text="0" TextAlignment="Center" Margin="10,0,0,0"/>
+                <TextBox x:Name="txtGreen" Width="65" MinHeight="34" Padding="5,3" Text="0" TextAlignment="Center" Margin="10,0,0,0"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                 <TextBlock Text="آبی:" Width="48" VerticalAlignment="Center" Foreground="{DynamicResource DmText}"/>
                 <Slider Style="{StaticResource DmSpeedSlider}" x:Name="sliderBlue" Minimum="0" Maximum="255" Width="140" ValueChanged="Sliders_ValueChanged"/>
-                <TextBox x:Name="txtBlue" Width="65" Height="34" Padding="5,3" Text="0" TextAlignment="Center" Margin="10,0,0,0"/>
+                <TextBox x:Name="txtBlue" Width="65" MinHeight="34" Padding="5,3" Text="0" TextAlignment="Center" Margin="10,0,0,0"/>
             </StackPanel>
         </StackPanel>
 
