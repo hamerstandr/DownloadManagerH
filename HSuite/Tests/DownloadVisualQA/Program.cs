@@ -240,7 +240,14 @@ internal static class Program
     16,Brushes.Black,1.0);
    var drawing=new DrawingGroup();
    using(var dc=drawing.Open())dc.DrawText(text,new Point());
-   var face=drawing.Children.OfType<GlyphRunDrawing>().First().GlyphRun.GlyphTypeface;
+   static IEnumerable<GlyphRunDrawing> Runs(Drawing node)
+   {
+    if(node is GlyphRunDrawing run) yield return run;
+    if(node is DrawingGroup group)
+     foreach(var child in group.Children)
+      foreach(var nested in Runs(child)) yield return nested;
+   }
+   var face=Runs(drawing).First().GlyphRun.GlyphTypeface;
    Console.WriteLine("Resolved Persian face: "+face.FontUri+" "+string.Join(",",face.FamilyNames.Values));
    if(!face.FamilyNames.Values.Any(n=>n.Contains("Vazirmatn")) || !face.CharacterToGlyphMap.ContainsKey('گ'))
     throw new Exception("Embedded Vazirmatn missing Persian glyphs");
