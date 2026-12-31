@@ -232,11 +232,20 @@ internal static class Program
  }
  static void CheckPersianFields(string source,string theme)
  {
-  var family=new FontFamily("pack://application:,,,/DownloadManagerH;component/Assets/Fonts/#Vazirmatn");
-  if(!new Typeface(family,FontStyles.Normal,FontWeights.Normal,FontStretches.Normal).TryGetGlyphTypeface(out var face)
-    || !face.FamilyNames.Values.Any(n=>n.Contains("Vazirmatn")) || !face.CharacterToGlyphMap.ContainsKey('گ'))
+  // Resolve the actual field typeface with WPF's XAML base URI and font fallback.
+  static void CheckFont(TextBox field)
+  {
+   var text=new FormattedText("گ",System.Globalization.CultureInfo.GetCultureInfo("fa-IR"),
+    FlowDirection.RightToLeft,new Typeface(field.FontFamily,FontStyles.Normal,FontWeights.Normal,FontStretches.Normal),
+    16,Brushes.Black,1.0);
+   var drawing=new DrawingGroup();
+   using(var dc=drawing.Open())dc.DrawText(text,new Point());
+   var face=drawing.Children.OfType<GlyphRunDrawing>().First().GlyphRun.GlyphTypeface;
+   Console.WriteLine("Resolved Persian face: "+face.FontUri+" "+string.Join(",",face.FamilyNames.Values));
+   if(!face.FamilyNames.Values.Any(n=>n.Contains("Vazirmatn")) || !face.CharacterToGlyphMap.ContainsKey('گ'))
     throw new Exception("Embedded Vazirmatn missing Persian glyphs");
-  Console.WriteLine("PASS embedded Vazirmatn Persian glyphs");
+   Console.WriteLine("PASS embedded Vazirmatn Persian glyphs");
+  }
   int count=0;
   // Exercise each field's layout properties without invoking validation, clipboard or network handlers.
   foreach(var folder in new[]{"Controls","Windows"})
@@ -253,6 +262,7 @@ internal static class Program
    root.Children.Add(field);
    field.Text="گچ‌پژوهیِ فارسی ۱۲۳";
    Layout(root,330,220);
+   if(count==0)CheckFont(field);
    if(!field.FontFamily.Source.Contains("#Vazirmatn"))throw new Exception("Font override "+id);
    var host=(ScrollViewer)field.Template.FindName("PART_ContentHost",field);
    var rect=field.GetRectFromCharacterIndex(0);
