@@ -37,6 +37,7 @@ namespace DownloadManagerH.Windows
             // بارگذاری تنظیمات زبان
             rtlLayout.IsChecked=Settings.RightToLeftLayout;
             LoadLanguageSettings();
+            RefreshBrowserVisual();
         }
 
         /// <summary>
@@ -115,6 +116,37 @@ namespace DownloadManagerH.Windows
             Close();
         }
 
+        private void SettingsSearch_Changed(object sender, TextChangedEventArgs e)
+        {
+            if(SettingsDownload==null || SettingsAppearance==null || SettingsBrowser==null || SettingsTraffic==null) return;
+            var query=settingsSearch.Text.Trim().Replace('ي','ی').Replace('ك','ک');
+            void Filter(FrameworkElement section,string words) => section.Visibility=string.IsNullOrWhiteSpace(query)||words.Contains(query,StringComparison.OrdinalIgnoreCase)?Visibility.Visible:Visibility.Collapsed;
+            Filter(SettingsDownload,"دانلود سرعت تعداد بخش اتصال همزمان سقف مسیر ذخیره افزودن مستقیم");
+            Filter(SettingsAppearance,"رفتار ظاهر رنگ زبان کلیپ‌بورد راست به چپ راه‌اندازی");
+            Filter(SettingsBrowser,"مرورگر افزونه اتصال کروم فایرفوکس اج Chrome Edge Firefox");
+            Filter(SettingsTraffic,"پایش ترافیک پورت TrafficWatch");
+        }
+        private void SettingsNav_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if(settingsScroll==null || settingsNav.SelectedItem is not ListBoxItem item) return;
+            if(settingsSearch!=null && settingsSearch.Text.Length>0) settingsSearch.Clear();
+            FrameworkElement? target=(item.Tag as string) switch { "download"=>SettingsDownload,"appearance"=>SettingsAppearance,"browser"=>SettingsBrowser,"traffic"=>SettingsTraffic,_=>null };
+            if(target==null)return;
+            settingsScroll.UpdateLayout();
+            var position=target.TranslatePoint(new Point(0,0),settingsScroll);
+            settingsScroll.ScrollToVerticalOffset(Math.Max(0,settingsScroll.VerticalOffset+position.Y));
+        }
+        private void RefreshBrowserVisual()
+        {
+            if(BrowserState==null)return;
+            BrowserState.Text=MainWindow.Me?.BrowserBridgeActive==true?"اتصال محلی فعال است":"اتصال محلی غیرفعال است";
+            void Status(TextBlock label,string key)
+            {
+                try {label.Text=NativeBrowserRegistration.GetId(key)!=null?"میزبان ثبت شده":"ثبت نشده";}
+                catch {label.Text="وضعیت نامشخص";}
+            }
+            Status(Browser_chrome,"chrome");Status(Browser_edge,"edge");Status(Browser_firefox,"firefox");
+        }
         private void OpenConnectorFolder(object sender, RoutedEventArgs e)
         {
             if (sender is not Button { Tag: string browser } || browser is not ("Chrome" or "Edge" or "Firefox")) return;
@@ -173,6 +205,7 @@ namespace DownloadManagerH.Windows
             {
                 CustomMessageBox.Show("ثبت اتصال انجام نشد. بسته کامل و شناسه افزونه را بررسی کنید.", "مدیر دانلود",CustomMessageBoxType.Error,ex.GetType().Name);
             }
+            finally { RefreshBrowserVisual(); }
         }
 
         private void BtnCopyBrowserToken_Click(object sender, RoutedEventArgs e)
