@@ -10,6 +10,32 @@ public static class QueuePresentation
 {
     public readonly record struct TaskbarState(TaskbarItemProgressState State, double Progress, bool CanPause, bool CanResume);
 
+    public sealed record GroupFilter(string? Name, int Count)
+    {
+        public override string ToString() => $"{Name ?? "همه گروه‌ها"}  ({Count})";
+    }
+
+    public static GroupFilter[] Groups(IEnumerable<DownloadItem> items, IEnumerable<string?> configured)
+    {
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var name in configured)
+            if (!string.IsNullOrWhiteSpace(name)) counts.TryAdd(name, 0);
+        int total = 0;
+        foreach (var item in items)
+        {
+            total++;
+            var name = item.Group;
+            if (!string.IsNullOrWhiteSpace(name)) counts[name] = counts.GetValueOrDefault(name) + 1;
+        }
+        return counts.OrderBy(pair => pair.Key)
+            .Select(pair => new GroupFilter(pair.Key, pair.Value))
+            .Prepend(new GroupFilter(null, total)).ToArray();
+    }
+
+    public static string DisplayHost(string? url) =>
+        Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme is "https" or "http"
+            ? uri.IdnHost : "—";
+
     public static bool SameDownloadUrl(string? original,string? accepted) =>
         Uri.TryCreate(original,UriKind.Absolute,out var first) && Uri.TryCreate(accepted,UriKind.Absolute,out var second) &&
         string.Equals(first.AbsoluteUri,second.AbsoluteUri,StringComparison.Ordinal);

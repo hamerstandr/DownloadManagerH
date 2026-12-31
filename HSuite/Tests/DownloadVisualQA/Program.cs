@@ -139,6 +139,20 @@ internal static class Program
        queue.ScrollIntoView(fixture[0],queue.Columns[2]);Layout(root,width,height);
        var play = Descendants<System.Windows.Shapes.Rectangle>(queue).FirstOrDefault(r=>r.OpacityMask is ImageBrush b && ReferenceEquals(b.ImageSource,window.FindResource("DmPlayIcon")));
        if(play==null || play.FlowDirection!=FlowDirection.LeftToRight)throw new Exception("Play glyph direction");
+       var expander = (Expander)window.FindName("connectionPanel");
+       expander.IsExpanded = true;
+       queue.SelectedIndex = 0;
+       Layout(root,width,height);
+       var details = (TabControl)expander.Content;
+       if (!details.Items.Cast<TabItem>().Select(t=>t.Header.ToString()).SequenceEqual(new[]{"ارتباطات","پیشرفت","سرعت","اطلاعات"}))
+           throw new Exception("Missing transfer tab");
+       for(int index=0;index<details.Items.Count;index++)
+       {
+           details.SelectedIndex=index;
+           Layout(root,width,height);
+           Render(root,Path.Combine(args[1],$"{theme}-{width}-details-{index}.png"),width-16,height-42);
+       }
+       expander.IsExpanded = false;
        queue.ItemsSource=null;
        Layout(root,width,height);
        if(((TextBlock)window.FindName("EmptyQueue")).Visibility!=Visibility.Visible)throw new Exception("Missing empty hint");
@@ -158,9 +172,10 @@ internal static class Program
         Layout(root,width,height);
         Render(root,Path.Combine(args[1],$"{theme}-{width}-{direction}-preference.png"),width-16,height-42);
        }
-       var chrome=Descendants<Button>(root).FirstOrDefault(b=>System.Windows.Automation.AutomationProperties.GetName(b)=="پوشهٔ نصب Chrome");
+       var browser = new[]{"Chrome","Edge","Firefox"}[tab];
+       var chrome=Descendants<Button>(root).Single(b=>System.Windows.Automation.AutomationProperties.GetName(b)=="پوشهٔ نصب "+browser);
        if(scroll!=null&&chrome!=null){var pos=chrome.TranslatePoint(new Point(0,0),scroll);scroll.ScrollToVerticalOffset(Math.Max(0,scroll.VerticalOffset+pos.Y-30));Layout(root,width,height);}
-       Render(root,Path.Combine(args[1],theme+(large?"-wide-":"-")+name+"-browser.png"),width-16,height-42);
+       Render(root,Path.Combine(args[1],theme+(large?"-wide-":"-")+name+"-"+browser+".png"),width-16,height-42);
       }
       Console.WriteLine($"PASS {theme} {name}{state} {width}x{height}: {buttons} buttons, {labels} readable text labels");
       passed++;
@@ -173,6 +188,12 @@ internal static class Program
     var item=new DownloadItem{FileName="sample.MP4",Group="آزمایشی",Status=DownloadStatus.Downloading};
     if(!QueuePresentation.Matches(item,"active","sample","video","آزمایشی")||QueuePresentation.Matches(item,"active","","audio","آزمایشی")||QueuePresentation.Matches(item,"complete","","video","آزمایشی")||QueuePresentation.Matches(item,"all","","video","دیگر"))
      throw new Exception("Queue category / group filters");
+    var groups = QueuePresentation.Groups(new[]{new DownloadItem{Group="A"},new DownloadItem{Group="A"},new DownloadItem{Group="B"}},new[]{"A","C","A"});
+    if(groups.Length!=4 || groups[0].Name!=null || groups[0].Count!=3 ||
+       groups.Single(g=>g.Name=="A").Count!=2 || groups.Single(g=>g.Name=="B").Count!=1 ||
+       groups.Single(g=>g.Name=="C").Count!=0) throw new Exception("Group counts");
+    if(QueuePresentation.DisplayHost("https://example.test/a?token=redacted")!="example.test" ||
+       QueuePresentation.DisplayHost("file:///C:/test")!="—") throw new Exception("Host disclosure");
     Console.WriteLine("PASS queue category and group filters");
   }catch(Exception e){Console.Error.WriteLine("FAIL queue facet filtering: "+e);failed++;}
   try { VerifyQueueDialogs(); Console.WriteLine("PASS single/bulk save vs start, selection and Persian numeric input"); }

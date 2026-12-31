@@ -174,29 +174,64 @@ namespace DownloadManagerH.Windows
         private void QueueGroup_Changed(object sender, SelectionChangedEventArgs e)
         {
             if(downloadList==null || railSync) return;
-            currentQueueGroup=queueGroupPicker.SelectedIndex<=0?null:queueGroupPicker.SelectedItem as string;
+            currentQueueGroup=(queueGroupPicker.SelectedItem as QueuePresentation.GroupFilter)?.Name;
             RefreshQueueIfNeeded(true);
         }
         private void RefreshRail()
         {
-            foreach(var k in new[]{"all","active","waiting","paused","complete","failed"})
-                if(FindName("status_"+k) is TextBlock t) t.Text=downloadList.Count(d=>QueuePresentation.Matches(d,k,"")).ToString(CultureInfo.CurrentCulture);
-            foreach(var k in new[]{"all","video","audio","document","app","archive","image","other"})
-                if(FindName("category_"+k) is TextBlock t) t.Text=downloadList.Count(d=>k=="all" || QueuePresentation.Category(d.FileName)==k).ToString(CultureInfo.CurrentCulture);
-            var groups=new[]{"همه گروه‌ها"}.Concat(GroupMenuItems.Select(g=>g.GroupName).Concat(downloadList.Select(d=>d.Group)).Where(g=>!string.IsNullOrWhiteSpace(g)).Distinct(StringComparer.Ordinal).OrderBy(g=>g)).ToArray();
-            if(queueGroupPicker!=null && !queueGroupPicker.Items.Cast<object>().Select(i=>i?.ToString()).SequenceEqual(groups))
+            var categories = new Dictionary<string, int>();
+            var statuses = new Dictionary<DownloadStatus, int>();
+            foreach (var item in downloadList)
             {
-                railSync=true; queueGroupPicker.ItemsSource=groups;
-                queueGroupPicker.SelectedIndex=currentQueueGroup==null?0:Math.Max(0,Array.IndexOf(groups,currentQueueGroup));
-                if(queueGroupPicker.SelectedIndex==0) currentQueueGroup=null;
-                railSync=false;
+                var category = QueuePresentation.Category(item.FileName);
+                categories[category] = categories.GetValueOrDefault(category) + 1;
+                var status = item.Status;
+                statuses[status] = statuses.GetValueOrDefault(status) + 1;
+            }
+            void Count(string key, int value)
+            {
+                if (FindName(key) is TextBlock label) label.Text = value.ToString(CultureInfo.CurrentCulture);
+            }
+            Count("status_all", downloadList.Count);
+            Count("status_active", statuses.GetValueOrDefault(DownloadStatus.Downloading));
+            Count("status_waiting", statuses.GetValueOrDefault(DownloadStatus.Pending));
+            Count("status_paused", statuses.GetValueOrDefault(DownloadStatus.Paused) + statuses.GetValueOrDefault(DownloadStatus.Stopped));
+            Count("status_complete", statuses.GetValueOrDefault(DownloadStatus.Completed));
+            Count("status_failed", statuses.GetValueOrDefault(DownloadStatus.Failed));
+            Count("category_all", downloadList.Count);
+            foreach (var key in new[]{"video","audio","document","app","archive","image","other"})
+                Count("category_" + key, categories.GetValueOrDefault(key));
+
+            var groups = QueuePresentation.Groups(downloadList, GroupMenuItems.Select(g => g.GroupName));
+            if (queueGroupPicker != null && !queueGroupPicker.Items.Cast<object>().SequenceEqual(groups))
+            {
+                railSync = true;
+                try
+                {
+                    var selected = groups.FirstOrDefault(g => g.Name == currentQueueGroup) ?? groups[0];
+                    currentQueueGroup = selected.Name;
+                    queueGroupPicker.ItemsSource = groups;
+                    queueGroupPicker.SelectedItem = selected;
+                }
+                finally { railSync = false; }
             }
             if(bridgeState!=null) bridgeState.Text=BrowserBridgeActive?"اتصال محلی مرورگر: فعال":"اتصال محلی مرورگر: غیرفعال";
         }
+        private void RefreshConnectionDetails()
+        {
+            if (connectionPanel?.IsExpanded != true || connectionTab?.IsSelected != true) return;
+            var transfer = dgDownloads.SelectedItem as DownloadItem;
+            connectionHost.Text = QueuePresentation.DisplayHost(transfer?.Url);
+            var count = transfer?.Parts?.Count ?? 0;
+            connectionParts.Text = transfer == null ? "یک دانلود انتخاب کنید" :
+                count > 0 ? $"تعداد بخش‌های فایل: {count}" : "اطلاعات بخش‌ها در دسترس نیست";
+        }
+
         private void RefreshQueueIfNeeded(bool force = false)
         {
             if (downloadList == null || queueSummary == null) return;
             RefreshRail();
+            RefreshConnectionDetails();
             var shown = downloadList.Where(MatchesQueueView).ToArray();
             var active = shown.Count(d => d.Status == DownloadStatus.Downloading);
             queueSummary.Text = $"{shown.Length} فایل • {active} فعال";
@@ -210,7 +245,7 @@ namespace DownloadManagerH.Windows
             view.Refresh();
             if (selected is DownloadItem item && shown.Contains(item)) dgDownloads.SelectedItem = item;
         }
-        private void TaskbarSelection_Changed(object sender, SelectionChangedEventArgs e) => RefreshTaskbar();
+        private void TaskbarSelection_Changed(object sender, SelectionChangedEventArgs e) { RefreshTaskbar(); RefreshConnectionDetails(); }
         private void TaskbarAdd_Click(object sender, EventArgs e) => btnAdd_Click(sender, new RoutedEventArgs());
         private void TaskbarPause_Click(object sender, EventArgs e)
         {

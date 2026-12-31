@@ -78,16 +78,19 @@ namespace DownloadManagerH.Windows.Dialog
             try
             {
                 var info = await FileLinkInfo.InspectAsync(url, timeout.Token);
-                if (Url.Trim() != url || timeout.IsCancellationRequested) return;
+                if (Url.Trim() != url || LinkInfo.Visibility != Visibility.Visible) return;
+                timeout.Token.ThrowIfCancellationRequested();
                 var length = info.Bytes is long bytes ? $"{bytes:N0} بایت" : "حجم نامشخص";
                 var support = info.Ranges ? "پشتیبانی از دریافت بخشی" : "دریافت یک‌جا";
-                var redirect = info.Redirected ? " • تغییر مسیر به " + info.Host : "";
-                LinkInfo.Text = $"{info.Name} • {length} • {support}{redirect}";
+                var host = info.Redirected ? "مقصد نهایی" : "میزبان";
+                var name = string.IsNullOrEmpty(info.Name) ? "نام فایل نامشخص" : info.Name;
+                LinkInfo.Text = $"{name} • {length}\n{host}: \u2066{info.Host}\u2069 • {support}";
                 if ((string.IsNullOrWhiteSpace(FileName) || FileName is "file" or "download") && info.Name.Length > 0)
                     txtFileName.Text = MakeUniqueFileName(info.Name, SavePath);
             }
             catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException or ArgumentException)
             {
+                if (Url.Trim() != url || LinkInfo.Visibility != Visibility.Visible) return;
                 LinkInfo.Text = "اطلاعات فایل در دسترس نیست. پیوند عمومی و زمان اعتبار آن را بررسی کنید.";
             }
             finally
