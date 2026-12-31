@@ -174,6 +174,8 @@ internal static class Program
         Layout(root,width,height);
         Render(root,Path.Combine(args[1],$"{theme}-{width}-{direction}-preference.png"),width-16,height-42);
        }
+       foreach(var key in new[]{"ShowProgressWindow","CloseProgressOnFinish","PlayFinishSound","ShowFinishWindow","BulkSelectAll"})
+           ((System.Windows.Controls.Primitives.ToggleButton)window.FindName("pref"+key)).IsChecked=true;
        if(tab==0)
        foreach(var section in new[]{"SettingsWindows","SettingsFinish","SettingsBulk"})
        {

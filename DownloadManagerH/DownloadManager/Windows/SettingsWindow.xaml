@@ -3,6 +3,20 @@
  xmlns:models="clr-namespace:DownloadManagerH.Models" xmlns:local1="clr-namespace:DownloadManagerH.Controls"
  Title="تنظیمات مدیر دانلود" Height="710" Width="850" MinHeight="460" MinWidth="530" FlowDirection="RightToLeft"
  ResizeMode="CanResize" WindowStartupLocation="CenterScreen" Background="{DynamicResource DmGlassCanvas}" Icon="{StaticResource DmBrand}">
+ <Window.Resources>
+  <ControlTemplate x:Key="DownloadPreferenceSwitch" TargetType="ToggleButton">
+   <Border x:Name="track" Height="26" CornerRadius="13" Background="#56687B" BorderThickness="1" BorderBrush="{DynamicResource DmGlassRim}" FlowDirection="LeftToRight">
+    <Ellipse x:Name="thumb" Width="18" Height="18" Margin="3,0" Fill="White" HorizontalAlignment="Left"/>
+   </Border>
+   <ControlTemplate.Triggers>
+    <Trigger Property="IsChecked" Value="True">
+     <Setter TargetName="track" Property="Background" Value="#00766B"/>
+     <Setter TargetName="thumb" Property="HorizontalAlignment" Value="Right"/>
+    </Trigger>
+    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="track" Property="BorderBrush" Value="{DynamicResource DmText}"/></Trigger>
+   </ControlTemplate.Triggers>
+  </ControlTemplate>
+ </Window.Resources>
  <Grid Margin="14">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <StackPanel Orientation="Horizontal" Margin="4,0,4,12"><Rectangle Width="40" Height="40" Fill="{DynamicResource DmText}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmSettingsIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><StackPanel Margin="10,0"><TextBlock Text="تنظیمات" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource DmText}"/><TextBlock Text="مدیریت دانلود، ظاهر و اتصال امن مرورگر" Foreground="{DynamicResource DmMuted}"/></StackPanel></StackPanel>
@@ -32,15 +46,15 @@
      <StackPanel>
       <TextBlock Text="پنجره‌های دانلود" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource DmText}" Margin="0,0,0,7"/>
       <DockPanel Margin="0,5">
-       <ToggleButton DockPanel.Dock="Right" x:Name="prefExpandDownloadOptions" AutomationProperties.Name="باز بودن تنظیمات پیشرفته هنگام افزودن نشانی" Width="48" Margin="6,0"/>
+       <ToggleButton Template="{StaticResource DownloadPreferenceSwitch}" DockPanel.Dock="Right" x:Name="prefExpandDownloadOptions" AutomationProperties.Name="باز بودن تنظیمات پیشرفته هنگام افزودن نشانی" Width="48" Margin="6,0"/>
        <TextBlock Text="باز بودن تنظیمات پیشرفته هنگام افزودن نشانی" TextWrapping="Wrap" Foreground="{DynamicResource DmText}" VerticalAlignment="Center"/>
       </DockPanel>
       <DockPanel Margin="0,5">
-       <ToggleButton DockPanel.Dock="Right" x:Name="prefShowProgressWindow" AutomationProperties.Name="نمایش جزئیات هنگام شروع دستی دانلود" Width="48" Margin="6,0"/>
+       <ToggleButton Template="{StaticResource DownloadPreferenceSwitch}" DockPanel.Dock="Right" x:Name="prefShowProgressWindow" AutomationProperties.Name="نمایش جزئیات هنگام شروع دستی دانلود" Width="48" Margin="6,0"/>
        <TextBlock Text="نمایش جزئیات هنگام شروع دستی دانلود" TextWrapping="Wrap" Foreground="{DynamicResource DmText}" VerticalAlignment="Center"/>
       </DockPanel>
       <DockPanel Margin="0,5">
-       <ToggleButton DockPanel.Dock="Right" x:Name="prefCloseProgressOnFinish" AutomationProperties.Name="بستن خودکار جزئیات دو ثانیه پس از تکمیل" Width="48" Margin="6,0"/>
+       <ToggleButton Template="{StaticResource DownloadPreferenceSwitch}" DockPanel.Dock="Right" x:Name="prefCloseProgressOnFinish" AutomationProperties.Name="بستن خودکار جزئیات دو ثانیه پس از تکمیل" Width="48" Margin="6,0"/>
        <TextBlock Text="بستن خودکار جزئیات دو ثانیه پس از تکمیل" TextWrapping="Wrap" Foreground="{DynamicResource DmText}" VerticalAlignment="Center"/>
       </DockPanel>
      </StackPanel>
@@ -49,18 +63,18 @@
      <StackPanel>
       <TextBlock Text="تکمیل دانلود" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource DmText}" Margin="0,0,0,7"/>
       <DockPanel Margin="0,5">
-       <ToggleButton DockPanel.Dock="Right" x:Name="prefShowFinishWindow" AutomationProperties.Name="نمایش پنجرهٔ تکمیل برای هر فایل" Width="48" Margin="6,0"/>
+       <ToggleButton Template="{StaticResource DownloadPreferenceSwitch}" DockPanel.Dock="Right" x:Name="prefShowFinishWindow" AutomationProperties.Name="نمایش پنجرهٔ تکمیل برای هر فایل" Width="48" Margin="6,0"/>
        <TextBlock Text="نمایش پنجرهٔ تکمیل برای هر فایل" TextWrapping="Wrap" Foreground="{DynamicResource DmText}" VerticalAlignment="Center"/>
       </DockPanel>
       <DockPanel Margin="0,5">
-       <ToggleButton DockPanel.Dock="Right" x:Name="prefPlayFinishSound" AutomationProperties.Name="پخش صدا پس از دریافت موفق هر فایل" Width="48" Margin="6,0"/>
+       <ToggleButton Template="{StaticResource DownloadPreferenceSwitch}" DockPanel.Dock="Right" x:Name="prefPlayFinishSound" AutomationProperties.Name="پخش صدا پس از دریافت موفق هر فایل" Width="48" Margin="6,0"/>
        <TextBlock Text="پخش صدا پس از دریافت موفق هر فایل" TextWrapping="Wrap" Foreground="{DynamicResource DmText}" VerticalAlignment="Center"/>
       </DockPanel>
       <TextBlock Text="صدای اعلان ویندوز" Foreground="{DynamicResource DmMuted}" Margin="0,6,0,3"/>
       <ComboBox x:Name="prefFinishTone" AutomationProperties.Name="صدای اعلان ویندوز" Style="{StaticResource DmComboBox}" SelectedIndex="0" Margin="0,0,0,6">
        <ComboBoxItem Content="اطلاع‌رسانی"/><ComboBoxItem Content="بوق کوتاه"/><ComboBoxItem Content="جلب توجه"/>
       </ComboBox>
-      <Button Click="PreviewTone_Click" Style="{StaticResource DmSecondaryButton}" Content="آزمایش صدا" HorizontalAlignment="Left"/>
+      <Button Click="PreviewTone_Click" Style="{StaticResource DmSecondaryButton}" AutomationProperties.Name="آزمایش صدا" HorizontalAlignment="Left"><TextBlock Text="آزمایش صدا" Foreground="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}"/></Button>
       <TextBlock Text="صدا تابع تنظیمات صوتی ویندوز است. با خاموش کردن پنجرهٔ تکمیل هم می‌توانید اعلان صوتی داشته باشید." Foreground="{DynamicResource DmMuted}" TextWrapping="Wrap" Margin="0,6,0,0"/>
      </StackPanel>
     </Border>
@@ -68,11 +82,11 @@
      <StackPanel>
       <TextBlock Text="دانلود دسته‌ای" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource DmText}" Margin="0,0,0,7"/>
       <DockPanel Margin="0,5">
-       <ToggleButton DockPanel.Dock="Right" x:Name="prefBulkSelectAll" AutomationProperties.Name="انتخاب همهٔ پیوندها هنگام باز شدن فهرست" Width="48" Margin="6,0"/>
+       <ToggleButton Template="{StaticResource DownloadPreferenceSwitch}" DockPanel.Dock="Right" x:Name="prefBulkSelectAll" AutomationProperties.Name="انتخاب همهٔ پیوندها هنگام باز شدن فهرست" Width="48" Margin="6,0"/>
        <TextBlock Text="انتخاب همهٔ پیوندها هنگام باز شدن فهرست" TextWrapping="Wrap" Foreground="{DynamicResource DmText}" VerticalAlignment="Center"/>
       </DockPanel>
       <DockPanel Margin="0,5">
-       <ToggleButton DockPanel.Dock="Right" x:Name="prefBulkStartAfterConfirm" AutomationProperties.Name="فعال بودن گزینهٔ شروع پس از تأیید" Width="48" Margin="6,0"/>
+       <ToggleButton Template="{StaticResource DownloadPreferenceSwitch}" DockPanel.Dock="Right" x:Name="prefBulkStartAfterConfirm" AutomationProperties.Name="فعال بودن گزینهٔ شروع پس از تأیید" Width="48" Margin="6,0"/>
        <TextBlock Text="فعال بودن گزینهٔ شروع پس از تأیید" TextWrapping="Wrap" Foreground="{DynamicResource DmText}" VerticalAlignment="Center"/>
       </DockPanel>
       <TextBlock Text="پیش از تأیید می‌توانید انتخاب و زمان شروع را تغییر دهید. با خاموش بودن شروع فوری، فایل‌ها در صف ذخیره می‌شوند." TextWrapping="Wrap" Foreground="{DynamicResource DmMuted}"/>
