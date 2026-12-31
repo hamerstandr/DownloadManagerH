@@ -29,6 +29,15 @@ namespace DownloadManagerH.Models
         // ==================== تنظیمات اصلی ====================
         public static int ParallelParts { get; set; } = 4;
         public static int MaxConcurrentDownloadsLimit { get; set; } = 5; public static int GlobalSpeedLimitKiB { get; set; } = 0;
+        public static bool ShowProgressWindow { get; set; } = true;
+        public static bool CloseProgressOnFinish { get; set; } = true;
+        public static bool ShowFinishWindow { get; set; } = true;
+        public static bool PlayFinishSound { get; set; } = true;
+        public static int FinishTone { get; set; } = 0;
+        public static bool ExpandDownloadOptions { get; set; } = false;
+        public static bool BulkSelectAll { get; set; } = true;
+        public static bool BulkStartAfterConfirm { get; set; } = false;
+        public static int PreferredBrowser { get; set; } = 0;
         public static bool EnableStartup { get; set; } = false;
         public static bool MonitorClipboard { get; set; } = false;
         public static bool AddDownloadsDirectly { get; set; } = false; public static bool BrowserBridgeEnabled { get; set; } = false;
@@ -236,6 +245,15 @@ namespace DownloadManagerH.Models
                     {
                         ParallelParts = ParallelParts,
                         MaxConcurrentDownloadsLimit = MaxConcurrentDownloadsLimit, GlobalSpeedLimitKiB = GlobalSpeedLimitKiB,
+                        ShowProgressWindow = ShowProgressWindow,
+                        CloseProgressOnFinish = CloseProgressOnFinish,
+                        ShowFinishWindow = ShowFinishWindow,
+                        PlayFinishSound = PlayFinishSound,
+                        FinishTone = FinishTone,
+                        ExpandDownloadOptions = ExpandDownloadOptions,
+                        BulkSelectAll = BulkSelectAll,
+                        BulkStartAfterConfirm = BulkStartAfterConfirm,
+                        PreferredBrowser = PreferredBrowser,
                         EnableStartup = EnableStartup,
                         MonitorClipboard = MonitorClipboard,
                         AddDownloadsDirectly = AddDownloadsDirectly, BrowserBridgeEnabled = BrowserBridgeEnabled,
@@ -295,6 +313,15 @@ namespace DownloadManagerH.Models
                     {
                         ParallelParts = settingsData.ParallelParts;
                         MaxConcurrentDownloadsLimit = settingsData.MaxConcurrentDownloadsLimit; GlobalSpeedLimitKiB = Math.Clamp(settingsData.GlobalSpeedLimitKiB, 0, 1048576);
+                        ShowProgressWindow = settingsData.ShowProgressWindow;
+                        CloseProgressOnFinish = settingsData.CloseProgressOnFinish;
+                        ShowFinishWindow = settingsData.ShowFinishWindow;
+                        PlayFinishSound = settingsData.PlayFinishSound;
+                        FinishTone = Math.Clamp(settingsData.FinishTone, 0, 2);
+                        ExpandDownloadOptions = settingsData.ExpandDownloadOptions;
+                        BulkSelectAll = settingsData.BulkSelectAll;
+                        BulkStartAfterConfirm = settingsData.BulkStartAfterConfirm;
+                        PreferredBrowser = Math.Clamp(settingsData.PreferredBrowser, 0, 2);
                         EnableStartup = settingsData.EnableStartup;
                         MonitorClipboard = settingsData.MonitorClipboard;
                         AddDownloadsDirectly = settingsData.AddDownloadsDirectly; BrowserBridgeEnabled = settingsData.BrowserBridgeEnabled;
@@ -344,7 +371,16 @@ namespace DownloadManagerH.Models
                 MaxConcurrentDownloadsLimit = 5; GlobalSpeedLimitKiB = 0;
                 EnableStartup = false;
                 MonitorClipboard = false;
-                AddDownloadsDirectly = false; BrowserBridgeEnabled = false;
+                ShowProgressWindow = true;
+            CloseProgressOnFinish = true;
+            ShowFinishWindow = true;
+            PlayFinishSound = true;
+            FinishTone = 0;
+            ExpandDownloadOptions = false;
+            BulkSelectAll = true;
+            BulkStartAfterConfirm = false;
+            PreferredBrowser = 0;
+            AddDownloadsDirectly = false; BrowserBridgeEnabled = false;
                 EnableTrafficWatchIntegration = true;
                 TrafficWatchPort = 9090;
                 RightToLeftLayout = false;
@@ -387,6 +423,15 @@ namespace DownloadManagerH.Models
     /// </summary>
     public class SettingsData
     {
+            public bool ShowProgressWindow { get; set; } = true;
+            public bool CloseProgressOnFinish { get; set; } = true;
+            public bool ShowFinishWindow { get; set; } = true;
+            public bool PlayFinishSound { get; set; } = true;
+            public int FinishTone { get; set; } = 0;
+            public bool ExpandDownloadOptions { get; set; } = false;
+            public bool BulkSelectAll { get; set; } = true;
+            public bool BulkStartAfterConfirm { get; set; } = false;
+            public int PreferredBrowser { get; set; } = 0;
         public int ParallelParts { get; set; } = 4;
         public int MaxConcurrentDownloadsLimit { get; set; } = 5; public int GlobalSpeedLimitKiB { get; set; }
         public bool EnableStartup { get; set; } = false;

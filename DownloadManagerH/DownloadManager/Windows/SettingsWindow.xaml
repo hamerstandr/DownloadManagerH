@@ -6,7 +6,7 @@
  <Grid Margin="14">
   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
   <StackPanel Orientation="Horizontal" Margin="4,0,4,12"><Rectangle Width="40" Height="40" Fill="{DynamicResource DmText}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmSettingsIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><StackPanel Margin="10,0"><TextBlock Text="تنظیمات" FontSize="26" FontWeight="SemiBold" Foreground="{DynamicResource DmText}"/><TextBlock Text="مدیریت دانلود، ظاهر و اتصال امن مرورگر" Foreground="{DynamicResource DmMuted}"/></StackPanel></StackPanel>
-  <Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="124"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Border Background="{DynamicResource DmGlassPanel}" BorderBrush="{DynamicResource DmGlassRim}" BorderThickness="1" CornerRadius="10" Padding="5"><StackPanel><TextBox x:Name="settingsSearch" AutomationProperties.Name="جست‌وجوی تنظیمات" ToolTip="نام بخش یا گزینه" TextChanged="SettingsSearch_Changed" Height="30" Margin="0,0,0,6"/><ListBox x:Name="settingsNav" Style="{StaticResource DmRailList}" SelectionChanged="SettingsNav_Changed" AutomationProperties.Name="بخش‌های تنظیمات"><ListBoxItem Style="{StaticResource DmRailItem}" Tag="download"><StackPanel Orientation="Horizontal"><Rectangle Width="16" Height="16" Fill="{DynamicResource DmText}" Margin="0,0,4,0"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmDownloadIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><TextBlock Text="دانلود و سرعت" Foreground="{DynamicResource DmText}" FontSize="11"/></StackPanel></ListBoxItem><ListBoxItem Style="{StaticResource DmRailItem}" Tag="appearance"><StackPanel Orientation="Horizontal"><Rectangle Width="16" Height="16" Fill="{DynamicResource DmText}" Margin="0,0,4,0"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmSettingsIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><TextBlock Text="رفتار و ظاهر" Foreground="{DynamicResource DmText}" FontSize="11"/></StackPanel></ListBoxItem><ListBoxItem Style="{StaticResource DmRailItem}" Tag="browser"><StackPanel Orientation="Horizontal"><Rectangle Width="16" Height="16" Fill="{DynamicResource DmText}" Margin="0,0,4,0"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmBrowserIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><TextBlock Text="مرورگرها" Foreground="{DynamicResource DmText}" FontSize="11"/></StackPanel></ListBoxItem><ListBoxItem Style="{StaticResource DmRailItem}" Tag="traffic"><StackPanel Orientation="Horizontal"><Rectangle Width="16" Height="16" Fill="{DynamicResource DmText}" Margin="0,0,4,0"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmInfoIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><TextBlock Text="پایش ترافیک" Foreground="{DynamicResource DmText}" FontSize="11"/></StackPanel></ListBoxItem></ListBox></StackPanel></Border><ScrollViewer x:Name="settingsScroll" Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+  <Grid Grid.Row="1"><Grid.ColumnDefinitions><ColumnDefinition Width="124"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Border Background="{DynamicResource DmGlassPanel}" BorderBrush="{DynamicResource DmGlassRim}" BorderThickness="1" CornerRadius="10" Padding="5"><StackPanel><TextBox x:Name="settingsSearch" AutomationProperties.Name="جست‌وجوی تنظیمات" ToolTip="نام بخش یا گزینه" TextChanged="SettingsSearch_Changed" Height="30" Margin="0,0,0,6"/><ListBox x:Name="settingsNav" Style="{StaticResource DmRailList}" SelectionChanged="SettingsNav_Changed" AutomationProperties.Name="بخش‌های تنظیمات"><ListBoxItem Style="{StaticResource DmRailItem}" Tag="download"><StackPanel Orientation="Horizontal"><Rectangle Width="16" Height="16" Fill="{DynamicResource DmText}" Margin="0,0,4,0"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmDownloadIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><TextBlock Text="دانلود و سرعت" Foreground="{DynamicResource DmText}" FontSize="11"/></StackPanel></ListBoxItem><ListBoxItem Style="{StaticResource DmRailItem}" Tag="windows"><TextBlock Text="پنجره‌های دانلود" FontSize="11" Foreground="{DynamicResource DmText}" TextWrapping="Wrap"/></ListBoxItem><ListBoxItem Style="{StaticResource DmRailItem}" Tag="finish"><TextBlock Text="تکمیل و صدا" FontSize="11" Foreground="{DynamicResource DmText}" TextWrapping="Wrap"/></ListBoxItem><ListBoxItem Style="{StaticResource DmRailItem}" Tag="bulk"><TextBlock Text="دانلود دسته‌ای" FontSize="11" Foreground="{DynamicResource DmText}" TextWrapping="Wrap"/></ListBoxItem><ListBoxItem Style="{StaticResource DmRailItem}" Tag="appearance"><StackPanel Orientation="Horizontal"><Rectangle Width="16" Height="16" Fill="{DynamicResource DmText}" Margin="0,0,4,0"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmSettingsIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><TextBlock Text="رفتار و ظاهر" Foreground="{DynamicResource DmText}" FontSize="11"/></StackPanel></ListBoxItem><ListBoxItem Style="{StaticResource DmRailItem}" Tag="browser"><StackPanel Orientation="Horizontal"><Rectangle Width="16" Height="16" Fill="{DynamicResource DmText}" Margin="0,0,4,0"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmBrowserIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><TextBlock Text="افزونه‌ها" Foreground="{DynamicResource DmText}" FontSize="11"/></StackPanel></ListBoxItem><ListBoxItem Style="{StaticResource DmRailItem}" Tag="traffic"><StackPanel Orientation="Horizontal"><Rectangle Width="16" Height="16" Fill="{DynamicResource DmText}" Margin="0,0,4,0"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmInfoIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><TextBlock Text="پایش ترافیک" Foreground="{DynamicResource DmText}" FontSize="11"/></StackPanel></ListBoxItem></ListBox></StackPanel></Border><ScrollViewer x:Name="settingsScroll" Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
    <StackPanel Margin="0,0,6,0">
     <TextBlock x:Name="noSettingsResults" Visibility="Collapsed" Text="گزینه‌ای پیدا نشد. عبارت کوتاه‌تری را امتحان کنید." TextWrapping="Wrap" Margin="10" Foreground="{DynamicResource DmText}"/>
     <Border x:Name="SettingsDownload" Background="{DynamicResource DmGlassPanel}" BorderBrush="{DynamicResource DmGlassRim}" BorderThickness="1" CornerRadius="12" Padding="12" Margin="0,0,0,10">
@@ -26,6 +26,56 @@
       </Grid>
       <TextBlock Text="مسیر پیش‌فرض ذخیره" Foreground="{DynamicResource DmText}" Margin="0,12,0,4"/>
       <TextBox x:Name="txtDefaultPath" FlowDirection="LeftToRight" MinWidth="180" Height="36" Padding="7,4"/>
+     </StackPanel>
+    </Border>
+    <Border x:Name="SettingsWindows" Background="{DynamicResource DmGlassPanel}" BorderBrush="{DynamicResource DmGlassRim}" BorderThickness="1" CornerRadius="12" Padding="12" Margin="0,0,0,10">
+     <StackPanel>
+      <TextBlock Text="پنجره‌های دانلود" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource DmText}" Margin="0,0,0,7"/>
+      <DockPanel Margin="0,5">
+       <ToggleButton DockPanel.Dock="Right" x:Name="prefExpandDownloadOptions" AutomationProperties.Name="باز بودن تنظیمات پیشرفته هنگام افزودن نشانی" Width="48" Margin="6,0"/>
+       <TextBlock Text="باز بودن تنظیمات پیشرفته هنگام افزودن نشانی" TextWrapping="Wrap" Foreground="{DynamicResource DmText}" VerticalAlignment="Center"/>
+      </DockPanel>
+      <DockPanel Margin="0,5">
+       <ToggleButton DockPanel.Dock="Right" x:Name="prefShowProgressWindow" AutomationProperties.Name="نمایش جزئیات هنگام شروع دستی دانلود" Width="48" Margin="6,0"/>
+       <TextBlock Text="نمایش جزئیات هنگام شروع دستی دانلود" TextWrapping="Wrap" Foreground="{DynamicResource DmText}" VerticalAlignment="Center"/>
+      </DockPanel>
+      <DockPanel Margin="0,5">
+       <ToggleButton DockPanel.Dock="Right" x:Name="prefCloseProgressOnFinish" AutomationProperties.Name="بستن خودکار جزئیات دو ثانیه پس از تکمیل" Width="48" Margin="6,0"/>
+       <TextBlock Text="بستن خودکار جزئیات دو ثانیه پس از تکمیل" TextWrapping="Wrap" Foreground="{DynamicResource DmText}" VerticalAlignment="Center"/>
+      </DockPanel>
+     </StackPanel>
+    </Border>
+    <Border x:Name="SettingsFinish" Background="{DynamicResource DmGlassPanel}" BorderBrush="{DynamicResource DmGlassRim}" BorderThickness="1" CornerRadius="12" Padding="12" Margin="0,0,0,10">
+     <StackPanel>
+      <TextBlock Text="تکمیل دانلود" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource DmText}" Margin="0,0,0,7"/>
+      <DockPanel Margin="0,5">
+       <ToggleButton DockPanel.Dock="Right" x:Name="prefShowFinishWindow" AutomationProperties.Name="نمایش پنجرهٔ تکمیل برای هر فایل" Width="48" Margin="6,0"/>
+       <TextBlock Text="نمایش پنجرهٔ تکمیل برای هر فایل" TextWrapping="Wrap" Foreground="{DynamicResource DmText}" VerticalAlignment="Center"/>
+      </DockPanel>
+      <DockPanel Margin="0,5">
+       <ToggleButton DockPanel.Dock="Right" x:Name="prefPlayFinishSound" AutomationProperties.Name="پخش صدا پس از دریافت موفق هر فایل" Width="48" Margin="6,0"/>
+       <TextBlock Text="پخش صدا پس از دریافت موفق هر فایل" TextWrapping="Wrap" Foreground="{DynamicResource DmText}" VerticalAlignment="Center"/>
+      </DockPanel>
+      <TextBlock Text="صدای اعلان ویندوز" Foreground="{DynamicResource DmMuted}" Margin="0,6,0,3"/>
+      <ComboBox x:Name="prefFinishTone" AutomationProperties.Name="صدای اعلان ویندوز" Style="{StaticResource DmComboBox}" SelectedIndex="0" Margin="0,0,0,6">
+       <ComboBoxItem Content="اطلاع‌رسانی"/><ComboBoxItem Content="بوق کوتاه"/><ComboBoxItem Content="جلب توجه"/>
+      </ComboBox>
+      <Button Click="PreviewTone_Click" Style="{StaticResource DmSecondaryButton}" Content="آزمایش صدا" HorizontalAlignment="Left"/>
+      <TextBlock Text="صدا تابع تنظیمات صوتی ویندوز است. با خاموش کردن پنجرهٔ تکمیل هم می‌توانید اعلان صوتی داشته باشید." Foreground="{DynamicResource DmMuted}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+     </StackPanel>
+    </Border>
+    <Border x:Name="SettingsBulk" Background="{DynamicResource DmGlassPanel}" BorderBrush="{DynamicResource DmGlassRim}" BorderThickness="1" CornerRadius="12" Padding="12" Margin="0,0,0,10">
+     <StackPanel>
+      <TextBlock Text="دانلود دسته‌ای" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource DmText}" Margin="0,0,0,7"/>
+      <DockPanel Margin="0,5">
+       <ToggleButton DockPanel.Dock="Right" x:Name="prefBulkSelectAll" AutomationProperties.Name="انتخاب همهٔ پیوندها هنگام باز شدن فهرست" Width="48" Margin="6,0"/>
+       <TextBlock Text="انتخاب همهٔ پیوندها هنگام باز شدن فهرست" TextWrapping="Wrap" Foreground="{DynamicResource DmText}" VerticalAlignment="Center"/>
+      </DockPanel>
+      <DockPanel Margin="0,5">
+       <ToggleButton DockPanel.Dock="Right" x:Name="prefBulkStartAfterConfirm" AutomationProperties.Name="فعال بودن گزینهٔ شروع پس از تأیید" Width="48" Margin="6,0"/>
+       <TextBlock Text="فعال بودن گزینهٔ شروع پس از تأیید" TextWrapping="Wrap" Foreground="{DynamicResource DmText}" VerticalAlignment="Center"/>
+      </DockPanel>
+      <TextBlock Text="پیش از تأیید می‌توانید انتخاب و زمان شروع را تغییر دهید. با خاموش بودن شروع فوری، فایل‌ها در صف ذخیره می‌شوند." TextWrapping="Wrap" Foreground="{DynamicResource DmMuted}"/>
      </StackPanel>
     </Border>
     <Border x:Name="SettingsAppearance" Background="{DynamicResource DmGlassPanel}" BorderBrush="{DynamicResource DmGlassRim}" BorderThickness="1" CornerRadius="12" Padding="12" Margin="0,0,0,10">
@@ -52,6 +102,11 @@
      <StackPanel>
       <StackPanel Orientation="Horizontal" Margin="0,0,0,8"><Rectangle Width="25" Height="25" Fill="{DynamicResource DmText}"><Rectangle.OpacityMask><ImageBrush ImageSource="{StaticResource DmBrowserIcon}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><TextBlock Text="افزونه مدیر دانلود حامد" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource DmText}" Margin="8,0"/></StackPanel>
       <Border Background="{DynamicResource DmRow}" CornerRadius="10" Padding="8" Margin="0,0,0,8"><StackPanel><TextBlock x:Name="BrowserState" Text="وضعیت ارتباط محلی" Foreground="{DynamicResource DmText}" FontWeight="SemiBold" TextWrapping="Wrap"/><TextBlock Text="ثبت میزبان بومی به معنی فعال بودن افزونه نیست؛ وضعیت نهایی را در افزونه بررسی کنید." Foreground="{DynamicResource DmMuted}" TextWrapping="Wrap" FontSize="11"/></StackPanel></Border>
+      <TextBlock Text="مرورگر پیش‌فرض راهنمای افزونه" Foreground="{DynamicResource DmMuted}" Margin="0,6,0,3"/>
+      <ComboBox x:Name="prefPreferredBrowser" AutomationProperties.Name="مرورگر پیش‌فرض راهنمای افزونه" Style="{StaticResource DmComboBox}" SelectedIndex="0" SelectionChanged="PreferredBrowser_Changed" Margin="0,0,0,6">
+       <ComboBoxItem Content="Chrome"/><ComboBoxItem Content="Edge"/><ComboBoxItem Content="Firefox"/>
+      </ComboBox>
+      <Button Style="{StaticResource DmSecondaryButton}" Content="بررسی دوبارهٔ وضعیت ثبت" Click="RefreshExtension_Click" HorizontalAlignment="Left"/>
       <TabControl x:Name="browserWizard" Style="{StaticResource DmTabControl}" AutomationProperties.Name="راهنمای اتصال استاندارد">
        <TabItem Header="Chrome">
         <StackPanel Margin="6">

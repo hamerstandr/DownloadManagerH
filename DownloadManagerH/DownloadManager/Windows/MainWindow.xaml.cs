@@ -352,8 +352,7 @@ namespace DownloadManagerH.Windows
                     OnPropertyChanged(nameof(AverageSpeed));
                     
                     // نمایش پنجره جزئیات دانلود
-                    var detailsWindow = new DownloadDetailsWindow(item);
-                    detailsWindow.Show();
+                    ShowProgressIfEnabled(item);
                 }
                 // دیالوگ خودکار بسته شده است (ShowDialog منتظر مانده بود تا DialogResult تنظیم شود)
             }
@@ -369,7 +368,7 @@ namespace DownloadManagerH.Windows
             if (dialog.ShouldStartDownload)
             {
                 _ = manager.StartDownloadAsync(item);
-                new DownloadDetailsWindow(item).Show();
+                ShowProgressIfEnabled(item);
             }
         }
 
@@ -426,12 +425,16 @@ namespace DownloadManagerH.Windows
             }
         }
 
+        private static void ShowProgressIfEnabled(DownloadItem item)
+        {
+            if (Settings.ShowProgressWindow) new DownloadDetailsWindow(item).Show();
+        }
+
         private async void btnStart_Click(object sender, RoutedEventArgs e)
         {
             if (dgDownloads.SelectedItem is DownloadItem item)
             {
-                var win = new DownloadDetailsWindow(item);
-                win.Show();
+                ShowProgressIfEnabled(item);
                 var success = await manager.StartDownloadAsync(item);
                 dgDownloads.Items.Refresh();
                 OnPropertyChanged(nameof(AverageSpeed));
@@ -480,8 +483,7 @@ namespace DownloadManagerH.Windows
                 {
                     case DownloadStatus.Pending:
                     case DownloadStatus.Stopped:
-                        var win = new DownloadDetailsWindow(item);
-                        win.Show();
+                        ShowProgressIfEnabled(item);
                         var success = await manager.StartDownloadAsync(item);
                         dgDownloads.Items.Refresh();
                         OnPropertyChanged(nameof(AverageSpeed));
@@ -506,8 +508,7 @@ namespace DownloadManagerH.Windows
                         break;
                         
                     case DownloadStatus.Failed:
-                        var retryWin = new DownloadDetailsWindow(item);
-                        retryWin.Show();
+                        ShowProgressIfEnabled(item);
                         var retrySuccess = await manager.StartDownloadAsync(item);
                         dgDownloads.Items.Refresh();
                         OnPropertyChanged(nameof(AverageSpeed));
@@ -731,8 +732,7 @@ namespace DownloadManagerH.Windows
                 item.Status = DownloadStatus.Pending;
 
                 // شروع مجدد دانلود
-                var win = new DownloadDetailsWindow(item);
-                win.Show();
+                ShowProgressIfEnabled(item);
                 var success = await manager.StartDownloadAsync(item);
                 dgDownloads.Items.Refresh();
                 OnPropertyChanged(nameof(AverageSpeed));

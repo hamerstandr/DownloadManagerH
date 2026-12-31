@@ -576,8 +576,7 @@ namespace DownloadManagerH.Models
                         
                         return false;
                     }
-                    //todo show windows complet
-                    ShowCompeleteDalog(item);
+                    NotifyCompleted(item);
                     //ShowSuccessMessage($"دانلود فایل '{item.FileName}' با موفقیت تکمیل شد.", "دانلود موفق");
                     return true;
                 }
@@ -746,7 +745,7 @@ namespace DownloadManagerH.Models
                     item.Status=DownloadStatus.Completed;
                 }
                 _logger.LogDownloadEvent(item,"دانلود بدون حجم اولیه تکمیل شد",new{FinalPath=finalFile,Size=actual});
-                ShowCompeleteDalog(item);
+                NotifyCompleted(item);
                 return true;
             }
             catch(Exception ex) when((ex is OperationCanceledException or IOException or HttpRequestException)&&(stop.IsCancellationRequested||IsStopped(item))){return false;}
@@ -923,20 +922,20 @@ namespace DownloadManagerH.Models
                 Console.WriteLine($"موفقیت: {title} - {message}");
             }
         }
-        private static void ShowCompeleteDalog(DownloadItem item)
+        private static void NotifyCompleted(DownloadItem item)
         {
             try
             {
                 // استفاده از Dispatcher برای نمایش پیام در UI thread
                 System.Windows.Application.Current?.Dispatcher?.Invoke(() =>
                 {
-                    CompletDialog.Show(item);
+                    CompletionFeedback.Notify(item, CompletionFeedback.Play, CompletDialog.Show);
                 });
             }
             catch
             {
                 // در صورت عدم دسترسی به UI، پیام را در کنسول نمایش دهید
-                ShowSuccessMessage($"دانلود فایل '{item.FileName}' با موفقیت تکمیل شد.", "دانلود موفق");
+                if (Settings.ShowFinishWindow) ShowSuccessMessage($"دانلود فایل '{item.FileName}' با موفقیت تکمیل شد.", "دانلود موفق");
             }
         }
         private static void ShowWarningMessage(string message, string title)

@@ -174,6 +174,15 @@ internal static class Program
         Layout(root,width,height);
         Render(root,Path.Combine(args[1],$"{theme}-{width}-{direction}-preference.png"),width-16,height-42);
        }
+       if(tab==0)
+       foreach(var section in new[]{"SettingsWindows","SettingsFinish","SettingsBulk"})
+       {
+        var card=(Border)window.FindName(section);
+        var p=card.TranslatePoint(new Point(),scroll);
+        scroll.ScrollToVerticalOffset(Math.Max(0,scroll.VerticalOffset+p.Y-6));
+        Layout(root,width,height);
+        Render(root,Path.Combine(args[1],$"{theme}-{width}-{section}.png"),width-16,height-42);
+       }
        var browser = new[]{"Chrome","Edge","Firefox"}[tab];
        var chrome=Descendants<Button>(root).Single(b=>System.Windows.Automation.AutomationProperties.GetName(b)=="پوشهٔ نصب "+browser);
        if(scroll!=null&&chrome!=null){var pos=chrome.TranslatePoint(new Point(0,0),scroll);scroll.ScrollToVerticalOffset(Math.Max(0,scroll.VerticalOffset+pos.Y-30));Layout(root,width,height);}
@@ -198,12 +207,48 @@ internal static class Program
        QueuePresentation.DisplayHost("file:///C:/test")!="—") throw new Exception("Host disclosure");
     Console.WriteLine("PASS queue category and group filters");
   }catch(Exception e){Console.Error.WriteLine("FAIL queue facet filtering: "+e);failed++;}
+  try { VerifyPreferences(); Console.WriteLine("PASS completion feedback matrix, settings persistence, bulk preferences and browser tab"); }
+  catch(Exception e){Console.Error.WriteLine("FAIL preferences: "+e);failed++;}
   try { VerifyQueueDialogs(); Console.WriteLine("PASS single/bulk save vs start, selection and Persian numeric input"); }
   catch(Exception e){Console.Error.WriteLine("FAIL queue dialogs: "+e);failed++;}
   try { VerifyCompiledIntegrityDialog(args[1]); Console.WriteLine("PASS compiled integrity dialog: match, mismatch, invalid reference and no-reference checks via real click handlers"); }
   catch(Exception e){Console.Error.WriteLine("FAIL compiled integrity dialog: "+e);failed++;}
   Console.WriteLine($"RESULT {passed} visual states passed, {failed} windows failed");
   app.Shutdown();return failed==0?0:1;
+ }
+ static void VerifyPreferences()
+ {
+  foreach(var status in new[]{DownloadStatus.Failed, DownloadStatus.Paused, DownloadStatus.Pending, DownloadStatus.Completed})
+  foreach(var sound in new[]{false,true})
+  foreach(var dialog in new[]{false,true})
+  {
+   Settings.PlayFinishSound=sound;
+   Settings.ShowFinishWindow=dialog;
+   Settings.FinishTone=2;
+   var sounds=0; var dialogs=0;
+   CompletionFeedback.Notify(new DownloadItem{Status=status}, tone=>{if(tone!=2)throw new Exception("tone");sounds++;}, _=>dialogs++);
+   if(sounds!=(sound && status==DownloadStatus.Completed?1:0) || dialogs!=(dialog && status==DownloadStatus.Completed?1:0))
+    throw new Exception("Unexpected completion action");
+  }
+  if(!DownloadManagerH.App.appName.StartsWith("HSuite-VisualQA-")) throw new Exception("isolated profile required");
+  Settings.BulkSelectAll=false; Settings.BulkStartAfterConfirm=true; Settings.ExpandDownloadOptions=true;
+  Settings.PreferredBrowser=2; Settings.ShowProgressWindow=false; Settings.CloseProgressOnFinish=false;
+  Settings.Save();
+  Settings.BulkSelectAll=true; Settings.BulkStartAfterConfirm=false; Settings.ExpandDownloadOptions=false;
+  Settings.PreferredBrowser=0; Settings.ShowProgressWindow=true; Settings.CloseProgressOnFinish=true;
+  Settings.FinishTone=0; Settings.Load();
+  if(Settings.FinishTone!=2 || Settings.ShowProgressWindow || Settings.CloseProgressOnFinish || !Settings.ExpandDownloadOptions)
+   throw new Exception("Settings round trip");
+  var prefs=new DownloadManagerH.Windows.SettingsWindow();
+  if(((TabControl)prefs.FindName("browserWizard")).SelectedIndex!=2)throw new Exception("Browser preference");
+  ((TextBox)prefs.FindName("settingsSearch")).Text="صدا";
+  if(((Border)prefs.FindName("SettingsFinish")).Visibility!=Visibility.Visible || ((Border)prefs.FindName("SettingsBulk")).Visibility!=Visibility.Collapsed)
+   throw new Exception("Search for completion sound");
+  prefs.Close();
+  var bulk=new DownloadManagerH.Windows.Dialog.BulkAddDialog(new[]{"https://example.test/one.zip"},new[]{"A"},Settings.DefaultDownloadPath);
+  if(bulk.GetSelectedLinks().Count!=0 || !bulk.ShouldStartDownloads)throw new Exception("Batch defaults");
+  bulk.Close();
+  Settings.BulkSelectAll=true; Settings.BulkStartAfterConfirm=false; Settings.ExpandDownloadOptions=false;
  }
  static void VerifyQueueDialogs()
  {

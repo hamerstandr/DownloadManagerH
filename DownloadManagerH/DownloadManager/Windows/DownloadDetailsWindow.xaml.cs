@@ -17,6 +17,7 @@ namespace DownloadManagerH.Windows
         public DownloadDetailsWindow(DownloadItem item)
         {
             InitializeComponent();
+            closeOnCompletion.IsChecked = Settings.CloseProgressOnFinish;
             this.Title = $"جزئیات دانلود · {item.FileName}";
             _item = item;
             this.DataContext = _item; // برای data binding

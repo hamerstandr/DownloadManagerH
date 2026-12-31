@@ -15,6 +15,15 @@ namespace DownloadManagerH.Windows
         public SettingsWindow()
         {
             InitializeComponent();
+            prefShowProgressWindow.IsChecked = Settings.ShowProgressWindow;
+            prefCloseProgressOnFinish.IsChecked = Settings.CloseProgressOnFinish;
+            prefShowFinishWindow.IsChecked = Settings.ShowFinishWindow;
+            prefPlayFinishSound.IsChecked = Settings.PlayFinishSound;
+            prefFinishTone.SelectedIndex = Settings.FinishTone;
+            prefExpandDownloadOptions.IsChecked = Settings.ExpandDownloadOptions;
+            prefBulkSelectAll.IsChecked = Settings.BulkSelectAll;
+            prefBulkStartAfterConfirm.IsChecked = Settings.BulkStartAfterConfirm;
+            prefPreferredBrowser.SelectedIndex = Settings.PreferredBrowser;
             txtParts.Value = Settings.ParallelParts;
             numMaxConcurrent.Value = Settings.MaxConcurrentDownloadsLimit;
             numConcurrentDownloads.Value = Settings.CountConctionDownloads;
@@ -93,6 +102,15 @@ namespace DownloadManagerH.Windows
         private void BtnSave_Click(object sender, RoutedEventArgs e)
         {
 
+            Settings.ShowProgressWindow = prefShowProgressWindow.IsChecked == true;
+            Settings.CloseProgressOnFinish = prefCloseProgressOnFinish.IsChecked == true;
+            Settings.ShowFinishWindow = prefShowFinishWindow.IsChecked == true;
+            Settings.PlayFinishSound = prefPlayFinishSound.IsChecked == true;
+            Settings.FinishTone = prefFinishTone.SelectedIndex;
+            Settings.ExpandDownloadOptions = prefExpandDownloadOptions.IsChecked == true;
+            Settings.BulkSelectAll = prefBulkSelectAll.IsChecked == true;
+            Settings.BulkStartAfterConfirm = prefBulkStartAfterConfirm.IsChecked == true;
+            Settings.PreferredBrowser = prefPreferredBrowser.SelectedIndex;
             Settings.ParallelParts = txtParts.Value;
             Settings.MaxConcurrentDownloadsLimit = numMaxConcurrent.Value;
             Settings.CountConctionDownloads = numConcurrentDownloads.Value; Settings.GlobalSpeedLimitKiB = numSpeedLimit.Value;
@@ -116,6 +134,14 @@ namespace DownloadManagerH.Windows
             Close();
         }
 
+        private void PreviewTone_Click(object sender, RoutedEventArgs e) => CompletionFeedback.Play(prefFinishTone.SelectedIndex);
+        private void RefreshExtension_Click(object sender, RoutedEventArgs e) => RefreshBrowserVisual();
+        private void PreferredBrowser_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (browserWizard != null && prefPreferredBrowser.SelectedIndex >= 0)
+                browserWizard.SelectedIndex = prefPreferredBrowser.SelectedIndex;
+        }
+
         private void SettingsSearch_Changed(object sender, TextChangedEventArgs e)
         {
             if(SettingsDownload==null || SettingsAppearance==null || SettingsBrowser==null || SettingsTraffic==null) return;
@@ -131,8 +157,11 @@ namespace DownloadManagerH.Windows
                 found |= match;
             }
             Filter(SettingsDownload,"دانلود و سرعت تعداد بخش اتصال همزمان سقف مسیر ذخیره افزودن مستقیم پیش‌فرض محدودیت");
+            Filter(SettingsWindows,"پنجره‌های دانلود جزئیات بستن خودکار پیشرفته افزودن نشانی شروع دستی");
+            Filter(SettingsFinish,"تکمیل دانلود پنجره پایان اعلان پخش صدا آزمایش صوتی بوق ویندوز");
+            Filter(SettingsBulk,"دانلود دسته‌ای گروهی انتخاب همه پیوندها تأیید شروع فوری صف");
             Filter(SettingsAppearance,"رفتار و ظاهر رنگ رابط کاربری زبان برنامه پایش کلیپ‌بورد جهت پنجره از راست به چپ اجرا هنگام راه‌اندازی ویندوز RTL LTR تم");
-            Filter(SettingsBrowser,"مرورگرها افزونه اتصال استاندارد کروم فایرفوکس اج Chrome Edge Firefox ثبت میزبان بومی شناسه پوشه نصب مجوز");
+            Filter(SettingsBrowser,"مرورگر پیش‌فرض مرورگرها افزونه‌ها اتصال استاندارد کروم فایرفوکس اج Chrome Edge Firefox ثبت میزبان بومی شناسه پوشه نصب مجوز");
             Filter(SettingsTraffic,"پایش ترافیک پورت API TrafficWatch");
             if (query.Length > 0)
             {
@@ -147,7 +176,7 @@ namespace DownloadManagerH.Windows
         {
             if(settingsScroll==null || settingsNav.SelectedItem is not ListBoxItem item) return;
             if(settingsSearch!=null && settingsSearch.Text.Length>0) settingsSearch.Clear();
-            FrameworkElement? target=(item.Tag as string) switch { "download"=>SettingsDownload,"appearance"=>SettingsAppearance,"browser"=>SettingsBrowser,"traffic"=>SettingsTraffic,_=>null };
+            FrameworkElement? target=(item.Tag as string) switch { "download"=>SettingsDownload,"windows"=>SettingsWindows,"finish"=>SettingsFinish,"bulk"=>SettingsBulk,"appearance"=>SettingsAppearance,"browser"=>SettingsBrowser,"traffic"=>SettingsTraffic,_=>null };
             if(target==null)return;
             settingsScroll.UpdateLayout();
             var position=target.TranslatePoint(new Point(0,0),settingsScroll);
