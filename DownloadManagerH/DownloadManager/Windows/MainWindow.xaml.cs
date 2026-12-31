@@ -146,22 +146,59 @@ namespace DownloadManagerH.Windows
 
         private string currentQueueFilter = "all";
         private string currentQueueSearch = "";
+        private string currentQueueCategory = "all";
+        private string? currentQueueGroup;
+        private bool railSync;
         private string lastQueueSignature = "";
         private bool MatchesQueueView(object value) => value is DownloadItem item &&
-            QueuePresentation.Matches(item, currentQueueFilter, currentQueueSearch);
+            QueuePresentation.Matches(item, currentQueueFilter, currentQueueSearch, currentQueueCategory, currentQueueGroup);
         private void QueueView_Changed(object sender, RoutedEventArgs e)
         {
             if (downloadList == null || queueFilter == null || queueSearch == null) return;
             currentQueueFilter = (queueFilter.SelectedItem as ComboBoxItem)?.Tag as string ?? "all";
             currentQueueSearch = queueSearch.Text.Trim();
+            if(!railSync && queueStatusRail!=null) { railSync=true; queueStatusRail.SelectedItem=queueStatusRail.Items.OfType<ListBoxItem>().FirstOrDefault(i=>Equals(i.Tag,currentQueueFilter)); railSync=false; }
             lastQueueSignature = "";
             RefreshQueueIfNeeded(true);
+        }
+        private void QueueStatusRail_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if(downloadList==null || queueFilter==null || railSync || queueStatusRail.SelectedItem is not ListBoxItem it) return;
+            queueFilter.SelectedItem=queueFilter.Items.OfType<ComboBoxItem>().FirstOrDefault(i=>Equals(i.Tag,it.Tag));
+        }
+        private void QueueCategoryRail_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if(downloadList==null || queueCategoryRail.SelectedItem is not ListBoxItem it) return;
+            currentQueueCategory=it.Tag as string ?? "all"; RefreshQueueIfNeeded(true);
+        }
+        private void QueueGroup_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if(downloadList==null || railSync) return;
+            currentQueueGroup=queueGroupPicker.SelectedIndex<=0?null:queueGroupPicker.SelectedItem as string;
+            RefreshQueueIfNeeded(true);
+        }
+        private void RefreshRail()
+        {
+            foreach(var k in new[]{"all","active","waiting","paused","complete","failed"})
+                if(FindName("status_"+k) is TextBlock t) t.Text=downloadList.Count(d=>QueuePresentation.Matches(d,k,"")).ToString(CultureInfo.CurrentCulture);
+            foreach(var k in new[]{"all","video","audio","document","app","archive","image","other"})
+                if(FindName("category_"+k) is TextBlock t) t.Text=downloadList.Count(d=>k=="all" || QueuePresentation.Category(d.FileName)==k).ToString(CultureInfo.CurrentCulture);
+            var groups=new[]{"همه گروه‌ها"}.Concat(GroupMenuItems.Select(g=>g.GroupName).Concat(downloadList.Select(d=>d.Group)).Where(g=>!string.IsNullOrWhiteSpace(g)).Distinct(StringComparer.Ordinal).OrderBy(g=>g)).ToArray();
+            if(queueGroupPicker!=null && !queueGroupPicker.Items.Cast<object>().Select(i=>i?.ToString()).SequenceEqual(groups))
+            {
+                railSync=true; queueGroupPicker.ItemsSource=groups;
+                queueGroupPicker.SelectedIndex=currentQueueGroup==null?0:Math.Max(0,Array.IndexOf(groups,currentQueueGroup));
+                if(queueGroupPicker.SelectedIndex==0) currentQueueGroup=null;
+                railSync=false;
+            }
+            if(bridgeState!=null) bridgeState.Text=BrowserBridgeActive?"اتصال محلی مرورگر: فعال":"اتصال محلی مرورگر: غیرفعال";
         }
         private void RefreshQueueIfNeeded(bool force = false)
         {
             if (downloadList == null || queueSummary == null) return;
+            RefreshRail();
             var shown = downloadList.Where(MatchesQueueView).ToArray();
-            var active = downloadList.Count(d => d.Status == DownloadStatus.Downloading);
+            var active = shown.Count(d => d.Status == DownloadStatus.Downloading);
             queueSummary.Text = $"{shown.Length} فایل • {active} فعال";
             // Refresh only when the set of filtered items changes; avoid selection loss on progress ticks.
             var signature = string.Join("|", shown.Select(d => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(d)));
